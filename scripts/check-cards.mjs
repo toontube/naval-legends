@@ -49,6 +49,13 @@ for (const s of ships) if (!page(s.id).includes(`property="og:image" content="ht
 if (!fs.existsSync('public/downloads/tin-cans-and-titans-reference.pdf')) fail.push('reference sheet PDF missing');
 for (const f of walk('dist/cards')) if (/coming soon|video-slot/i.test(fs.readFileSync(f, 'utf8'))) fail.push(`placeholder left in ${f}`);
 if (!walk('dist/_astro').some((f) => f.endsWith('.js') && fs.readFileSync(f, 'utf8').includes('tin-cans-titans'))) fail.push('signup not tagged tin-cans-titans');
+// The game is not WW2-only: section pages (not ship facts) must not frame it by one war.
+for (const p of ['', 'how-to-play', 'rules', 'glossary', 'faq', 'print-and-play', 'compare', 'stats', 'retailers']) {
+  const f = `dist/cards/${p ? p + '/' : ''}index.html`;
+  const main = (fs.readFileSync(f, 'utf8').split('<main')[1] ?? '').split('</main>')[0];
+  const head = fs.readFileSync(f, 'utf8').split('</head>')[0];
+  if (/WW2|WWII|World War|Second World/i.test(main + head)) fail.push(`war framing in /cards/${p}`);
+}
 // Retailer page: exists, tagged, and makes no price, date or partner promises.
 const rp = 'dist/cards/retailers/index.html';
 if (!fs.existsSync(rp)) fail.push('missing /cards/retailers/');

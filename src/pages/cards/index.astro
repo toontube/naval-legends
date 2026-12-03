@@ -4,11 +4,11 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
 import { SHIPS, ABILITIES, shipType, TYPE_NAME } from '../../lib/cards';
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
-<CardsLayout title="Card database" description="Every ship in TIN CANS &amp; TITANS set 01, a WW2 naval card game made with Drachinifel." tab="cards">
+<CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards">
   <header class="hero">
     <h1 class="wordmark"><picture><source type="image/webp" srcset="/images/cards/wordmark.webp" /><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></picture></h1>
-    <p class="hero-line">Build a fleet. Close the range. Sink the line.</p>
-    <p class="hero-sub">A WW2 naval card game made with Drachinifel (working title, set 01 prototype). Every card is a real ship, with stats worked out from the ship itself.</p>
+    <p class="hero-line">A naval card game where every card is a real warship.</p>
+    <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
     <div class="hero-fan" aria-hidden="true">
       <img src="/images/cards/render/sm/hms-warspite.webp" alt="" width="480" height="670" />
       <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" />
@@ -16,6 +16,30 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     </div>
     <p class="dl"><a class="btn" href="#signup">Get launch news</a> <a class="hero-link" href="/cards/print-and-play/">or print and play the prototype</a></p>
   </header>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="how-steps">
+      <li>Two players each bring a deck of warships and fight across four rangebands, from your Long band to the enemy's. Drachinifel designed the rules.</li>
+      <li>What is on a card.
+        <div class="how-card">
+          <div class="how-art"><CardImg img="uss-iowa" alt="USS Iowa card with numbered callouts" sizes="(max-width: 720px) 70vw, 300px" />
+            <span style="left:12%;top:8%">A</span><span style="left:88%;top:8%">B</span><span style="left:4%;top:66%">C</span><span style="left:50%;top:79%">D</span><span style="left:97%;top:87%">E</span></div>
+          <ol class="how-keys" type="A">
+            <li>Cost: resources you pay to play it.</li>
+            <li>Health: damage it takes before it sinks.</li>
+            <li>Weapons: guns x calibre, range pips and PEN, the punch against armour.</li>
+            <li>Abilities, such as Advanced Radar. Each has its own card.</li>
+            <li>Stats: SPD, ARM, AA, TDS and AC.</li>
+          </ol>
+        </div>
+      </li>
+      <li>You gain resources equal to the turn number. Spend them to play cards and to activate ships. An active ship moves, then fires.</li>
+      <li>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</li>
+      <li><a href="/cards/print-and-play/">Print and play set 01</a> now. A Kickstarter is planned for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
+    </ol>
+    <p><a href="/cards/how-to-play/">Full guide with an example turn</a></p>
+  </section>
 
   <div class="card-filters">
     <input id="q" type="search" placeholder="Search cards" aria-label="Search cards" />
@@ -42,7 +66,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 
   <section class="panel drach">
     <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" />
-    <div><h2>Made with Drachinifel</h2><p>We are building the game with naval historian Drachinifel. Each ship page has a spot reserved for his video on that ship.</p></div>
+    <div><h2>Made with Drachinifel</h2><p>Naval historian Drachinifel designed the rules with us. Each ship page has space for his video on that ship once it is made.</p></div>
   </section>
 
   <form class="panel signup" id="signup">

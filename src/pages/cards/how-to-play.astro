@@ -22,7 +22,7 @@ const fields: [string | null, string, string][] = [
   [null, 'Flavour line', 'One true line from the ship\'s history. The full story is on its page here.'],
 ];
 ---
-<CardsLayout title="How to play" description="A visual guide to the Tin Cans & Titans basic rules, with a worked example turn." tab="how">
+<CardsLayout title="How to play" description="Learn the TIN CANS &amp; TITANS Basic rules, with a worked example turn." tab="how">
   <h1>How to play</h1>
   <p class="lead">This page teaches the Basic rules. Once you know them, the <a href="/cards/rules/">full rules</a> add the Advanced game.</p>
 
@@ -31,7 +31,7 @@ const fields: [string | null, string, string][] = [
     <CardImg img="uss-iowa" alt="USS Iowa card front" sizes="(max-width: 720px) 100vw, 560px" />
     <ol>
       {fields.map(([ic, name, text], i) => (
-        <li>{ic ? <img src={icon(ic)} alt="" /> : <span class="nk">{i + 1}</span>}<span><b>{name}.</b> {text}</span></li>
+        <li>{ic ? <img src={icon(ic)} alt="" /> : <span class="nk">{i + 1}</span>}<span>{name}: {text}</span></li>
       ))}
     </ol>
   </div>
@@ -46,9 +46,9 @@ const fields: [string | null, string, string][] = [
 
   <h2>3. Play and activate cards</h2>
   <ol class="steps">
-    <li><b>Play a card.</b> Pay the cost shown top left and put it into play. A ship goes into your Long band.</li>
-    <li><b>Activate a ship.</b> Pay 1 resource for each ship you want to use this turn. A ship can't activate on the turn you played it.</li>
-    <li>An activated ship may <b>move, then fire</b>.</li>
+    <li>Play a card: Pay the cost shown top left and put it into play. A ship goes into your Long band.</li>
+    <li>Activate a ship: Pay 1 resource for each ship you want to use this turn. A ship can't activate on the turn you played it.</li>
+    <li>An activated ship may move, then fire.</li>
   </ol>
 
   <h2>4. Move</h2>
@@ -56,9 +56,9 @@ const fields: [string | null, string, string][] = [
 
   <h2>5. Fire</h2>
   <ul>
-    <li><b>Main battery</b> can hit any enemy ship on the board. If its range is Short (S), it only reaches the next band.</li>
-    <li><b>Secondary battery</b> only reaches the next band.</li>
-    <li><b>Damage</b> starts at the gun calibre. Then find the gun's PEN (left) and the target's ARM (top) in the table and add the number.</li>
+    <li>The Main battery can hit any enemy ship on the board. If its range is Short (S), it only reaches the next band.</li>
+    <li>The Secondary battery only reaches the next band.</li>
+    <li>Damage starts at the gun calibre. Then find the gun's PEN (left) and the target's ARM (top) in the table and add the number.</li>
   </ul>
   <div class="scroll"><table class="dmg">
     <tr><th>PEN vs ARM</th>{ARM.map((a) => <th>{a}</th>)}</tr>
@@ -81,11 +81,11 @@ const fields: [string | null, string, string][] = [
   <p>It is turn 6, so you have 6 resources. You played HMS Belfast last turn, and she sits in your Long band. The enemy's Prinz Eugen sits in the enemy Long band.</p>
   <ol class="steps">
     <li><b>Activate Belfast</b> for 1 resource. 5 are left for cards from your hand.</li>
-    <li><b>Move.</b> Belfast has SPD 6, so she may move up to two bands. She moves one, into your Short band.</li>
-    <li><b>Main battery.</b> 12 x 6" guns, PEN M, range Long. They can reach Prinz Eugen. Base damage is the calibre: 6. PEN M against ARM M is -1, so Prinz Eugen takes 5 and drops from 9 Health to 4.</li>
-    <li><b>Secondary battery.</b> Her 4" guns only reach the next band, the enemy Short. Prinz Eugen is two bands away, so they can't fire at her.</li>
-    <li><b>Torpedoes.</b> Belfast fires her 3 port torpedoes (3P). They move one band a turn, so they reach the enemy Long on their second move. Prinz Eugen has SPD 6 and dodges each one on a 5+. Each one that gets through deals 1D6.</li>
-    <li><b>End of turn.</b> Any of the 5 resources you didn't spend are lost.</li>
+    <li>Move: Belfast has SPD 6, so she may move up to two bands. She moves one, into your Short band.</li>
+    <li>Main battery: 12 x 6" guns, PEN M, range Long. They can reach Prinz Eugen. Base damage is the calibre: 6. PEN M against ARM M is -1, so Prinz Eugen takes 5 and drops from 9 Health to 4.</li>
+    <li>Secondary battery: Her 4" guns only reach the next band, the enemy Short. Prinz Eugen is two bands away, so they can't fire at her.</li>
+    <li>Torpedoes: Belfast fires her 3 port torpedoes (3P). They move one band a turn, so they reach the enemy Long on their second move. Prinz Eugen has SPD 6 and dodges each one on a 5+. Each one that gets through deals 1D6.</li>
+    <li>End of turn: Any of the 5 resources you didn't spend are lost.</li>
   </ol>
   <p class="count">Stats from the set 01 cards. Damage numbers in the Basic rules are still being balanced.</p>
 </CardsLayout>
