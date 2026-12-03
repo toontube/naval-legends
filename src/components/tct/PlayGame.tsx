@@ -42,14 +42,15 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const fromTutorial = useRef(false);
   const [error, setError] = useState<string | null>(null);
   // What the last action did, straight from the engine's events: pops over the ships and one line in the dock.
-  const [fx, setFx] = useState<{ n: number; pops: Pop[]; text: string[] }>({ n: 0, pops: [], text: [] });
+  const [fx, setFx] = useState<{ n: number; pops: Pop[]; text: string[]; side?: 'A' | 'B' }>({ n: 0, pops: [], text: [] });
   const root = useRef<HTMLDivElement>(null);
   const wantFocus = useRef(false); // set when a screen or step opens; the next render focuses its main control
   const navigated = useRef(false); // the menu only takes focus when the player came back to it, not on page load
   useEffect(() => {
     if (!wantFocus.current || !root.current) return;
-    const el = root.current.querySelector<HTMLElement>('[data-primary]:not(:disabled)')
-      ?? root.current.querySelector<HTMLElement>('.tct-dock button:not(:disabled)');
+    // Only ever the screen's main control: never fall back to Skip or New battle, which leave the game.
+    // If it is disabled right now (the Admiral is moving), the flag stays set until it is enabled.
+    const el = root.current.querySelector<HTMLElement>('[data-primary]:not(:disabled)');
     if (el) { wantFocus.current = false; el.focus({ preventScroll: true }); }
   });
   useEffect(() => { gameRef.current = game; lock.current = false; }, [game]);
@@ -90,7 +91,9 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
       return null;
     }
     const text = r.events.map((e: GameEvent) => eventText(s, r.state, e, 'A')).filter(Boolean) as string[];
-    setFx((f) => ({ n: f.n + 1, pops: popsFrom(r.events), text }));
+    // One side's actions build up in the dock (the Admiral's whole turn stays readable); a new side starts afresh.
+    setFx((f) => ({ n: f.n + 1, pops: popsFrom(r.events), side: s.active,
+      text: f.side === s.active ? [...f.text, ...text].slice(-3) : text.length ? text : f.text }));
     if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
     if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
     if (a.t === 'activate') setSel(a.uid);
@@ -243,7 +246,7 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
                   {game.units.filter((u) => u.band === b).map((u) => (
                     <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} pops={fx.pops} popKey={fx.n}
                       ready={u.side === 'A' && yourTurn && canAct(u.uid)} primary={primary === `ship:${u.uid}`}
-                      onSelect={() => { setSel(u.uid); if (u.side === 'A') wantFocus.current = true; }}
+                      onSelect={() => { setSel(u.uid); if (u.side === 'A' && canAct(u.uid)) wantFocus.current = true; }}
                       target={reach.targets.includes(u.uid) ? acts.find((a) => a.t === 'fire' && a.target === u.uid && a.uid === sel && allowed(a)) : undefined} onFire={onPlayer} />
                   ))}
                   {game.salvos.filter((v) => v.band === b).map((v) => (
@@ -347,7 +350,7 @@ function UnitToken({ s, u, selected, ready, primary, pops, popKey, onSelect, tar
         <span className="tct-hpnum" aria-hidden="true">{u.hp}/{d.hp}{u.active ? ' · active' : ready ? ' · ready' : ''}</span>
         {mine.length > 0 && <span key={popKey} className={`tct-pop ${mine[mine.length - 1].kind}`} aria-hidden="true">{mine.map((p) => p.text).join(' ')}</span>}
       </button>
-      {target && <button className="tct-btn fire" onClick={() => onFire(target)}><span aria-hidden="true">⌖ </span>Fire {target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main'}</button>}
+      {target && <button className="tct-btn fire" onClick={() => onFire(target)} aria-label={`Fire ${target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main battery'} at ${d.name}`}><span aria-hidden="true">⌖</span> Fire</button>}
     </div>
   );
 }

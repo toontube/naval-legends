@@ -44,7 +44,7 @@
 
 /* Dock: the Admiral's line, the last result and the orders */
 .tct-dock{position:sticky;bottom:0;z-index:3;display:grid;gap:8px;padding:10px 12px max(10px, env(safe-area-inset-bottom));padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right));background:var(--bg-card);border:1px solid var(--accent-dim);border-top:3px solid var(--accent);border-radius:12px 12px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.3);max-height:55vh;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
-.tct-result:empty{display:none}.tct-result{margin:0;font-size:.85rem;color:var(--text-secondary);line-height:1.4}
+.tct-result{margin:0;font-size:.85rem;color:var(--text-secondary);line-height:1.4}
 .tct-speech{display:grid;grid-template-columns:36px 1fr;gap:10px}
 .tct-speech p{margin:0 0 8px;line-height:1.45}.tct-speaker{font-weight:600;font-size:.9rem;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}.tct-speech p.tct-speaker{margin:0 0 2px}
 .tct-skip{margin-left:auto;min-height:44px;padding:4px 8px;border:0;font-size:.85rem;color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px}
@@ -74,9 +74,10 @@
   .tct-main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
   .tct-board{grid-column:1;grid-row:1/span 4}
   .tct-main>:not(.tct-board){grid-column:2}
-  .tct-dock{top:calc(var(--nav-height) + var(--banner-offset, 0px) + 56px);bottom:auto;border-radius:12px;box-shadow:none;max-height:calc(100vh - var(--nav-height) - 72px)}
+  .tct-dock{top:calc(var(--nav-height) + var(--banner-offset, 0px) + 56px);bottom:auto;border-radius:12px;box-shadow:none;max-height:calc(100vh - var(--nav-height) - var(--banner-offset, 0px) - 72px)}
   .tct-band{min-height:96px;padding:8px 10px}.tct-band h3{font-size:.8rem}
   .tct-unit,.tct-unit-btn{width:110px}.tct-unit-btn img{aspect-ratio:72/100}.tct-name{font-size:.75rem}.tct-units{gap:8px}
   .tct-speech{grid-template-columns:44px 1fr}.tct-avatar{width:44px;height:44px}
 }
-@media(prefers-reduced-motion:reduce){.pulse{animation:none;box-shadow:0 0 0 3px var(--accent)}.tct-hp i{transition:none}.tct-pop{animation:none}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;box-shadow:0 0 0 3px var(--accent)}.tct-hp i{transition:none}.tct-pop{animation:tct-fade 2.4s linear forwards}}
+@keyframes tct-fade{0%,70%{opacity:1}100%{opacity:0}}
