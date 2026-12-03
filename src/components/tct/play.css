@@ -48,3 +48,7 @@
 @media(min-width:900px){.tct-controls{grid-template-columns:1.2fr 1fr}.tct-unit,.tct-unit-btn{width:110px}.tct-band{min-height:150px}.tct-name{font-size:.75rem}}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none;box-shadow:0 0 0 3px var(--accent)}.tct-hp i{transition:none}}
 .tct-error{padding:10px 12px;border:1px solid #b91c1c;border-radius:8px;background:rgba(127,29,29,.25);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* Action bar pinned to the viewport bottom during play (End turn + hint); the matching padding keeps the log clear of it. */
+.tct[data-bar]{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.tct-actionbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--bg-card);border-top:1px solid var(--border);box-shadow:0 -4px 16px rgba(0,0,0,.35)}
+.tct-actionbar .tct-hint{margin:0;flex:1 1 260px;max-width:520px}

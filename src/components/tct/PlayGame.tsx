@@ -5,7 +5,7 @@ import { apply, legal, newGame, type Action, type GameEvent, type Rng, type Stat
 import { botAction, type Level } from '../../lib/tct/bot';
 import { STEPS, DICE, tutorialStart, sameAction } from '../../lib/tct/tutorial';
 import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
-import { actionLabel, eventText, BAND_NAME } from '../../lib/tct/describe';
+import { actionLabel, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
 import { track } from '../../lib/tct/track';
 import type { Line } from '../../lib/tct/persona';
 import { parseSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
@@ -163,9 +163,11 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const playActs = acts.filter((a) => a.t === 'play');
   const line = cur ? lines[cur.line] : undefined;
   const yourTurn = game.active === 'A' && !game.winner;
+  const hint = turnHint(game);
+  const endHot = (mode === 'tutorial' && cur?.you?.t === 'end') || (mode !== 'tutorial' && yourTurn && hint.endTurn);
 
   return (
-    <div className="tct" data-mode={mode}>
+    <div className="tct" data-mode={mode} data-bar={game.winner ? undefined : ''}>
       {error && <p className="tct-error" role="alert">{error} <button className="tct-btn" onClick={() => { gen.current++; try { localStorage.removeItem(KEY); } catch { /* ignore */ } setError(null); setMode('menu'); setGame(null); }}>Back to the menu</button></p>}
       <div className="tct-status" role="status">
         <span><b>{yourTurn ? 'Your turn' : game.winner ? 'Battle over' : "Admiral's turn"}</b></span>
@@ -224,7 +226,7 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
                   ))}
                 </div>
               </>
-            ) : <p className="tct-hint">{you.length ? 'Select one of your ships to act with it.' : 'Play a ship from your hand.'}</p>}
+            ) : <p className="tct-hint">No ship selected.</p>}
           </section>
           <section aria-label="Your hand" className="tct-panel">
             <h3>Your hand</h3>
@@ -242,11 +244,15 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
                 );
               })}
             </div>
+          </section>
+          {/* Pinned to the viewport bottom so End turn is never below the fold. */}
+          <div className="tct-actionbar" role="region" aria-label="Turn actions">
+            {yourTurn && !selUnit && <p className="tct-hint">{hint.text}</p>}
             <div className="tct-row">
-              <button className={`tct-btn ${mode === 'tutorial' && cur?.you?.t === 'end' ? 'primary pulse' : ''}`} disabled={!yourTurn || busy || !allowed({ t: 'end' })} onClick={() => onPlayer({ t: 'end' })}>End turn</button>
+              <button className={`tct-btn ${endHot ? 'primary' : ''} ${mode === 'tutorial' && endHot ? 'pulse' : ''}`} disabled={!yourTurn || busy || !allowed({ t: 'end' })} onClick={() => onPlayer({ t: 'end' })}>End turn</button>
               {mode === 'free' && <button className="tct-btn ghost" onClick={() => { if (confirm('Leave this battle?')) { try { localStorage.removeItem(KEY); } catch { /* ignore */ } setMode('menu'); setGame(null); } }}>New battle</button>}
             </div>
-          </section>
+          </div>
         </div>
       )}
 
