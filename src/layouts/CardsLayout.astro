@@ -3,7 +3,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
-interface Props { title: string; description: string; tab?: 'cards' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats'; image?: string }
+interface Props { title: string; description: string; tab?: 'cards' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string }
 const { title, description, tab, image = '/images/cards/render/uss-iowa.png' } = Astro.props;
 // Shares show the card itself (744 x 1039 PNG). Absolute URL as the og spec wants.
 const og = new URL(image, Astro.site).href;
@@ -33,6 +33,7 @@ const og = new URL(image, Astro.site).href;
       <a href="/cards/print-and-play/" class:list={{ on: tab === 'pnp' }}>Print and play</a>
       <a href="/cards/glossary/" class:list={{ on: tab === 'glossary' }}>Glossary</a>
       <a href="/cards/faq/" class:list={{ on: tab === 'faq' }}>FAQ</a>
+      <a href="/cards/retailers/" class:list={{ on: tab === 'retailers' }}>Retailers</a>
     </nav>
     <slot />
     <p class="cards-note">TIN CANS &amp; TITANS is a MOZUMA game made with Drachinifel. Ship photos are public domain, from Wikimedia Commons.</p>
@@ -74,6 +75,7 @@ const og = new URL(image, Astro.site).href;
 .photo figcaption{color:var(--text-muted);font-size:.85rem;font-family:var(--font-ui);margin-top:8px}.photo img{border-radius:10px}
 .panel{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:24px}
 .drach{display:flex;gap:16px;align-items:center}.drach h2{margin-top:0}
+.rt-form{display:grid;gap:14px}.rt-form label{display:grid;gap:6px;font:500 .95rem var(--font-ui)}.rt-form input,.rt-form select{font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}.rt-form fieldset{border:0;padding:0;margin:0;display:flex;gap:8px 18px;flex-wrap:wrap;font:1rem var(--font-ui)}.rt-form legend{font-weight:500;margin-bottom:6px}.rt-form button{justify-self:start;font:500 16px var(--font-ui);padding:10px 18px;min-height:44px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer}@media(min-width:720px){.rt-form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 .signup div{display:flex;gap:8px;flex-wrap:wrap}.signup input{flex:1 1 200px}.signup button{background:var(--accent);color:#fff;border:0;cursor:pointer}.signup label{display:block;font:500 1rem var(--font-ui);margin-bottom:8px}
 .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff!important;text-decoration:none;font:500 .95rem var(--font-ui)}
 .btn-quiet{background:transparent;color:var(--text-primary)!important;border:1px solid var(--border)}.dl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0}.dl small{font:.85rem var(--font-ui);color:var(--text-muted)}

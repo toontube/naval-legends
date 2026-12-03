@@ -1,0 +1,92 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+---
+<CardsLayout title="Retailers" description="Stock TIN CANS & TITANS in your game store or online shop. Apply to become a retailer." tab="retailers">
+  <h1>For game stores and online shops</h1>
+  <p class="lead">TIN CANS & TITANS is a naval card game built with historian Drachinifel. Every card is a real warship. If you run a game store or sell games online, tell us about your shop and we will get back to you about stocking it.</p>
+
+  <h2>What retailers get</h2>
+  <ul>
+    <li><strong>Wholesale pricing.</strong> Sent on request once we have your application.</li>
+    <li><strong>A demo kit</strong> for stores with a play space, so customers can try a game at the table.</li>
+    <li><strong>Early access</strong> to new sets before they go on general sale.</li>
+    <li><strong>A promo card for game nights.</strong> Planned, not yet produced.</li>
+    <li><strong>Print and play files</strong> you can use for demos today. <a href="/cards/print-and-play/">Download them here</a>.</li>
+  </ul>
+
+  <h2>Organised play and game night kits</h2>
+  <p>We are planning kits for regular game nights. Nothing is designed or promised yet. Tick "game nights" in the form and we will ask you what would help.</p>
+
+  <h2>Distributors</h2>
+  <p>Distribution partners to be announced.</p>
+
+  <h2 id="apply">Become a retailer</h2>
+  <form class="panel rt-form" id="rt">
+    <div class="two">
+      <label>Store name<input name="store" required maxlength="120" autocomplete="organization" /></label>
+      <label>Country<input name="country" required maxlength="60" autocomplete="country-name" /></label>
+    </div>
+    <label>Type of store
+      <select name="type" required>
+        <option value="">Choose one</option>
+        <option value="physical">Physical store with a play space</option>
+        <option value="online">Online shop</option>
+        <option value="both">Both</option>
+      </select>
+    </label>
+    <label>Website<input name="website" type="url" maxlength="200" placeholder="https://" /></label>
+    <div class="two">
+      <label>Contact name<input name="contact" required maxlength="120" autocomplete="name" /></label>
+      <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+    </div>
+    <label>Expected first order
+      <select name="order" required>
+        <option value="">Choose one</option>
+        <option value="under-12">Under 12 decks</option>
+        <option value="12-48">12 to 48 decks</option>
+        <option value="48-plus">More than 48 decks</option>
+        <option value="unsure">Not sure yet</option>
+      </select>
+    </label>
+    <fieldset>
+      <legend>Do you run game nights?</legend>
+      <label><input type="radio" name="nights" value="yes" required /> Yes</label>
+      <label><input type="radio" name="nights" value="no" /> No</label>
+    </fieldset>
+    <button id="rt-btn">Send application</button>
+    <p id="rt-msg" class="count" role="status"></p>
+  </form>
+
+  <h2>Questions</h2>
+  <h3>Is there a minimum order?</h3>
+  <p>We will confirm the minimum when we send wholesale pricing. Tell us your expected order size in the form so we can plan.</p>
+  <h3>How do I order?</h3>
+  <p>Apply with the form above. We reply by email with pricing and how to place the order.</p>
+  <h3>Where do you ship?</h3>
+  <p>Tell us your country in the form. We will confirm shipping to your region when we reply.</p>
+
+  <h2>Stay in touch</h2>
+  <p>Not ready to stock it yet? <a href="/cards/#signup">Get launch news by email</a>.</p>
+
+  <script>
+    // Same endpoint as the /cards/ sign-up (api/subscribe.ts), tagged and with the application fields.
+    // The API answers 503 when it has nowhere to store an application, so success here means it was stored.
+    const form = document.getElementById('rt') as HTMLFormElement, msg = document.getElementById('rt-msg')!, btn = document.getElementById('rt-btn') as HTMLButtonElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      const { email, ...details } = d;
+      btn.disabled = true;
+      msg.textContent = 'Sending...';
+      try {
+        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), source: 'retailer-application', details }) });
+        if (!r.ok) throw new Error(String(r.status));
+        msg.textContent = 'Application received. We will reply by email.';
+        form.querySelectorAll('input,select,button').forEach((el) => ((el as HTMLInputElement).disabled = true));
+      } catch {
+        msg.textContent = 'That did not go through. Please try again later.';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</CardsLayout>

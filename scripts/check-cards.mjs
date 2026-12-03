@@ -49,5 +49,18 @@ for (const s of ships) if (!page(s.id).includes(`property="og:image" content="ht
 if (!fs.existsSync('public/downloads/tin-cans-and-titans-reference.pdf')) fail.push('reference sheet PDF missing');
 for (const f of walk('dist/cards')) if (/coming soon|video-slot/i.test(fs.readFileSync(f, 'utf8'))) fail.push(`placeholder left in ${f}`);
 if (!walk('dist/_astro').some((f) => f.endsWith('.js') && fs.readFileSync(f, 'utf8').includes('tin-cans-titans'))) fail.push('signup not tagged tin-cans-titans');
+// Retailer page: exists, tagged, and makes no price, date or partner promises.
+const rp = 'dist/cards/retailers/index.html';
+if (!fs.existsSync(rp)) fail.push('missing /cards/retailers/');
+else {
+  const html = fs.readFileSync(rp, 'utf8');
+  // Only the page's own <main>: the site-wide banner and footer carry other dates.
+  const rt = (html.split('<main')[1] ?? '').split('</main>')[0].replace(/<script[\s\S]*?<\/script>/g, '');
+  if (!html.includes('noindex')) fail.push('retailers not noindex');
+  if (/[$€£]\s?\d|\b20\d\d\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]* \d/.test(rt)) fail.push('retailers page shows a price or date');
+  if (!rt.includes('Distribution partners to be announced')) fail.push('retailers distributor line missing');
+  if (!/planned/i.test(rt)) fail.push('retailers promo/kit not marked planned');
+}
+if (!walk('dist/_astro').concat(['dist/cards/retailers/index.html']).some((f) => fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes('retailer-application'))) fail.push('retailer form not tagged retailer-application');
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 console.log(`ok: ${Object.keys(backs).length} ship pages, abilities, rules, glossary and print-and-play checked`);

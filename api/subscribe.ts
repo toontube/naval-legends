@@ -10,14 +10,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
 
-  const { email, source } = req.body || {};
+  const { email, source, details } = req.body || {};
   if (!email || !email.includes('@')) return res.status(400).json({ error: 'Invalid email' });
+
+  // Optional extra fields (e.g. the /cards/retailers/ application). Strings only, short, fixed count.
+  let extra: Record<string, string> | undefined;
+  if (details !== undefined) {
+    if (!details || typeof details !== 'object' || Array.isArray(details)) return res.status(400).json({ error: 'Invalid details' });
+    const entries = Object.entries(details as Record<string, unknown>).slice(0, 12);
+    extra = Object.fromEntries(entries.filter(([, v]) => typeof v === 'string').map(([k, v]) => [k.slice(0, 40), (v as string).slice(0, 300)]));
+    // An application must really be stored: never say "received" when there is nowhere to put it.
+    if (!SHEET_URL) return res.status(503).json({ error: 'Not configured' });
+  }
 
   try {
     if (SHEET_URL) {
       const payload = JSON.stringify({
         email,
         source: source || 'unknown',
+        ...(extra ? { details: extra } : {}),
         date: new Date().toISOString(),
       });
 
