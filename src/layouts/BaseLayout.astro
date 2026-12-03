@@ -4,9 +4,11 @@ import KSBanner from '../components/KSBanner.astro';
 
 interface Props {
   class?: string;
+  /** Site-wide Kickstarter banner. Off for sections it does not apply to. */
+  banner?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, banner = true } = Astro.props;
 ---
 
 <!DOCTYPE html>
@@ -58,7 +60,7 @@ const { class: className } = Astro.props;
 </head>
 <body class={className}>
   <a href="#main" class="skip-link">Skip to content</a>
-  <KSBanner />
+  {banner && <KSBanner />}
   <slot />
 
   <script is:inline>

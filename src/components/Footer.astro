@@ -1,10 +1,15 @@
 ---
+interface Props {
+  /** Footer email form. Off on pages that already have their own signup form. */
+  subscribe?: boolean;
+}
+const { subscribe = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
   <div class="footer-inner">
-    <div class="footer-subscribe">
+    {subscribe && <div class="footer-subscribe">
       <p class="footer-subscribe-text">New stories by email. No spam.</p>
       <form class="footer-subscribe-form" id="subscribe-form">
         <input
@@ -18,12 +23,12 @@ const year = new Date().getFullYear();
         <button type="submit" class="footer-subscribe-btn" id="subscribe-btn">Subscribe</button>
       </form>
       <p class="footer-subscribe-status" id="subscribe-status"></p>
-    </div>
+    </div>}
     <p class="footer-copy">&copy; {year} Bravo Zulu</p>
   </div>
 </footer>
 
-<script is:inline>
+{subscribe && <script is:inline>
   var subForm = document.getElementById('subscribe-form');
   var subBtn = document.getElementById('subscribe-btn');
   var subStatus = document.getElementById('subscribe-status');
@@ -65,7 +70,7 @@ const year = new Date().getFullYear();
     subStatus.textContent = 'You\'re subscribed.';
     subStatus.style.color = 'var(--text-muted)';
   }
-</script>
+</script>}
 
 <style>
   .footer {
