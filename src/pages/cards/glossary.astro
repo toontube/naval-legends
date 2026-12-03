@@ -1,0 +1,33 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+// Definitions follow the Basic (4) and Advanced (5) rules and set-01/analysis.md. Nothing here adds rules.
+const terms: [string, string][] = [
+  ['Rangeband', 'A zone of distance between the fleets. The Basic game has 4 (each side\'s Long and Short). The Advanced game has 9, from VL through Point Blank to the enemy VL.'],
+  ['Point Blank', 'The middle rangeband in the Advanced game. It is the only band you may move into while an enemy ship is there.'],
+  ['Resources', 'Fuel, food and money. You spend them to play cards and to activate ships. Unspent resources are lost each turn. The maximum is 12.'],
+  ['Play', 'Put a card from your hand into play by paying its cost.'],
+  ['Activate', 'Pay 1 resource to use a ship that is already in play. A ship can\'t activate on the turn it was played.'],
+  ['Move', 'Shift a ship to another rangeband. How far depends on its SPD.'],
+  ['Aimed Fire', 'Advanced action. Shoot with the normal rules. Choose it twice and you add 1 to every roll to hit.'],
+  ['Rapid Fire', 'Advanced action, once per activation. Shoot twice at one target, with one band less range and -1 to hit.'],
+  ['Range letters', 'How far a battery is built to shoot: U Ultra Long (6 bands), VL Very Long (5), L Long (4), M Medium (3), S Short (2). The cards show these as pips.'],
+  ['Calibre', 'The bore of a gun in inches. In the Basic game it is the base damage of a hit.'],
+  ['Gun weight', 'The letter in brackets after the calibre, from UH to VL. It is compared with the target\'s ARM.'],
+  ['ARM letters', 'Armour, from heaviest to lightest: UH Ultra Heavy, VH Very Heavy, H Heavy, M Medium, L Light, VL Very Light.'],
+  ['SPD', 'Speed. It sets how far a ship moves and the roll it needs to dodge torpedoes.'],
+  ['AA', 'Anti-aircraft. It reduces damage from aircraft. In the Advanced game it also helps shoot aircraft down.'],
+  ['TDS', 'Torpedo Defence System: bulges and bulkheads that absorb torpedo damage. None, L, M or H. Used in the Advanced torpedo tables.'],
+  ['AC', 'Accuracy range. In the Advanced game, if you fire at this range or closer you may reroll one missed shot.'],
+  ['Main battery', 'A ship\'s big guns.'],
+  ['Secondary battery', 'A ship\'s smaller guns. In the Advanced game they roll half as many dice.'],
+  ['P / S', 'Port and starboard torpedoes. Only one side may fire in a turn.'],
+  ['Evade', 'A fast ship can make itself harder to hit in the Advanced game. While evading it can\'t fire torpedoes or change band.'],
+  ['Critical hit', 'Advanced. A natural 6 to hit. Roll again for extra damage, or for a torpedo, the target floods.'],
+  ['Flooding', 'A ship hit by a critical torpedo. Its speed is halved, rounded down.'],
+  ['Ability', 'A keyword on a ship, such as Radar or Smokescreen. Each has its own card. Ability rules are still drafts.'],
+];
+---
+<CardsLayout title="Glossary" description="Game terms used in Tin Cans & Titans." tab="glossary">
+  <h1>Glossary</h1>
+  <dl class="gloss">{terms.map(([t, d]) => <><dt id={t.toLowerCase().replace(/[^a-z]+/g, '-')}>{t}</dt><dd>{d}</dd></>)}</dl>
+</CardsLayout>

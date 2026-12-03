@@ -39,3 +39,11 @@ export const statRows = (s: Ship): [string, string][] => [
   ['Abilities', s.ab.join(', ') || 'None'],
   ['Full load displacement', `${s.fl_t.toLocaleString('en-GB')} t`],
 ];
+
+// Ability (keyword) cards 09-15. Rule text is the current draft printed on the cards (set-01/tools/render.py).
+import abilities from '../data/cards/abilities.json';
+import flavour from '../data/cards/flavour.json';
+export type Ability = (typeof abilities)[number];
+export const ABILITIES: Ability[] = abilities;
+export const flavourLine = (id: string): string | undefined => (flavour as Record<string, string>)[id];
+export const shipsWith = (a: Ability): Ship[] => SHIPS.filter((s) => s.ab.includes(a.name));

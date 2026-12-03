@@ -3,7 +3,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
-interface Props { title: string; description: string; tab?: 'cards' | 'how' | 'faq' }
+interface Props { title: string; description: string; tab?: 'cards' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' }
 const { title, description, tab } = Astro.props;
 ---
 <BaseLayout class="cards-section">
@@ -17,6 +17,9 @@ const { title, description, tab } = Astro.props;
     <nav class="cards-tabs" aria-label="Card game">
       <a href="/cards/" class:list={{ on: tab === 'cards' }}>Cards</a>
       <a href="/cards/how-to-play/" class:list={{ on: tab === 'how' }}>How to play</a>
+      <a href="/cards/rules/" class:list={{ on: tab === 'rules' }}>Rules</a>
+      <a href="/cards/print-and-play/" class:list={{ on: tab === 'pnp' }}>Print and play</a>
+      <a href="/cards/glossary/" class:list={{ on: tab === 'glossary' }}>Glossary</a>
       <a href="/cards/faq/" class:list={{ on: tab === 'faq' }}>FAQ</a>
     </nav>
     <slot />
@@ -27,7 +30,7 @@ const { title, description, tab } = Astro.props;
 <style is:global>
 .cards-main{max-width:1080px;margin:0 auto;padding:calc(var(--nav-height) + var(--banner-offset, 0px) + 16px) 16px 48px;font-family:var(--font-body);color:var(--text-primary)}
 .cards-main h1,.cards-main h2{font-family:var(--font-display);line-height:1.2}.cards-main h1{font-size:2rem;margin:.5rem 0}.cards-main h2{font-size:1.4rem;margin-top:2rem}
-.cards-tabs{display:flex;gap:18px;font-family:var(--font-ui);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
+.cards-tabs{display:flex;gap:6px 18px;flex-wrap:wrap;font-family:var(--font-ui);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
 .cards-tabs a{color:var(--text-secondary);text-decoration:none}.cards-tabs a.on{color:var(--text-primary);border-bottom:2px solid var(--accent);padding-bottom:9px}
 .cards-main a{color:var(--accent)}.cards-main img{max-width:100%;height:auto}
 .kicker{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--text-muted);margin:0}
@@ -50,5 +53,14 @@ const { title, description, tab } = Astro.props;
 .scroll{overflow-x:auto}.dmg{border-collapse:collapse;font-family:var(--font-ui)}.dmg th,.dmg td{border:1px solid var(--border);padding:6px 10px;text-align:center}
 .cards-main details{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:8px 0}.cards-main summary{cursor:pointer;font:500 1rem var(--font-ui)}
 .cards-note{margin-top:40px;font:.8rem var(--font-ui);color:var(--text-muted)}
+.ability-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:744/1039;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center}.ability-face img{width:45%}.ability-face em{font:500 .8rem var(--font-ui);font-style:normal;color:var(--text-secondary)}.ability-face.big{max-width:340px;margin:0 auto;width:100%}.ability-face.big em{font-size:1rem}
+.soon{background:var(--bg-surface);border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;margin:12px 0;font:.95rem var(--font-ui);color:var(--text-secondary)}
+.rules-body h3{font-family:var(--font-display);font-size:1.3rem;margin-top:1.8rem}.rules-body table{border-collapse:collapse;font-family:var(--font-ui);font-size:.9rem;margin:8px 0}.rules-body th,.rules-body td{border:1px solid var(--border);padding:6px 10px;text-align:center}
+.tabbar{display:flex;gap:8px;margin:16px 0}.tabbar button{font:500 1rem var(--font-ui);padding:10px 18px;min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer}.tabbar button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.steps{counter-reset:s;list-style:none;padding:0}.steps>li{counter-increment:s;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:14px 14px 14px 56px;position:relative;margin:10px 0}.steps>li::before{content:counter(s);position:absolute;left:14px;top:14px;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:600 .9rem var(--font-ui)}
+.bands{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font:500 .8rem var(--font-ui);text-align:center;margin:12px 0}.bands div{padding:14px 4px;border-radius:6px;background:var(--bg-surface);border:1px solid var(--border)}.bands .you{border-color:var(--accent)}
+.anatomy{display:grid;gap:20px}.anatomy ol{font-family:var(--font-ui);font-size:.92rem;padding-left:0;list-style:none}.anatomy li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}.anatomy li img{width:28px;height:28px;flex:none}.anatomy li .nk{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-dim);display:grid;place-items:center;font-size:.75rem}
+.gloss dt{font:600 1rem var(--font-ui);margin-top:14px}.gloss dd{margin:4px 0 0;color:var(--text-secondary)}
+@media(min-width:720px){.anatomy{grid-template-columns:1fr 1.2fr}}
 @media(min-width:720px){.card-grid{grid-template-columns:repeat(4,1fr)}.card-filters{grid-template-columns:2fr 1fr 1fr 1fr}.card-filters input{grid-column:auto}.ship{grid-template-columns:1fr 1fr}.cards-main h1{font-size:2.6rem}}
 </style>

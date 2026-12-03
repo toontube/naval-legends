@@ -2,26 +2,89 @@
 import CardsLayout from '../../layouts/CardsLayout.astro';
 const ARM = ['UH', 'VH', 'H', 'M', 'L', 'VL'];
 const fmt = (v: number) => (v > 0 ? `+${v}` : String(v));
+const icon = (n: string) => `/images/cards/icons/${n}.svg`;
+// Fields of a ship card, in the order the eye meets them. Field meanings follow the rules documents and set-01/analysis.md.
+const fields: [string | null, string, string][] = [
+  [null, 'Name and flag', 'The ship, its nation, and its faction: Allied or Axis.'],
+  [null, 'Cost', 'Top right. The resources you pay to play the card from your hand.'],
+  ['health', 'Health', 'How much damage the ship can take before it sinks.'],
+  ['spd', 'SPD (speed)', 'How far it moves. Speed 1 to 3 moves one rangeband, 4 to 6 up to two. It also sets the roll to dodge torpedoes.'],
+  ['arm', 'ARM (armour)', 'A letter from UH (ultra heavy) to VL (very light). Compared with the gun weight of whoever shoots at it.'],
+  ['aa', 'AA (anti-aircraft)', 'Cuts the damage aircraft deal to the ship. In the Advanced rules it also shoots aircraft down.'],
+  ['tds', 'TDS (torpedo defence)', 'Bulges and bulkheads that soak up torpedo hits. None, L, M or H. Advanced rules only.'],
+  ['ac', 'AC (accuracy)', 'In the Advanced rules, firing at this range or closer lets you reroll one miss. Shown as range pips.'],
+  ['main-battery', 'Main battery', 'Number of guns x calibre, the gun weight letter in brackets, and range pips (2 pips Short up to 6 pips Ultra Long).'],
+  ['secondary-battery', 'Secondary battery', 'The smaller guns. Same layout as the main battery. Short range: they only reach the next rangeband.'],
+  ['torpedo', 'Torpedoes', 'How many the ship carries. P and S mean port and starboard: only one side can fire in a turn.'],
+  ['radar', 'Abilities', 'Keywords such as Radar or Smokescreen. Each one has its own ability card.'],
+  [null, 'Flavour line', 'One true line from the ship\'s history. The full story is on its page here.'],
+];
 ---
-<CardsLayout title="How to play" description="The TIN CANS &amp; TITANS basic rules in short." tab="how">
+<CardsLayout title="How to play" description="A visual guide to the Tin Cans & Titans basic rules, with a worked example turn." tab="how">
   <h1>How to play</h1>
-  <p class="lead">The basic rules in short. Advanced rules come later.</p>
-  <h2>The board</h2><p>Four range bands in a row: your Long, your Short, the enemy Short, the enemy Long. Mark them out on the table if you have no mat.</p>
-  <h2>Your deck</h2><p>40 cards: 26 to 30 ship cards and 10 to 14 other cards.</p>
-  <h2>Resources</h2><p>You start with 1 resource. At the end of each turn, unspent resources are lost. At the start of each turn you gain resources equal to the turn number, up to 12.</p>
-  <h2>Your turn</h2><ol><li>Play a card from your hand by paying the cost in its top right corner. New ships start in your Long band.</li><li>Activate a ship already in play for 1 resource. A ship cannot activate on the turn it was played.</li><li>An activated ship may move, then fire.</li></ol>
-  <h2>Move</h2><p>Speed 1 to 3 moves one band. Speed 4 to 6 moves up to two bands. You cannot move into a band that holds an enemy ship.</p>
-  <h2>Fire</h2><ul>
-    <li><b>Main battery</b> can hit any enemy ship, unless it is short range (S): then only the next band.</li>
-    <li><b>Secondary battery</b> only hits ships in the next band.</li>
-    <li>Damage starts at the gun calibre. Compare gun weight with the target's armour on the table below and adjust.</li>
-    <li><b>Torpedoes</b> are single use. They move one band a turn for two turns. The target may evade: 6+ at speed 1 to 3, 5+ at speed 4 to 6, 4+ at speed 7 or more. A hit from a ship deals 1D6, from aircraft 1D3. Port (P) and starboard (S) torpedoes cannot both fire in one turn.</li>
+  <p class="lead">This page teaches the Basic rules. Once you know them, the <a href="/cards/rules/">full rules</a> add the Advanced game.</p>
+
+  <h2 id="anatomy">Anatomy of a card</h2>
+  <div class="anatomy">
+    <img src="/images/cards/render/uss-iowa.png" alt="USS Iowa card front" width="744" height="1039" />
+    <ol>
+      {fields.map(([ic, name, text], i) => (
+        <li>{ic ? <img src={icon(ic)} alt="" /> : <span class="nk">{i + 1}</span>}<span><b>{name}.</b> {text}</span></li>
+      ))}
+    </ol>
+  </div>
+
+  <h2>1. Set up</h2>
+  <p>Build a deck of 40 cards: 26 to 30 ships and 10 to 14 other cards. Lay out four rangebands between the players. Use a mat, or just mark them on the table.</p>
+  <div class="bands" aria-label="The four rangebands">
+    <div class="you">Your Long</div><div class="you">Your Short</div><div>Enemy Short</div><div>Enemy Long</div>
+  </div>
+  <p>New ships enter play in their owner's Long band.</p>
+
+  <h2>2. Your turn: resources</h2>
+  <p>Resources stand for fuel, food and money. You start the game with 1. Each turn you gain resources equal to the turn number, up to 12. Anything you don't spend is lost at the end of the turn.</p>
+
+  <h2>3. Play and activate cards</h2>
+  <ol class="steps">
+    <li><b>Play a card.</b> Pay the cost shown top right and put it into play. A ship goes into your Long band.</li>
+    <li><b>Activate a ship.</b> Pay 1 resource for each ship you want to use this turn. A ship can't activate on the turn you played it.</li>
+    <li>An activated ship may <b>move, then fire</b>.</li>
+  </ol>
+
+  <h2>4. Move</h2>
+  <p><img src={icon('spd')} alt="" width="24" style="vertical-align:middle" /> Speed 1 to 3 moves one rangeband. Speed 4 to 6 moves up to two. You can't move into a band that holds an enemy ship. Moving is optional.</p>
+
+  <h2>5. Fire</h2>
+  <ul>
+    <li><b>Main battery</b> can hit any enemy ship on the board. If its range is Short (S), it only reaches the next band.</li>
+    <li><b>Secondary battery</b> only reaches the next band.</li>
+    <li><b>Damage</b> starts at the gun calibre. Then find the gun weight (left) and the target's ARM (top) in the table and add the number.</li>
   </ul>
   <div class="scroll"><table class="dmg">
-    <tr><th>Gun / Armour</th>{ARM.map((a) => <th>{a}</th>)}</tr>
+    <tr><th>Gun / ARM</th>{ARM.map((a) => <th>{a}</th>)}</tr>
     {ARM.map((g, gi) => <tr><th>{g}</th>{ARM.map((_a, ai) => <td>{fmt(ai - gi - 1)}</td>)}</tr>)}
   </table></div>
-  <h2>Aircraft</h2><p>Aircraft move any number of bands. Fighters cancel each other one for one. Each surviving aircraft attacks once and leaves. The target's AA, and each friendly fighter in that band, reduce the damage.</p>
-  <h2>Winning</h2><p>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</p>
-  <h2>Abilities</h2><p>Smokescreen, Radar, Advanced Radar, Sonar, Advanced Sonar, Night-Fighting and Spotter Aircraft. Their rules are still being written.</p>
+
+  <h2>6. Torpedoes</h2>
+  <p><img src={icon('torpedo')} alt="" width="24" style="vertical-align:middle" /> Torpedoes are used once. They move one band a turn for two turns, then leave play. When they enter a band with an enemy ship, they can attack it. The target rolls a die to dodge each one:</p>
+  <div class="scroll"><table class="dmg"><tr><th>Target SPD</th><td>1 to 3</td><td>4 to 6</td><td>7+</td></tr><tr><th>Dodges on</th><td>6+</td><td>5+</td><td>4+</td></tr></table></div>
+  <p>Each torpedo that gets through deals 1D6 damage from a ship or submarine, or 1D3 from an aircraft. A dodged torpedo can carry on into the next band.</p>
+
+  <h2>7. Aircraft</h2>
+  <p><img src={icon('aa')} alt="" width="24" style="vertical-align:middle" /> Aircraft move any number of bands. Enemy fighters cancel each other one for one. Each surviving aircraft attacks once, then leaves. The target's AA, and each friendly fighter in that band, reduce the damage. Fighters used this way leave play.</p>
+
+  <h2>8. Winning</h2>
+  <p>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</p>
+
+  <h2>Example turn</h2>
+  <p>It is turn 6, so you have 6 resources. You played HMS Belfast last turn, and she sits in your Long band. The enemy's Prinz Eugen sits in the enemy Long band.</p>
+  <ol class="steps">
+    <li><b>Activate Belfast</b> for 1 resource. 5 are left for cards from your hand.</li>
+    <li><b>Move.</b> Belfast has SPD 6, so she may move up to two bands. She moves one, into your Short band.</li>
+    <li><b>Main battery.</b> 12 x 6" guns, weight M, range Long. They can reach Prinz Eugen. Base damage is the calibre: 6. Gun M against ARM M is -1, so Prinz Eugen takes 5 and drops from 9 Health to 4.</li>
+    <li><b>Secondary battery.</b> Her 4" guns only reach the next band, the enemy Short. Prinz Eugen is two bands away, so they can't fire at her.</li>
+    <li><b>Torpedoes.</b> Belfast fires her 3 port torpedoes (3P). They move one band a turn, so they reach the enemy Long on their second move. Prinz Eugen has SPD 6 and dodges each one on a 5+. Each one that gets through deals 1D6.</li>
+    <li><b>End of turn.</b> Any of the 5 resources you didn't spend are lost.</li>
+  </ol>
+  <p class="count">Stats from the set 01 cards. Damage numbers in the Basic rules are still being balanced.</p>
 </CardsLayout>

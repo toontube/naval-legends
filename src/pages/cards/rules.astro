@@ -1,0 +1,26 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import basic from '../../data/cards/rules-basic.html?raw';
+import advanced from '../../data/cards/rules-advanced.html?raw';
+---
+<CardsLayout title="Rules" description="The full Basic and Advanced rules for Tin Cans & Titans, set 01 prototype." tab="rules">
+  <h1>Rules</h1>
+  <p class="lead">The full rules as they stand for the set 01 prototype. New to the game? Start with <a href="/cards/how-to-play/">How to play</a>.</p>
+  <p><a class="btn" href="/downloads/tin-cans-and-titans-rules.pdf" download>Download the rules (PDF)</a></p>
+  <div class="tabbar" role="tablist">
+    <button role="tab" id="tab-basic" aria-controls="basic" aria-selected="true">Basic</button>
+    <button role="tab" id="tab-advanced" aria-controls="advanced" aria-selected="false">Advanced</button>
+  </div>
+  <section class="rules-body" id="basic" role="tabpanel" aria-labelledby="tab-basic" set:html={basic} />
+  <section class="rules-body" id="advanced" role="tabpanel" aria-labelledby="tab-advanced" hidden set:html={advanced} />
+  <script>
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const show = (id: string) => tabs.forEach((t) => {
+      const on = t.getAttribute('aria-controls') === id;
+      t.setAttribute('aria-selected', String(on));
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+    tabs.forEach((t) => t.addEventListener('click', () => { show(t.getAttribute('aria-controls')!); history.replaceState(null, '', `#${t.getAttribute('aria-controls')}`); }));
+    if (location.hash === '#advanced') show('advanced');
+  </script>
+</CardsLayout>

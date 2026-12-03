@@ -1,6 +1,6 @@
 ---
 import CardsLayout from '../../layouts/CardsLayout.astro';
-import { SHIPS, shipType, TYPE_NAME } from '../../lib/cards';
+import { SHIPS, ABILITIES, shipType, TYPE_NAME } from '../../lib/cards';
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
 <CardsLayout title="Card database" description="Every ship in TIN CANS &amp; TITANS set 01, a WW2 naval card game made with Drachinifel." tab="cards">
@@ -9,17 +9,24 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   <p class="lead">A card game of WW2 warships. Build a fleet, close the range and sink the enemy line. Every card is a real ship, with stats taken from the ship and a true story behind it.</p>
 
   <div class="card-filters">
-    <input id="q" type="search" placeholder="Search ships" aria-label="Search ships" />
+    <input id="q" type="search" placeholder="Search cards" aria-label="Search cards" />
+    <select id="kind" aria-label="Card type"><option value="">Ships and abilities</option><option value="ship">Ships</option><option value="ability">Abilities</option></select>
     <select id="fac" aria-label="Faction"><option value="">All factions</option><option>Allied</option><option>Axis</option></select>
-    <select id="type" aria-label="Type"><option value="">All types</option>{Object.entries(TYPE_NAME).map(([k, v]) => <option value={k}>{v} ({k})</option>)}</select>
+    <select id="type" aria-label="Type"><option value="">All ship classes</option>{Object.entries(TYPE_NAME).map(([k, v]) => <option value={k}>{v} ({k})</option>)}</select>
     <select id="cost" aria-label="Cost"><option value="">Any cost</option>{costs.map((c) => <option>{c}</option>)}</select>
   </div>
-  <p class="count" id="count" aria-live="polite">{SHIPS.length} of {SHIPS.length} ships</p>
+  <p class="count" id="count" aria-live="polite">{SHIPS.length + ABILITIES.length} of {SHIPS.length + ABILITIES.length} cards</p>
   <div class="card-grid" id="grid">
     {SHIPS.map((s) => (
-      <a class="card-tile" href={`/cards/${s.id}/`} data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
+      <a class="card-tile" href={`/cards/${s.id}/`} data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
         <img src={`/images/cards/render/${s.id}.png`} alt={`${s.name} card`} width="744" height="1039" loading="lazy" />
         <b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
+      </a>
+    ))}
+    {ABILITIES.map((a) => (
+      <a class="card-tile ability-tile" href={`/cards/${a.id}/`} data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
+        <span class="ability-face"><img src={`/images/cards/icons/${a.icon}.svg`} alt="" width="96" height="96" /><em>{a.short}</em></span>
+        <b>{a.name}</b><small>Ability card</small>
       </a>
     ))}
   </div>
@@ -39,13 +46,14 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
     const tiles = [...document.querySelectorAll<HTMLElement>('#grid .card-tile')];
     const apply = () => {
-      const q = $('q').value.toLowerCase(), fac = $('fac').value, type = $('type').value, cost = $('cost').value;
+      const q = $('q').value.toLowerCase(), kind = $('kind').value, fac = $('fac').value, type = $('type').value, cost = $('cost').value;
       let n = 0;
       for (const t of tiles) {
-        const ok = (!q || t.dataset.name!.includes(q)) && (!fac || t.dataset.fac === fac) && (!type || t.dataset.type === type) && (!cost || t.dataset.cost === cost);
+        const shipOnly = Boolean(fac || type || cost) && t.dataset.kind !== 'ship';
+        const ok = !shipOnly && (!kind || t.dataset.kind === kind) && (!q || t.dataset.name!.includes(q)) && (!fac || t.dataset.fac === fac) && (!type || t.dataset.type === type) && (!cost || t.dataset.cost === cost);
         t.hidden = !ok; if (ok) n++;
       }
-      $('count').textContent = `${n} of ${tiles.length} ships`;
+      $('count').textContent = `${n} of ${tiles.length} cards`;
     };
     document.querySelectorAll('.card-filters input, .card-filters select').forEach((e) => e.addEventListener('input', apply));
     document.getElementById('signup')!.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('signup-msg')!.hidden = false; });

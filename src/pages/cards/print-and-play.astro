@@ -1,0 +1,23 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import fs from 'node:fs';
+const pdf = '/downloads/tin-cans-and-titans-print-and-play-set-01.pdf';
+const ready = fs.existsSync(`public${pdf}`);
+---
+<CardsLayout title="Print and play" description="Print the Tin Cans & Titans set 01 prototype cards at home." tab="pnp">
+  <p class="kicker">Prototype, set 01</p>
+  <h1>Print and play</h1>
+  <p class="lead">All 15 set 01 cards (8 ships and 7 abilities) plus the card back, 9 cards to an A4 page with crop marks.</p>
+  {ready
+    ? <p><a class="btn" href={pdf} download>Download the PDF</a></p>
+    : <div class="soon"><b>Coming soon.</b> The new card renders are being finished. The PDF will be here when they are ready.</div>}
+  <h2>How to make your deck</h2>
+  <ol class="steps">
+    <li>Print the PDF on A4 at <b>100% / actual size</b>. Don't use "fit to page", or the cards will shrink.</li>
+    <li>Use card stock if your printer takes it. Plain paper slid into a sleeve in front of an old card works too.</li>
+    <li>For double-sided cards, print the back page on the reverse of each front page. Check one sheet against a light first, since printers drift.</li>
+    <li>Cut along the crop marks with a craft knife and a metal ruler.</li>
+    <li>Read <a href="/cards/how-to-play/">How to play</a> and pick a side.</li>
+  </ol>
+  <p class="count">These are prototype cards. Stats and ability rules may change before release.</p>
+</CardsLayout>

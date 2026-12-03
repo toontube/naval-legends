@@ -1,0 +1,74 @@
+[
+ {
+  "id": "smokescreen",
+  "name": "Smokescreen",
+  "icon": "smokescreen",
+  "short": "-2 to hit against this ship.",
+  "rules": [
+   "Enemy ships firing at this ship suffer -2 to hit."
+  ],
+  "example": "Example: a 4+ to hit becomes 6+ against a ship in smoke."
+ },
+ {
+  "id": "radar",
+  "name": "Radar",
+  "icon": "radar",
+  "short": "Smokescreen is only -1 to your shots.",
+  "rules": [
+   "Smokescreen penalties against this ship's shots are -1 instead of -2."
+  ],
+  "example": "Example: firing into smoke, a 6+ to hit becomes 5+."
+ },
+ {
+  "id": "advanced-radar",
+  "name": "Advanced Radar",
+  "icon": "advanced-radar",
+  "short": "+1 to hit. Ignore Smokescreen.",
+  "rules": [
+   "+1 to hit with Main and Secondary Battery.",
+   "Ignore Smokescreen penalties when firing."
+  ],
+  "example": "Example: Iowa fires into smoke and still hits on 3+."
+ },
+ {
+  "id": "sonar",
+  "name": "Sonar",
+  "icon": "sonar",
+  "short": "May attack submarines 1 band away.",
+  "rules": [
+   "May attack a submarine in an adjacent rangeband."
+  ],
+  "example": "Example: a destroyer hunts a submarine in the next rangeband."
+ },
+ {
+  "id": "advanced-sonar",
+  "name": "Advanced Sonar",
+  "icon": "advanced-sonar",
+  "short": "Attack submarines 2 bands away, +1.",
+  "rules": [
+   "May attack a submarine up to 2 rangebands away, with +1 to hit."
+  ],
+  "example": "Example: a submarine two bands away is hit on 3+."
+ },
+ {
+  "id": "night-fighting",
+  "name": "Night-Fighting",
+  "icon": "night-fighting",
+  "short": "Ignores night to-hit penalties.",
+  "rules": [
+   "Ignores night to-hit penalties.",
+   "+1 to hit with torpedoes at night."
+  ],
+  "example": "Example: at night this ship fires as it would by day."
+ },
+ {
+  "id": "spotter-aircraft",
+  "name": "Spotter Aircraft",
+  "icon": "spotter-aircraft",
+  "short": "No -1 when firing 1 band beyond range.",
+  "rules": [
+   "No -1 to hit when this ship fires one rangeband beyond its battery range (Aimed Fire)."
+  ],
+  "example": "Example: Yamato fires one band past her range at no penalty."
+ }
+]
