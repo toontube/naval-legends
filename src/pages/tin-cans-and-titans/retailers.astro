@@ -11,7 +11,7 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
     <li>A demo kit for stores with a play space.</li>
     <li>Early access to new sets.</li>
     <li>A promo card for game nights (planned, not made yet).</li>
-    <li><a href="/cards/print-and-play/">Print and play files</a> you can use for demos now.</li>
+    <li><a href="/tin-cans-and-titans/print-and-play/">Print and play files</a> you can use for demos now.</li>
   </ul>
 
   <h2>Organised play and game night kits</h2>
@@ -66,10 +66,10 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
   <p>Tell us your country in the form. We will confirm shipping to your region when we reply.</p>
 
   <h2>Stay in touch</h2>
-  <p>Not ready to stock it yet? <a href="/cards/#signup">Get launch news by email</a>.</p>
+  <p>Not ready to stock it yet? <a href="/tin-cans-and-titans/#signup">Get launch news by email</a>.</p>
 
   <script>
-    // Same endpoint as the /cards/ sign-up (api/subscribe.ts), tagged and with the application fields.
+    // Same endpoint as the /tin-cans-and-titans/ sign-up (api/subscribe.ts), tagged and with the application fields.
     // The API answers 503 when it has nowhere to store an application, so success here means it was stored.
     const form = document.getElementById('rt') as HTMLFormElement, msg = document.getElementById('rt-msg')!, btn = document.getElementById('rt-btn') as HTMLButtonElement;
     form.addEventListener('submit', async (e) => {

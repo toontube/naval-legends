@@ -53,7 +53,7 @@ const n = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2).replace
   <div class="scroll"><table class="stats derive">
     <tr><th>Ship</th><th>Knots → SPD</th><th>Tonnes → Health</th><th>Belt → ARM</th><th>Cost sum → Cost</th></tr>
     {SHIPS.map((s) => (
-      <tr><td><a href={`/cards/${s.id}/`}>{s.name}</a></td><td>{s.kn} → {s.spd}</td><td>{s.fl_t.toLocaleString('en-GB')} → {s.hp}</td><td>{s.belt ? `${s.belt} mm` : 'none'} → {s.arm}</td><td>{n(costParts(s).total)} → {s.cost}</td></tr>
+      <tr><td><a href={`/tin-cans-and-titans/${s.id}/`}>{s.name}</a></td><td>{s.kn} → {s.spd}</td><td>{s.fl_t.toLocaleString('en-GB')} → {s.hp}</td><td>{s.belt ? `${s.belt} mm` : 'none'} → {s.arm}</td><td>{n(costParts(s).total)} → {s.cost}</td></tr>
     ))}
   </table></div>
   <div class="soon"><b>Draft.</b> These formulas are the set 01 starting point. Playtesting may move a ship's cost or Health. If it does, this page changes with the cards.</div>

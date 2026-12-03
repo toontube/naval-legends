@@ -11,11 +11,11 @@ const sides = [['Allied', ['uss-iowa', 'hms-belfast', 'uss-fletcher']], ['Axis',
 ---
 <CardsLayout title="Quickstart" description="A first game of TIN CANS &amp; TITANS: two matched three-ship fleets, one page of rules and a printable PDF." tab="quickstart">
   <h1>Quickstart: your first battle</h1>
-  <p class="lead">Two fleets of three ships, matched on cost. Learn the game in one sitting, then move on to <a href="/cards/how-to-play/">How to play</a> and full decks.</p>
-  <p class="dl"><a class="btn" href={pdf} download>Download the quickstart</a> <small>PDF, 1 page, {kb} KB</small> <a href="/cards/print-and-play/">Print the cards</a></p>
+  <p class="lead">Two fleets of three ships, matched on cost. Learn the game in one sitting, then move on to <a href="/tin-cans-and-titans/how-to-play/">How to play</a> and full decks.</p>
+  <p class="dl"><a class="btn" href={pdf} download>Download the quickstart</a> <small>PDF, 1 page, {kb} KB</small> <a href="/tin-cans-and-titans/print-and-play/">Print the cards</a></p>
   <div class="qs-sides">
     {sides.map(([side, ids]) => (
-      <section><h2>{side}</h2><div class="qs-row">{ids.map((id) => <a href={`/cards/${id}/`}><CardImg img={id} alt={`${nameOf(id)} card`} sizes="(max-width: 720px) 30vw, 160px" lazy /></a>)}</div></section>
+      <section><h2>{side}</h2><div class="qs-row">{ids.map((id) => <a href={`/tin-cans-and-titans/${id}/`}><CardImg img={id} alt={`${nameOf(id)} card`} sizes="(max-width: 720px) 30vw, 160px" lazy /></a>)}</div></section>
     ))}
   </div>
   <div class="qs-body" set:html={qs} />

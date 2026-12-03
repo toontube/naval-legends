@@ -18,7 +18,7 @@ const flav = ship && flavourLine(ship.id);
 ---
 {ship && p && (
   <CardsLayout title={ship.name} description={`${ship.name}, ${ship.cls}: card stats and history.`} image={`/images/cards/render/${ship.id}.png`}>
-    <p class="count"><a href="/cards/">All cards</a></p>
+    <p class="count"><a href="/tin-cans-and-titans/">All cards</a></p>
     <article class="ship">
       <div class="render"><CardViewer img={ship.id} name={ship.name} /></div>
       <div>
@@ -28,11 +28,11 @@ const flav = ship && flavourLine(ship.id);
         <table class="stats">
           {statRows(ship).map(([k, v]) => (
             <tr><th>{k}</th><td>{k === 'Abilities' && ship.ab.length
-              ? ship.ab.map((name, i) => <>{i > 0 && ', '}<a href={`/cards/${abilityId(name)}/`}>{name}</a></>)
+              ? ship.ab.map((name, i) => <>{i > 0 && ', '}<a href={`/tin-cans-and-titans/${abilityId(name)}/`}>{name}</a></>)
               : v}</td></tr>
           ))}
         </table>
-        <p class="count"><a href="/cards/how-to-play/#anatomy">What each field means</a></p>
+        <p class="count"><a href="/tin-cans-and-titans/how-to-play/#anatomy">What each field means</a></p>
       </div>
     </article>
     <h2>The story</h2>
@@ -46,7 +46,7 @@ const flav = ship && flavourLine(ship.id);
 )}
 {ability && (
   <CardsLayout title={ability.name} description={`${ability.name}: ability card rules and the ships that carry it.`} image={`/images/cards/render/ability-${ability.id}.png`}>
-    <p class="count"><a href="/cards/">All cards</a></p>
+    <p class="count"><a href="/tin-cans-and-titans/">All cards</a></p>
     <article class="ship">
       <div class="render"><CardViewer img={`ability-${ability.id}`} name={ability.name} /></div>
       <div>
@@ -61,7 +61,7 @@ const flav = ship && flavourLine(ship.id);
     {shipsWith(ability).length ? (
       <div class="card-grid">
         {shipsWith(ability).map((s) => (
-          <a class="card-tile" href={`/cards/${s.id}/`}>
+          <a class="card-tile" href={`/tin-cans-and-titans/${s.id}/`}>
             <CardImg img={s.id} alt={`${s.name} card`} lazy />
             <b>{s.name}</b><small>{s.fac} · cost {s.cost}</small>
           </a>

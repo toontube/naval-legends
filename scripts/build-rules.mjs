@@ -1,4 +1,4 @@
-// Turns the two rules .docx files into HTML for /cards/rules/ and the downloadable PDF.
+// Turns the two rules .docx files into HTML for /tin-cans-and-titans/rules/ and the downloadable PDF.
 // Text stays as written in the docs. Only these edits are made:
 //  - section titles become headings, spelling slips are fixed, dashes become colons
 //  - "TBC" sections and the empty Rangeband table are marked "Coming soon"
@@ -36,7 +36,7 @@ function convert(docx, prefix) {
       return `<h3 id="${prefix}-${slug(t)}">${t}</h3>`;
     }
     if (t === 'TBC') return section === 'Submarines' ? soon('Submarine rules are not written yet.') : soon('Ability rules are not final. Each ability page shows the current draft.');
-    if (section === 'Special Abilities' && ABILITIES[t]) return `<p><a href="/cards/${ABILITIES[t]}/">${t}</a></p>`;
+    if (section === 'Special Abilities' && ABILITIES[t]) return `<p><a href="/tin-cans-and-titans/${ABILITIES[t]}/">${t}</a></p>`;
     return m;
   });
   return html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');

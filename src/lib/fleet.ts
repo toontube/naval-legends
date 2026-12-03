@@ -1,4 +1,4 @@
-// Fleet builder logic for /cards/fleet/. Pure functions: the catalog is passed in, so tests run under plain node.
+// Fleet builder logic for /tin-cans-and-titans/fleet/. Pure functions: the catalog is passed in, so tests run under plain node.
 // Prototype numbers: the points cap is ours, not in Drachinifel's rules yet.
 export const FLEET_CAP = 30;
 // Set 01 prints one card per ship, so a fleet holds at most one copy of each ship.

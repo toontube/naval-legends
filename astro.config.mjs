@@ -19,7 +19,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [react(), sitemap({
     // Card game pages stay out of the sitemap until Drachinifel approves them.
-    filter: (page) => !page.includes('/cards/'),
+    filter: (page) => !page.includes('/tin-cans-and-titans/'),
     serialize(item) {
       const slug = item.url.match(/\/stories\/([^/]+)\/$/)?.[1];
       if (slug && storyDates[slug]) item.lastmod = new Date(storyDates[slug]).toISOString();

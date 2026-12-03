@@ -7,6 +7,7 @@ interface Props { title: string; description: string; tab?: 'cards' | 'special' 
 const { title, description, tab, image = '/images/cards/render/uss-iowa.png' } = Astro.props;
 // Shares show the card itself (744 x 1039 PNG). Absolute URL as the og spec wants.
 const og = new URL(image, Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 <BaseLayout class="cards-section">
   <Fragment slot="head">
@@ -15,6 +16,8 @@ const og = new URL(image, Astro.site).href;
     <meta name="robots" content="noindex, nofollow" />
     <meta property="og:title" content={`${title} | TIN CANS & TITANS`} />
     <meta property="og:description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="744" />
@@ -25,18 +28,18 @@ const og = new URL(image, Astro.site).href;
   <Navigation showThemeToggle />
   <main id="main" class="cards-main">
     <nav class="cards-tabs" aria-label="Card game">
-      <a href="/cards/" class:list={{ on: tab === 'cards' }}>Cards</a>
-      <a href="/cards/special/" class:list={{ on: tab === 'special' }}>Special cards</a>
-      <a href="/cards/fleet/" class:list={{ on: tab === 'fleet' }}>Fleet builder</a>
-      <a href="/cards/quickstart/" class:list={{ on: tab === 'quickstart' }}>Quickstart</a>
-      <a href="/cards/how-to-play/" class:list={{ on: tab === 'how' }}>How to play</a>
-      <a href="/cards/rules/" class:list={{ on: tab === 'rules' }}>Rules</a>
-      <a href="/cards/compare/" class:list={{ on: tab === 'compare' }}>Compare</a>
-      <a href="/cards/stats/" class:list={{ on: tab === 'stats' }}>Stats explained</a>
-      <a href="/cards/print-and-play/" class:list={{ on: tab === 'pnp' }}>Print and play</a>
-      <a href="/cards/glossary/" class:list={{ on: tab === 'glossary' }}>Glossary</a>
-      <a href="/cards/faq/" class:list={{ on: tab === 'faq' }}>FAQ</a>
-      <a href="/cards/retailers/" class:list={{ on: tab === 'retailers' }}>Retailers</a>
+      <a href="/tin-cans-and-titans/" class:list={{ on: tab === 'cards' }}>Cards</a>
+      <a href="/tin-cans-and-titans/special/" class:list={{ on: tab === 'special' }}>Special cards</a>
+      <a href="/tin-cans-and-titans/fleet/" class:list={{ on: tab === 'fleet' }}>Fleet builder</a>
+      <a href="/tin-cans-and-titans/quickstart/" class:list={{ on: tab === 'quickstart' }}>Quickstart</a>
+      <a href="/tin-cans-and-titans/how-to-play/" class:list={{ on: tab === 'how' }}>How to play</a>
+      <a href="/tin-cans-and-titans/rules/" class:list={{ on: tab === 'rules' }}>Rules</a>
+      <a href="/tin-cans-and-titans/compare/" class:list={{ on: tab === 'compare' }}>Compare</a>
+      <a href="/tin-cans-and-titans/stats/" class:list={{ on: tab === 'stats' }}>Stats explained</a>
+      <a href="/tin-cans-and-titans/print-and-play/" class:list={{ on: tab === 'pnp' }}>Print and play</a>
+      <a href="/tin-cans-and-titans/glossary/" class:list={{ on: tab === 'glossary' }}>Glossary</a>
+      <a href="/tin-cans-and-titans/faq/" class:list={{ on: tab === 'faq' }}>FAQ</a>
+      <a href="/tin-cans-and-titans/retailers/" class:list={{ on: tab === 'retailers' }}>Retailers</a>
     </nav>
     <slot />
     <p class="cards-note">TIN CANS &amp; TITANS is a MOZUMA game made with Drachinifel. Ship photos are public domain, from Wikimedia Commons.</p>

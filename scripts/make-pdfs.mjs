@@ -1,4 +1,4 @@
-// Builds the two downloads for /cards with headless Chrome:
+// Builds the two downloads for /tin-cans-and-titans with headless Chrome:
 //   node scripts/make-pdfs.mjs rules        -> public/downloads/tin-cans-and-titans-rules.pdf
 //   node scripts/make-pdfs.mjs pnp <cardsDir> -> public/downloads/tin-cans-and-titans-print-and-play-set-01.pdf
 // pnp reads the 15 fronts (01-*.png .. 15-*.png, no -bleed) and back.png from the top of <cardsDir>.
@@ -98,16 +98,16 @@ function ref() {
     <section><h2>Winning</h2><p>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</p></section>
     <section><h2>Abilities (draft)</h2><dl>${ab.map((a) => `<dt>${a.name}</dt><dd>${a.rules.join(' ')}</dd>`).join('')}</dl></section>
     <section><h2>Card fields</h2><dl><dt>SPD</dt><dd>Speed, bands moved.</dd><dt>ARM</dt><dd>Armour, UH (heaviest) to VL.</dd><dt>PEN</dt><dd>Gun penetration, read against ARM.</dd><dt>AA</dt><dd>Cuts aircraft damage.</dd><dt>TDS</dt><dd>Torpedo defence, Advanced game only.</dd><dt>AC</dt><dd>Accuracy range, Advanced game only.</dd><dt>Pips</dt><dd>How many bands a battery reaches.</dd></dl></section>
-    </div><p class="f">brvzulu.com/cards · Rules are a prototype and will change.</p>`, 'public/downloads/tin-cans-and-titans-reference.pdf');
+    </div><p class="f">brvzulu.com/tin-cans-and-titans · Rules are a prototype and will change.</p>`, 'public/downloads/tin-cans-and-titans-reference.pdf');
 }
 
-// One page, same source as /cards/quickstart/ (src/data/cards/quickstart.html).
+// One page, same source as /tin-cans-and-titans/quickstart/ (src/data/cards/quickstart.html).
 function quickstart() {
   toPdf(`<!doctype html><meta charset="utf-8"><style>
     @page{size:A4;margin:12mm}body{font:9.6pt/1.4 Helvetica,Arial,sans-serif;color:#111}h1{font:700 17pt Georgia,serif;margin:0 0 2pt}h2{font:700 11.5pt Georgia,serif;margin:9pt 0 3pt}
     ol{margin:0;padding-left:16pt}li{margin:2pt 0}p{margin:3pt 0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:2pt 5pt;text-align:left}.qs-note,.f{color:#555;font-size:8.5pt}</style>
     <h1>TIN CANS &amp; TITANS · Quickstart</h1><p>Your first battle: two matched fleets of three ships. A MOZUMA game, rules by Drachinifel.</p>
-    ${fs.readFileSync('src/data/cards/quickstart.html', 'utf8')}<p class="f">brvzulu.com/cards/quickstart · Prototype, set 01.</p>`, 'public/downloads/tin-cans-and-titans-quickstart.pdf');
+    ${fs.readFileSync('src/data/cards/quickstart.html', 'utf8')}<p class="f">brvzulu.com/tin-cans-and-titans/quickstart · Prototype, set 01.</p>`, 'public/downloads/tin-cans-and-titans-quickstart.pdf');
 }
 
 const [what, arg] = process.argv.slice(2);

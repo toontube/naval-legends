@@ -34,7 +34,7 @@ const max = Object.fromEntries(Object.keys(rows[0].stats).map((k) => [k, Math.ma
   <div class="cmp" id="cmp">
     {rows.map((r) => (
       <section class="cmp-col" data-id={r.id} hidden>
-        <a href={`/cards/${r.id}/`} class="cmp-card"><picture><source type="image/webp" srcset={`/images/cards/render/sm/${r.id}.webp`} /><img src={`/images/cards/render/${r.id}.png`} alt={`${r.name} card`} width="744" height="1039" loading="lazy" /></picture></a>
+        <a href={`/tin-cans-and-titans/${r.id}/`} class="cmp-card"><picture><source type="image/webp" srcset={`/images/cards/render/sm/${r.id}.webp`} /><img src={`/images/cards/render/${r.id}.png`} alt={`${r.name} card`} width="744" height="1039" loading="lazy" /></picture></a>
         <h2>{r.name}</h2>
         <p class="count">{r.fac} · {r.cls}</p>
         <dl>
@@ -47,7 +47,7 @@ const max = Object.fromEntries(Object.keys(rows[0].stats).map((k) => [k, Math.ma
       </section>
     ))}
   </div>
-  <p class="count">Cost is in resources. Armour runs VL (1) to UH (6). Main battery bar is guns times calibre. See <a href="/cards/stats/">how the stats are derived</a>.</p>
+  <p class="count">Cost is in resources. Armour runs VL (1) to UH (6). Main battery bar is guns times calibre. See <a href="/tin-cans-and-titans/stats/">how the stats are derived</a>.</p>
   <script>
     const picks = [...document.querySelectorAll<HTMLSelectElement>('.cmp-pick select')];
     const cols = new Map([...document.querySelectorAll<HTMLElement>('.cmp-col')].map((c) => [c.dataset.id!, c]));
