@@ -4,45 +4,68 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
 import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era } from '../../lib/cards';
 const navies = [...new Set(SHIPS.map(navy))].sort();
 const eras = [...new Set(SHIPS.map(era))].sort();
+// Hover/focus help for the stat abbreviations, same wording as the glossary.
+const STAT_TIPS: [string, string][] = [
+  ['SPD', 'Speed: how far a ship moves and the roll it needs to dodge torpedoes.'],
+  ['ARM', 'Armour, from UH Ultra Heavy down to VL Very Light. Compared with a gun\'s PEN.'],
+  ['AA', 'Anti-aircraft: reduces damage from aircraft.'],
+  ['TDS', 'Torpedo Defence System: absorbs torpedo damage. None, L, M or H.'],
+  ['AC', 'Accuracy range: fire at this range or closer to reroll one missed shot (Advanced game).'],
+];
+const SIZES = '(max-width: 720px) 46vw, 330px';
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
 <CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards" footerSubscribe={false}>
-  <header class="hero">
-    <h1 class="wordmark"><picture><source type="image/webp" srcset="/images/cards/wordmark.webp" /><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></picture></h1>
-    <p class="hero-line">A naval card game where every card is a real warship.</p>
-    <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
-    <div class="hero-fan" aria-hidden="true">
-      <img src="/images/cards/render/sm/hms-warspite.webp" alt="" width="480" height="670" />
-      <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" />
-      <img src="/images/cards/render/sm/uss-fletcher.webp" alt="" width="480" height="670" />
+  <header class="ct-hero">
+    <div class="ct-copy">
+      <p class="ct-kicker">Set 01 <span aria-hidden="true">/</span> Prototype</p>
+      <h1 class="wordmark"><picture><source type="image/webp" srcset="/images/cards/wordmark.webp" /><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></picture></h1>
+      <p class="ct-line">Real warships. Real history. Rules by Drachinifel.</p>
+      <p class="ct-sub">A naval card game. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
+      <div class="ct-ctas">
+        <a class="ct-btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a>
+        <span class="ct-btn ct-btn-soon">Play vs Drach <small>(coming soon)</small></span>
+      </div>
+      <a class="ct-news" href="#signup">or get launch news</a>
     </div>
-    <p class="dl"><a class="btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
+    <div class="ct-fan" aria-hidden="true">
+      <img src="/images/cards/render/sm/uss-iowa.webp" alt="" width="480" height="670" decoding="async" />
+      <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" fetchpriority="high" />
+      <img src="/images/cards/render/sm/uss-fletcher.webp" alt="" width="480" height="670" decoding="async" />
+    </div>
   </header>
 
-  <section class="how" aria-labelledby="how-h">
-    <h2 id="how-h">How it works</h2>
-    <ol class="how-steps">
+  <ul class="ct-trust">
+    <li><img src="/images/cards/drach-logo.png" alt="" width="40" height="40" /><span><b>Drachinifel</b>Rules designed by naval historian Drachinifel</span></li>
+    <li><span class="ct-mark" aria-hidden="true">01</span><span><b>No blind boosters</b>Every ship in the box</span></li>
+    <li><span class="ct-mark" aria-hidden="true">PD</span><span><b>Ship photos</b>Public domain, from Wikimedia Commons</span></li>
+  </ul>
+
+  <section class="ct-how" aria-labelledby="how-h">
+    <h2 id="how-h" class="ct-h">How it works</h2>
+    <ol class="sr-only">
       <li>Two players each bring a deck of warships and fight across four rangebands, from your Long band to the enemy's. Drachinifel designed the rules.</li>
-      <li>What is on a card.
-        <div class="how-card">
-          <div class="how-art"><CardImg img="uss-iowa" alt="USS Iowa card with numbered callouts" sizes="(max-width: 720px) 70vw, 300px" />
-            <span style="left:12%;top:8%">A</span><span style="left:88%;top:8%">B</span><span style="left:4%;top:66%">C</span><span style="left:50%;top:79%">D</span><span style="left:97%;top:87%">E</span></div>
-          <ol class="how-keys" type="A">
-            <li>Cost: resources you pay to play it.</li>
-            <li>Health: damage it takes before it sinks.</li>
-            <li>Weapons: guns x calibre, range pips and PEN, the punch against armour.</li>
-            <li>Abilities, such as Advanced Radar. Each has its own card.</li>
-            <li>Stats: SPD, ARM, AA, TDS and AC.</li>
-          </ol>
-        </div>
-      </li>
       <li>You gain resources equal to the turn number. Spend them to play cards and to activate ships. An active ship moves, then fires.</li>
       <li>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</li>
-      <li><a href="/tin-cans-and-titans/print-and-play/">Print and play set 01</a> now. We are preparing a Kickstarter for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
     </ol>
-    <p><a href="/tin-cans-and-titans/quickstart/">Quickstart: your first battle, three ships a side</a> · <a href="/tin-cans-and-titans/how-to-play/">Full guide with an example turn</a></p>
+    <div class="ct-sea" aria-hidden="true">
+      <div class="ct-bands"><span>Your Long</span><span>Your Short</span><span>Enemy Short</span><span>Enemy Long</span></div>
+      <div class="ct-lane ct-lane-you"><svg viewBox="0 0 64 16"><path d="M1 10h62l-6 5H8zM14 10V7h10V4h6v3h8V5h4v5zM44 10V8h8v2z"/></svg></div>
+      <div class="ct-lane ct-lane-foe"><svg viewBox="0 0 64 16"><path d="M1 10h62l-6 5H8zM14 10V7h10V4h6v3h8V5h4v5zM44 10V8h8v2z"/></svg></div>
+    </div>
+    <ol class="ct-steps" aria-hidden="true">
+      <li><b>Close in</b>Fight across four rangebands, your Long to the enemy's.</li>
+      <li><b>Pay</b>Resources equal the turn number.</li>
+      <li><b>Activate</b>A ship moves, then fires.</li>
+      <li><b>Win</b>Hold the enemy Long for 2 turns, or run them out of cards.</li>
+    </ol>
+    <p class="ct-more"><a href="/tin-cans-and-titans/quickstart/">Quickstart: your first battle, three ships a side</a> · <a href="/tin-cans-and-titans/how-to-play/">Full guide with an example turn</a></p>
   </section>
 
+  <h2 class="ct-h" id="cards-h">Set 01 cards</h2>
+  <p class="ct-legend">Stats on each card:
+    {STAT_TIPS.map(([k, v]) => <span class="ct-abbr"><button type="button" aria-describedby={`tip-${k}`}>{k}</button><span role="tooltip" id={`tip-${k}`}>{v}</span></span>)}
+  </p>
   <div class="card-filters">
     <input id="q" type="search" placeholder="Search cards" aria-label="Search cards" />
     <select id="kind" aria-label="Card type"><option value="">Ships and abilities</option><option value="ship">Ships</option><option value="ability">Abilities</option></select>
@@ -53,20 +76,25 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <select id="cost" aria-label="Cost"><option value="">Any cost</option>{costs.map((c) => <option>{c}</option>)}</select>
   </div>
   <p class="count" id="count" aria-live="polite">{SHIPS.length + ABILITIES.length} of {SHIPS.length + ABILITIES.length} cards</p>
-  <div class="card-grid" id="grid">
+  <ul class="card-grid ct-grid" id="grid">
     {SHIPS.map((s) => (
-      <a class="card-tile" href={`/tin-cans-and-titans/${s.id}/`} data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
-        <span class="tilt tile-art"><CardImg img={s.id} alt={`${s.name} card`} lazy /><span class="glare" aria-hidden="true"></span></span>
-        <b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
-      </a>
+      <li class="card-tile" data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
+        <button type="button" class="ct-zoom" data-img={s.id} aria-label={`Zoom ${s.name} card`}><span class="tilt tile-art"><CardImg img={s.id} alt={`${s.name} card`} lazy sizes={SIZES} /><span class="glare" aria-hidden="true"></span></span></button>
+        <a href={`/tin-cans-and-titans/${s.id}/`}><b>{s.name}</b></a><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
+      </li>
     ))}
     {ABILITIES.map((a) => (
-      <a class="card-tile" href={`/tin-cans-and-titans/${a.id}/`} data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
-        <span class="tilt tile-art"><CardImg img={`ability-${a.id}`} alt={`${a.name} ability card`} lazy /><span class="glare" aria-hidden="true"></span></span>
-        <b>{a.name}</b><small>Ability card</small>
-      </a>
+      <li class="card-tile" data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
+        <button type="button" class="ct-zoom" data-img={`ability-${a.id}`} aria-label={`Zoom ${a.name} ability card`}><span class="tilt tile-art"><CardImg img={`ability-${a.id}`} alt={`${a.name} ability card`} lazy sizes={SIZES} /><span class="glare" aria-hidden="true"></span></span></button>
+        <a href={`/tin-cans-and-titans/${a.id}/`}><b>{a.name}</b></a><small>Ability card</small>
+      </li>
     ))}
-  </div>
+  </ul>
+
+  <dialog id="zoom" class="cv-dialog ct-dialog" aria-label="Card, full size">
+    <form method="dialog"><button>Close <span aria-hidden="true">(Esc)</span></button></form>
+    <img id="zoom-img" src="" alt="" width="744" height="1039" />
+  </dialog>
 
   <section class="box" aria-labelledby="box-h">
     <h2 id="box-h">What's in the box</h2>
@@ -77,11 +105,6 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       {SPECIAL_GROUPS.map((n) => <li><a href={`/tin-cans-and-titans/special/?nation=${n}`}>{n} special cards</a>: {specialCount(n)} cards, {SPECIALS.filter((c) => c.nation === n).length} designs{n === 'Universal' ? ', usable by any nation' : ''}.</li>)}
     </ul>
     <p class="count">Prototype counts from Drachinifel's draft card list. Rangeband mat, dice and box contents are not decided yet.</p>
-  </section>
-
-  <section class="panel drach">
-    <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" />
-    <div><h2>Made with Drachinifel</h2><p>Naval historian Drachinifel designed the rules with us. Each ship page has space for his video on that ship once it is made.</p></div>
   </section>
 
   <form class="panel signup" id="signup">
@@ -105,6 +128,21 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       }
       $('count').textContent = `${n} of ${tiles.length} cards`;
     };
+    // Click a card to see it full size. Native <dialog>: Esc closes, focus goes back to the card.
+    const dlg = document.getElementById('zoom') as HTMLDialogElement, zimg = document.getElementById('zoom-img') as HTMLImageElement;
+    let opener: HTMLElement | null = null;
+    document.getElementById('grid')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.ct-zoom');
+      if (!b) return;
+      opener = b;
+      zimg.src = `/images/cards/render/${b.dataset.img}.webp`;
+      zimg.alt = b.querySelector('img')!.alt;
+      dlg.showModal();
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => opener?.focus());
+    // Stat tips: Esc hides the open tip (WCAG 1.4.13).
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && (document.activeElement as HTMLElement)?.closest('.ct-abbr')) (document.activeElement as HTMLElement).blur(); });
     document.querySelectorAll('.card-filters input, .card-filters select').forEach((e) => e.addEventListener('input', apply));
     // Same endpoint as the site footer (api/subscribe.ts -> the subscriber sheet), tagged with this game.
     const form = document.getElementById('signup') as HTMLFormElement, msg = document.getElementById('signup-msg')!, btn = document.getElementById('signup-btn') as HTMLButtonElement;
@@ -122,4 +160,54 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       }
     });
   </script>
+
+<style is:global>
+@font-face{font-family:'Hull Stencil';src:url(/fonts/big-shoulders-stencil-display-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;size-adjust:92%}
+/* Chart room: navy and brass in dark, chart paper and ink in light. Scoped to this page. */
+.cards-main{--ct-sea:#0c1a2c;--ct-ink:#ece4cf;--ct-dim:#b4ad9a;--ct-brass:#c9a24a;--ct-on-brass:#0c1a2c;--ct-grid:rgba(201,162,74,.09);--ct-line:rgba(201,162,74,.35);--ct-water:#10263f}
+[data-theme=light] .cards-main{--ct-sea:#f1e9d4;--ct-ink:#14243a;--ct-dim:#4c5566;--ct-brass:#80601a;--ct-on-brass:#fff;--ct-grid:rgba(20,36,58,.08);--ct-line:rgba(128,96,26,.45);--ct-water:#dfe6e6}
+.ct-chart,.ct-hero,.ct-how{background-color:var(--ct-sea);background-image:linear-gradient(var(--ct-grid) 1px,transparent 1px),linear-gradient(90deg,var(--ct-grid) 1px,transparent 1px);background-size:32px 32px;color:var(--ct-ink)}
+.ct-hero{display:grid;gap:20px;margin:0 -16px;padding:28px 16px 24px;border-bottom:2px solid var(--ct-brass);position:relative}
+.ct-hero::after{content:"";position:absolute;inset:8px;border:1px solid var(--ct-line);pointer-events:none}
+.ct-kicker,.ct-h,.ct-mark,.ct-steps b,.ct-bands span{font-family:'Hull Stencil',Impact,'Arial Narrow',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.ct-kicker{color:var(--ct-brass);font-size:1rem;margin:0}
+.ct-hero .wordmark img,[data-theme=light] .ct-hero .wordmark img{max-width:360px;background:#0c1a2c;padding:10px 14px;border-radius:4px}
+.cards-main .ct-line{font:700 1.7rem/1.15 var(--font-display);margin:10px 0 6px;max-width:18ch}
+.ct-sub{color:var(--ct-dim);max-width:52ch;margin:0 0 16px}
+.ct-ctas{display:flex;flex-wrap:wrap;gap:10px}
+.ct-btn{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:10px 18px;border:2px solid var(--ct-brass);border-radius:3px;font:600 1rem var(--font-ui);text-decoration:none}
+.cards-main a.ct-btn{background:var(--ct-brass);color:var(--ct-on-brass)}.cards-main a.ct-btn:hover{filter:brightness(1.08)}
+.ct-btn-soon{color:var(--ct-ink);border-style:dashed;cursor:default}.ct-btn-soon small{color:var(--ct-dim);font-weight:400}
+.cards-main .ct-news{display:inline-block;margin-top:12px;color:var(--ct-ink);font:.95rem var(--font-ui);text-underline-offset:3px}
+.ct-fan{position:relative;aspect-ratio:10/8.6;padding-top:4%;max-width:420px;width:100%;justify-self:center}
+.ct-fan img{position:absolute;left:30%;top:9%;width:40%;height:auto;border-radius:8px;box-shadow:0 18px 30px -14px rgba(0,0,0,.7);transform-origin:50% 130%;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.ct-fan img:nth-child(1){transform:rotate(-14deg) translateX(-34%)}.ct-fan img:nth-child(2){z-index:1}.ct-fan img:nth-child(3){transform:rotate(14deg) translateX(34%)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ct-fan:hover img:nth-child(1){transform:rotate(-19deg) translateX(-44%)}.ct-fan:hover img:nth-child(2){transform:translateY(-4%) rotate(-1deg)}.ct-fan:hover img:nth-child(3){transform:rotate(19deg) translateX(44%)}}
+.ct-trust{list-style:none;margin:0 -16px;padding:14px 16px;display:grid;gap:12px;border-bottom:1px solid var(--border);font:.9rem var(--font-ui);color:var(--text-secondary)}
+.ct-trust li{display:flex;gap:12px;align-items:center}.ct-trust b{display:block;color:var(--text-primary);font-weight:600}
+.ct-trust img{width:40px;height:40px;flex:none;object-fit:contain}
+.ct-mark{flex:none;display:grid;place-items:center;width:40px;height:40px;border:2px solid var(--ct-brass);color:var(--ct-brass);font-size:1rem;border-radius:3px}
+.cards-main .ct-h{font-family:'Hull Stencil',Impact,'Arial Narrow',sans-serif;font-size:2.1rem;font-weight:700;letter-spacing:.06em;margin:2.2rem 0 .8rem}
+.ct-how{margin:28px -16px 0;padding:20px 16px 18px;border-top:2px solid var(--ct-brass);border-bottom:2px solid var(--ct-brass)}.cards-main .ct-how .ct-h{margin-top:0}
+.ct-sea{position:relative;height:120px;border:1px solid var(--ct-line);background:repeating-linear-gradient(170deg,transparent 0 14px,rgba(255,255,255,.035) 14px 15px),var(--ct-water);overflow:hidden}
+.ct-bands{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr)}
+.ct-bands span{border-right:1px dashed var(--ct-line);padding:6px 8px;font-size:.78rem;color:var(--ct-brass)}.ct-bands span:last-child{border-right:0}
+.ct-lane{position:absolute;left:0;width:100%;height:22px}.ct-lane svg{display:block;width:12%;max-width:64px;min-width:40px;margin-left:6%;fill:var(--ct-ink)}
+.ct-lane-you{top:46px}.ct-lane-foe{top:80px;transform:translateX(75%)}.ct-lane-foe svg{transform:scaleX(-1);fill:var(--ct-brass)}
+@media(prefers-reduced-motion:no-preference){.ct-lane-you{animation:ct-adv 9s ease-in-out infinite alternate}.ct-lane-foe{animation:ct-foe 9s ease-in-out infinite alternate}}
+@keyframes ct-adv{from{transform:translateX(0)}to{transform:translateX(75%)}}@keyframes ct-foe{from{transform:translateX(75%)}to{transform:translateX(25%)}}
+.ct-steps{list-style:none;counter-reset:c;padding:0;margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:12px;font:.9rem/1.4 var(--font-ui);color:var(--ct-dim)}
+.ct-steps li{counter-increment:c;border-top:1px solid var(--ct-line);padding-top:8px}.ct-steps b{display:block;color:var(--ct-ink);font-size:1.05rem}.ct-steps b::before{content:counter(c,decimal-leading-zero) " ";color:var(--ct-brass)}
+.ct-more{margin:14px 0 0;font:.95rem var(--font-ui)}.cards-main .ct-how a{color:var(--ct-ink);text-underline-offset:3px}
+.ct-legend{font:.9rem var(--font-ui);color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ct-abbr{position:relative}.ct-abbr button{font:600 .85rem var(--font-ui);letter-spacing:.04em;min-height:36px;padding:4px 10px;border:1px solid var(--ct-line);border-radius:3px;background:var(--bg-surface);color:var(--text-primary);cursor:help}
+.ct-abbr [role=tooltip]{position:absolute;z-index:20;left:0;top:calc(100% + 6px);width:min(260px,70vw);padding:8px 10px;border-radius:4px;background:var(--ct-sea);color:var(--ct-ink);border:1px solid var(--ct-brass);font:.85rem/1.4 var(--font-ui);visibility:hidden;opacity:0;transition:opacity .15s}
+.ct-abbr:hover [role=tooltip],.ct-abbr button:focus-visible+[role=tooltip]{visibility:visible;opacity:1}
+.ct-grid{list-style:none;padding:0;margin:8px 0 0}.ct-grid .card-tile{border-radius:4px}.ct-grid .card-tile a{color:var(--text-primary);text-decoration:none}.ct-grid .card-tile a:hover b{text-decoration:underline}
+.ct-zoom{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px}.ct-zoom:focus-visible{outline:3px solid var(--ct-brass);outline-offset:3px}
+/* Full-size zoom: centred, fits the viewport height. */
+.ct-dialog{margin:auto}.cards-main .ct-dialog img{width:auto;max-width:100%;max-height:calc(92vh - 56px);margin:0 auto}
+@media(min-width:720px){.ct-grid{grid-template-columns:repeat(3,1fr);gap:18px}}
+@media(min-width:900px){.ct-hero{margin:0;grid-template-columns:1.1fr 1fr;align-items:center;padding:44px 44px 40px}.cards-main .ct-line{font-size:2.6rem}.ct-trust{margin:0;grid-template-columns:repeat(3,1fr)}.ct-how{margin:28px 0 0;padding:28px}.ct-steps{grid-template-columns:repeat(4,1fr)}.ct-sea{height:140px}.ct-lane-you{top:54px}.ct-lane-foe{top:96px}}
+</style>
 </CardsLayout>
