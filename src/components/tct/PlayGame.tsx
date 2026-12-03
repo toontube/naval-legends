@@ -5,7 +5,7 @@ import { apply, legal, newGame, type Action, type GameEvent, type Rng, type Stat
 import { botAction, type Level } from '../../lib/tct/bot';
 import { STEPS, DICE, tutorialStart, sameAction } from '../../lib/tct/tutorial';
 import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
-import { actionLabel, eventText, BAND_NAME } from '../../lib/tct/describe';
+import { actionLabel, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
 import { track } from '../../lib/tct/track';
 import { popsFrom, reachOf, type Pop } from '../../lib/tct/ui';
 import type { Line } from '../../lib/tct/persona';
@@ -199,6 +199,8 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const line = cur ? lines[cur.line] : undefined;
   const yourTurn = game.active === 'A' && !game.winner;
   const tut = mode === 'tutorial';
+  // Built from the legal actions, so the dock never suggests an impossible move; when nothing is playable End turn is the way on.
+  const hint = yourTurn ? turnHint(game) : { text: 'The Admiral is moving.', endTurn: false };
   // Where the selected ship may go and what it may hit (in the tutorial: only what this step asks for).
   const reach = reachOf(acts.filter(allowed), sel);
   const canAct = (uid: string) => acts.some((a) => 'uid' in a && a.uid === uid && allowed(a));
@@ -276,9 +278,9 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
                       ))}
                     </div>}
                   </>
-                ) : <p className="tct-hint">{you.length ? 'Select one of your ships to act with it.' : 'Play a ship from your hand.'}</p>}
+                ) : <p className="tct-hint">{hint.text}</p>}
                 <div className="tct-row wrap">
-                  <button className="tct-btn" data-primary={primary === 'end' ? '' : undefined} disabled={!yourTurn || busy} onClick={() => onPlayer({ t: 'end' })}>End turn</button>
+                  <button className={`tct-btn ${hint.endTurn ? 'primary' : ''}`} data-primary={primary === 'end' ? '' : undefined} disabled={!yourTurn || busy} onClick={() => onPlayer({ t: 'end' })}>End turn</button>
                   <button className="tct-btn ghost" onClick={() => { if (confirm('Leave this battle?')) leave('menu'); }}>New battle</button>
                 </div>
               </section>
