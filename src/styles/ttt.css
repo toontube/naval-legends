@@ -127,7 +127,7 @@ body.cards-section{
 .cards-section .bar.best .fill{background:linear-gradient(90deg,#b9832a,#e9b955)}
 .cards-section .sc{border-left:4px solid var(--accent)}
 .cards-section .soon{border-left-color:var(--accent)}
-.cards-section .wordmark img,[data-theme=light] .cards-section .wordmark img{background:none;padding:0}
+.cards-section .wordmark img{background:none;padding:0}
 .cards-section .cards-note{border-top:1px solid var(--border);padding-top:16px}
 @media(max-width:899px){.cards-section .hero{display:flex;flex-direction:column;padding-bottom:22px}.cards-section .hero-line{order:1}.cards-section .hero-fan{order:2}.cards-section .hero .dl{order:3}.cards-section .hero-sub{order:4;margin-top:16px}}
 .cards-section .cards-main picture>source{display:none}
