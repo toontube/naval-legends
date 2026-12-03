@@ -103,7 +103,10 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   </section>
 
   <section class="panel drach">
-    <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" />
+    <picture>
+      <source type="image/webp" srcset="/images/cards/drach-logo-96.webp 1x, /images/cards/drach-logo-192.webp 2x, /images/cards/drach-logo-288.webp 3x" />
+      <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" height="96" loading="lazy" decoding="async" />
+    </picture>
     <div><h2>Made with Drachinifel</h2><p>Naval historian Drachinifel designed the rules with us. Each ship page has space for his video on that ship once it is made.</p></div>
   </section>
 
