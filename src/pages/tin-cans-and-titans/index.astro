@@ -6,7 +6,7 @@ const navies = [...new Set(SHIPS.map(navy))].sort();
 const eras = [...new Set(SHIPS.map(era))].sort();
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
-<CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards">
+<CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards" footerSubscribe={false}>
   <header class="hero">
     <h1 class="wordmark"><picture><source type="image/webp" srcset="/images/cards/wordmark.webp" /><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></picture></h1>
     <p class="hero-line">A naval card game where every card is a real warship.</p>
@@ -16,7 +16,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" />
       <img src="/images/cards/render/sm/uss-fletcher.webp" alt="" width="480" height="670" />
     </div>
-    <p class="dl"><a class="btn" href="#signup">Get launch news</a> <a class="hero-link" href="/tin-cans-and-titans/print-and-play/">or print and play the prototype</a></p>
+    <p class="dl"><a class="btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
   </header>
 
   <section class="how" aria-labelledby="how-h">
@@ -38,7 +38,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       </li>
       <li>You gain resources equal to the turn number. Spend them to play cards and to activate ships. An active ship moves, then fires.</li>
       <li>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</li>
-      <li><a href="/tin-cans-and-titans/print-and-play/">Print and play set 01</a> now. A Kickstarter is planned for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
+      <li><a href="/tin-cans-and-titans/print-and-play/">Print and play set 01</a> now. We are preparing a Kickstarter for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
     </ol>
     <p><a href="/tin-cans-and-titans/quickstart/">Quickstart: your first battle, three ships a side</a> · <a href="/tin-cans-and-titans/how-to-play/">Full guide with an example turn</a></p>
   </section>
@@ -69,12 +69,12 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   </div>
 
   <section class="box" aria-labelledby="box-h">
-    <h2 id="box-h">What's in the box (planned)</h2>
-    <p>The full game is still a prototype. Every number below is planned and may change.</p>
+    <h2 id="box-h">What's in the box</h2>
+    <p>Planned. The full game is still a prototype, and every number below is subject to change.</p>
     <ul class="steps">
-      <li>Ship cards: {SHIPS.length} in the set 01 prototype, a mix of battleships, cruisers and destroyers from four navies. More ships planned.</li>
+      <li>Ship cards: {SHIPS.length} in the set 01 prototype, a mix of battleships, cruisers and destroyers from four navies. More ships to come.</li>
       <li>Ability cards: {ABILITIES.length} in the prototype, one per keyword such as Radar.</li>
-      {SPECIAL_GROUPS.map((n) => <li><a href={`/tin-cans-and-titans/special/?nation=${n}`}>{n} special cards</a>: {specialCount(n)} cards, {SPECIALS.filter((c) => c.nation === n).length} designs{n === 'Universal' ? ', usable by any nation' : ''} (planned).</li>)}
+      {SPECIAL_GROUPS.map((n) => <li><a href={`/tin-cans-and-titans/special/?nation=${n}`}>{n} special cards</a>: {specialCount(n)} cards, {SPECIALS.filter((c) => c.nation === n).length} designs{n === 'Universal' ? ', usable by any nation' : ''}.</li>)}
     </ul>
     <p class="count">Prototype counts from Drachinifel's draft card list. Rangeband mat, dice and box contents are not decided yet.</p>
   </section>
