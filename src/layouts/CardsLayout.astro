@@ -8,7 +8,7 @@ const { title, description, tab } = Astro.props;
 ---
 <BaseLayout class="cards-section">
   <Fragment slot="head">
-    <title>{title} | NAVAL DUEL | Bravo Zulu</title>
+    <title>{title} | TIN CANS &amp; TITANS | Bravo Zulu</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
   </Fragment>
@@ -20,7 +20,7 @@ const { title, description, tab } = Astro.props;
       <a href="/cards/faq/" class:list={{ on: tab === 'faq' }}>FAQ</a>
     </nav>
     <slot />
-    <p class="cards-note">NAVAL DUEL is a working title. A MOZUMA game made with Drachinifel. Ship photos are public domain, from Wikimedia Commons.</p>
+    <p class="cards-note">TIN CANS &amp; TITANS is a MOZUMA game made with Drachinifel. Ship photos are public domain, from Wikimedia Commons.</p>
   </main>
   <Footer />
 </BaseLayout>
