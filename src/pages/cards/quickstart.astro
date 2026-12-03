@@ -1,0 +1,28 @@
+---
+import CardImg from '../../components/CardImg.astro';
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import qs from '../../data/cards/quickstart.html?raw';
+import fs from 'node:fs';
+import { SHIPS } from '../../lib/cards';
+const nameOf = (id: string) => SHIPS.find((s) => s.id === id)!.name;
+const pdf = '/downloads/tin-cans-and-titans-quickstart.pdf';
+const kb = Math.round(fs.statSync(`public${pdf}`).size / 1e3);
+const sides = [['Allied', ['uss-iowa', 'hms-belfast', 'uss-fletcher']], ['Axis', ['bismarck', 'prinz-eugen', 'yukikaze']]] as const;
+---
+<CardsLayout title="Quickstart" description="A first game of TIN CANS &amp; TITANS: two matched three-ship fleets, one page of rules and a printable PDF." tab="quickstart">
+  <h1>Quickstart: your first battle</h1>
+  <p class="lead">Two fleets of three ships, matched on cost. Learn the game in one sitting, then move on to <a href="/cards/how-to-play/">How to play</a> and full decks.</p>
+  <p class="dl"><a class="btn" href={pdf} download>Download the quickstart</a> <small>PDF, 1 page, {kb} KB</small> <a href="/cards/print-and-play/">Print the cards</a></p>
+  <div class="qs-sides">
+    {sides.map(([side, ids]) => (
+      <section><h2>{side}</h2><div class="qs-row">{ids.map((id) => <a href={`/cards/${id}/`}><CardImg img={id} alt={`${nameOf(id)} card`} sizes="(max-width: 720px) 30vw, 160px" lazy /></a>)}</div></section>
+    ))}
+  </div>
+  <div class="qs-body" set:html={qs} />
+  <style>
+    .qs-sides{display:grid;gap:8px}@media(min-width:720px){.qs-sides{grid-template-columns:1fr 1fr;gap:24px}}
+    .qs-sides h2{margin-top:1rem}.qs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.qs-row img{display:block;border-radius:6px}
+    .qs-body :global(table){border-collapse:collapse;width:100%;font-family:var(--font-ui);font-size:.95rem}.qs-body :global(th),.qs-body :global(td){border:1px solid var(--border);padding:6px 8px;text-align:left}
+    .qs-body :global(ol){padding-left:1.4em}.qs-body :global(.qs-note){font:.85rem var(--font-ui);color:var(--text-muted)}
+  </style>
+</CardsLayout>

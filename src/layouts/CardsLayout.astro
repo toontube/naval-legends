@@ -3,7 +3,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
-interface Props { title: string; description: string; tab?: 'cards' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string }
+interface Props { title: string; description: string; tab?: 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string }
 const { title, description, tab, image = '/images/cards/render/uss-iowa.png' } = Astro.props;
 // Shares show the card itself (744 x 1039 PNG). Absolute URL as the og spec wants.
 const og = new URL(image, Astro.site).href;
@@ -26,6 +26,9 @@ const og = new URL(image, Astro.site).href;
   <main id="main" class="cards-main">
     <nav class="cards-tabs" aria-label="Card game">
       <a href="/cards/" class:list={{ on: tab === 'cards' }}>Cards</a>
+      <a href="/cards/special/" class:list={{ on: tab === 'special' }}>Special cards</a>
+      <a href="/cards/fleet/" class:list={{ on: tab === 'fleet' }}>Fleet builder</a>
+      <a href="/cards/quickstart/" class:list={{ on: tab === 'quickstart' }}>Quickstart</a>
       <a href="/cards/how-to-play/" class:list={{ on: tab === 'how' }}>How to play</a>
       <a href="/cards/rules/" class:list={{ on: tab === 'rules' }}>Rules</a>
       <a href="/cards/compare/" class:list={{ on: tab === 'compare' }}>Compare</a>
@@ -118,4 +121,9 @@ const og = new URL(image, Astro.site).href;
 .gloss dt{font:600 1rem var(--font-ui);margin-top:14px}.gloss dd{margin:4px 0 0;color:var(--text-secondary)}
 @media(min-width:720px){.anatomy{grid-template-columns:1fr 1.2fr}}
 @media(min-width:720px){.card-grid{grid-template-columns:repeat(4,1fr)}.card-filters{grid-template-columns:1.6fr repeat(4,1fr)}.card-filters input{grid-column:auto}.ship{grid-template-columns:1fr 1fr}.cards-main h1{font-size:2.6rem}}
+/* Text-only card tiles for special cards (no art yet). */
+.sc-grid{display:grid;grid-template-columns:1fr;gap:10px;list-style:none;padding:0}@media(min-width:560px){.sc-grid{grid-template-columns:repeat(2,1fr)}}@media(min-width:900px){.sc-grid{grid-template-columns:repeat(3,1fr)}}
+.sc{position:relative;background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px}.sc[hidden]{display:none}
+.sc h3{font:600 1rem var(--font-ui);margin:0 3.2rem 4px 0}.sc .nat{font:.75rem var(--font-ui);color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}.sc p{margin:6px 0 0;font-size:.95rem}
+.qty{position:absolute;top:10px;right:10px;font:600 .85rem var(--font-ui);background:var(--bg-surface);border:1px solid var(--border);border-radius:999px;padding:2px 9px}
 </style>

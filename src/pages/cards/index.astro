@@ -1,7 +1,9 @@
 ---
 import CardImg from '../../components/CardImg.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
-import { SHIPS, ABILITIES, shipType, TYPE_NAME } from '../../lib/cards';
+import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era } from '../../lib/cards';
+const navies = [...new Set(SHIPS.map(navy))].sort();
+const eras = [...new Set(SHIPS.map(era))].sort();
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
 <CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards">
@@ -38,7 +40,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       <li>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</li>
       <li><a href="/cards/print-and-play/">Print and play set 01</a> now. A Kickstarter is planned for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
     </ol>
-    <p><a href="/cards/how-to-play/">Full guide with an example turn</a></p>
+    <p><a href="/cards/quickstart/">Quickstart: your first battle, three ships a side</a> · <a href="/cards/how-to-play/">Full guide with an example turn</a></p>
   </section>
 
   <div class="card-filters">
@@ -46,12 +48,14 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <select id="kind" aria-label="Card type"><option value="">Ships and abilities</option><option value="ship">Ships</option><option value="ability">Abilities</option></select>
     <select id="fac" aria-label="Faction"><option value="">All factions</option><option>Allied</option><option>Axis</option></select>
     <select id="type" aria-label="Type"><option value="">All ship classes</option>{Object.entries(TYPE_NAME).map(([k, v]) => <option value={k}>{v} ({k})</option>)}</select>
+    <select id="navy" aria-label="Navy"><option value="">All navies</option>{navies.map((n) => <option>{n}</option>)}</select>
+    <select id="era" aria-label="Era"><option value="">Any era</option>{eras.map((e) => <option>{e}</option>)}</select>
     <select id="cost" aria-label="Cost"><option value="">Any cost</option>{costs.map((c) => <option>{c}</option>)}</select>
   </div>
   <p class="count" id="count" aria-live="polite">{SHIPS.length + ABILITIES.length} of {SHIPS.length + ABILITIES.length} cards</p>
   <div class="card-grid" id="grid">
     {SHIPS.map((s) => (
-      <a class="card-tile" href={`/cards/${s.id}/`} data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
+      <a class="card-tile" href={`/cards/${s.id}/`} data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
         <span class="tilt tile-art"><CardImg img={s.id} alt={`${s.name} card`} lazy /><span class="glare" aria-hidden="true"></span></span>
         <b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
       </a>
@@ -63,6 +67,17 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       </a>
     ))}
   </div>
+
+  <section class="box" aria-labelledby="box-h">
+    <h2 id="box-h">What's in the box (planned)</h2>
+    <p>The full game is still a prototype. Every number below is planned and may change.</p>
+    <ul class="steps">
+      <li>Ship cards: {SHIPS.length} in the set 01 prototype, a mix of battleships, cruisers and destroyers from four navies. More ships planned.</li>
+      <li>Ability cards: {ABILITIES.length} in the prototype, one per keyword such as Radar.</li>
+      {SPECIAL_GROUPS.map((n) => <li><a href={`/cards/special/?nation=${n}`}>{n} special cards</a>: {specialCount(n)} cards, {SPECIALS.filter((c) => c.nation === n).length} designs{n === 'Universal' ? ', usable by any nation' : ''} (planned).</li>)}
+    </ul>
+    <p class="count">Prototype counts from Drachinifel's draft card list. Rangeband mat, dice and box contents are not decided yet.</p>
+  </section>
 
   <section class="panel drach">
     <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" />
@@ -81,11 +96,11 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
     const tiles = [...document.querySelectorAll<HTMLElement>('#grid .card-tile')];
     const apply = () => {
-      const q = $('q').value.toLowerCase(), kind = $('kind').value, fac = $('fac').value, type = $('type').value, cost = $('cost').value;
+      const q = $('q').value.toLowerCase(), kind = $('kind').value, fac = $('fac').value, type = $('type').value, cost = $('cost').value, nv = $('navy').value, er = $('era').value;
       let n = 0;
       for (const t of tiles) {
-        const shipOnly = Boolean(fac || type || cost) && t.dataset.kind !== 'ship';
-        const ok = !shipOnly && (!kind || t.dataset.kind === kind) && (!q || t.dataset.name!.includes(q)) && (!fac || t.dataset.fac === fac) && (!type || t.dataset.type === type) && (!cost || t.dataset.cost === cost);
+        const shipOnly = Boolean(fac || type || cost || nv || er) && t.dataset.kind !== 'ship';
+        const ok = !shipOnly && (!kind || t.dataset.kind === kind) && (!q || t.dataset.name!.includes(q)) && (!fac || t.dataset.fac === fac) && (!type || t.dataset.type === type) && (!cost || t.dataset.cost === cost) && (!nv || t.dataset.navy === nv) && (!er || t.dataset.era === er);
         t.hidden = !ok; if (ok) n++;
       }
       $('count').textContent = `${n} of ${tiles.length} cards`;

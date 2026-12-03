@@ -1,0 +1,88 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { CATALOG } from '../../lib/cards';
+import { FLEET_CAP, PICKS } from '../../lib/fleet';
+// Escaped so card text can never close the script tag.
+const catalogJson = JSON.stringify(CATALOG).replace(/</g, '\\u003c');
+---
+<CardsLayout title="Fleet builder" description="Build a TIN CANS &amp; TITANS fleet: pick a side, add ships and special cards, share it as a link. Prototype." tab="fleet">
+  <h1>Fleet builder</h1>
+  <p class="lead">Pick a nation or a side, add ships and special cards, then share the link or copy the list. Nothing is saved on our side.</p>
+  <div class="fb-bar">
+    <label>Side or nation <select id="pick">{PICKS.map((p) => <option>{p}</option>)}</select></label>
+    <div class="fb-meter" aria-live="polite"><b id="total">0</b> of {FLEET_CAP} points <span class="tag">prototype cap</span>
+      <div class="fb-track"><span id="bar"></span></div><small id="counts"></small></div>
+  </div>
+  <p class="count">Only ships have a cost so far. Special cards have no cost yet, so they count toward their copy limit but not the points. Set 01 has one card per ship.</p>
+  <h2>Ships</h2>
+  <ul class="fb-list" id="ships"></ul>
+  <h2>Special cards</h2>
+  <ul class="fb-list" id="specials"></ul>
+  <h2>Your fleet</h2>
+  <textarea id="export" rows="10" readonly aria-label="Fleet as text"></textarea>
+  <p class="dl"><button class="btn" id="share" type="button">Copy share link</button> <button class="btn btn-quiet" id="copy" type="button">Copy as text</button> <button class="btn btn-quiet" id="clear" type="button">Clear</button> <span id="msg" class="count" role="status"></span></p>
+  <script type="application/json" id="catalog" set:html={catalogJson}></script>
+  <script>
+    import { FLEET_CAP, add, cost, count, encode, parse, setPick, toText, available, type Entry, type Fleet, type Pick } from '../../lib/fleet';
+    const catalog: Entry[] = JSON.parse(document.getElementById('catalog')!.textContent!);
+    const $ = (id: string) => document.getElementById(id)!;
+    let fleet: Fleet = parse(catalog, location.search);
+    const url = () => `${location.origin}${location.pathname}?${encode(fleet)}`;
+    const row = (e: Entry) => {
+      const li = document.createElement('li');
+      const n = fleet.counts[e.id] ?? 0;
+      const info = document.createElement('div');
+      const b = document.createElement('b'); b.textContent = e.name;
+      const meta = document.createElement('small'); meta.textContent = e.kind === 'ship' ? `${e.nation} · cost ${e.cost} · ${e.text}` : `${e.nation} · ${e.text}`;
+      info.append(b, meta);
+      const ctl = document.createElement('div'); ctl.className = 'fb-ctl';
+      const btn = (label: string, by: number, aria: string, off: boolean) => {
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.setAttribute('aria-label', `${aria} ${e.name}`); x.disabled = off;
+        x.addEventListener('click', () => { fleet = add(catalog, fleet, e.id, by); render(); }); return x;
+      };
+      const out = document.createElement('output'); out.textContent = `${n}/${e.max}`;
+      ctl.append(btn('-', -1, 'Remove one', n === 0), out, btn('+', 1, 'Add one', n >= e.max));
+      li.className = n ? 'in' : ''; li.append(info, ctl);
+      return li;
+    };
+    function render() {
+      ($('pick') as HTMLSelectElement).value = fleet.pick;
+      const list = available(catalog, fleet.pick);
+      $('ships').replaceChildren(...list.filter((e) => e.kind === 'ship').map(row));
+      $('specials').replaceChildren(...list.filter((e) => e.kind === 'special').map(row));
+      const t = cost(catalog, fleet);
+      $('total').textContent = String(t);
+      $('total').classList.toggle('over', t > FLEET_CAP);
+      ($('bar') as HTMLElement).style.width = `${Math.min(100, (t / FLEET_CAP) * 100)}%`;
+      $('bar').classList.toggle('over', t > FLEET_CAP);
+      $('counts').textContent = `${count(catalog, fleet, 'ship')} ships, ${count(catalog, fleet, 'special')} special cards${t > FLEET_CAP ? `. Over the cap by ${t - FLEET_CAP}.` : ''}`;
+      ($('export') as HTMLTextAreaElement).value = toText(catalog, fleet, url());
+      history.replaceState(null, '', `?${encode(fleet)}`);
+    }
+    const copy = async (text: string, done: string) => {
+      try { await navigator.clipboard.writeText(text); $('msg').textContent = done; } catch { $('msg').textContent = 'Copy failed. Select the text and copy it by hand.'; }
+    };
+    $('pick').addEventListener('input', (ev) => { fleet = setPick(catalog, fleet, (ev.target as HTMLSelectElement).value as Pick); render(); });
+    $('share').addEventListener('click', () => copy(url(), 'Link copied.'));
+    $('copy').addEventListener('click', () => copy(toText(catalog, fleet, url()), 'Fleet copied.'));
+    $('clear').addEventListener('click', () => { fleet = { pick: fleet.pick, counts: {} }; render(); });
+    render();
+  </script>
+  <style>
+    .fb-bar{display:grid;gap:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px;position:sticky;top:calc(var(--nav-height) + var(--banner-offset, 0px));z-index:2}
+    @media(min-width:720px){.fb-bar{grid-template-columns:auto 1fr;align-items:center}}
+    .fb-bar label{font-family:var(--font-ui);display:grid;gap:4px}.fb-bar select,#export{font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}
+    .fb-meter{font-family:var(--font-ui)}.fb-meter b{font-size:1.4rem}.fb-meter b.over{color:#dc2626}.tag{font-size:.75rem;color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:1px 8px;margin-left:4px}
+    .fb-track{height:6px;background:var(--bg-surface);border-radius:3px;margin:6px 0 4px;overflow:hidden}.fb-track span{display:block;height:100%;width:0;background:var(--accent)}.fb-track span.over{background:#dc2626}
+    .fb-meter small{color:var(--text-muted)}
+    .fb-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}@media(min-width:900px){.fb-list{grid-template-columns:1fr 1fr}}
+    .fb-list :global(li){display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+    .fb-list :global(li.in){border-color:var(--accent)}
+    .fb-list :global(b){display:block;font:500 .95rem var(--font-ui)}.fb-list :global(small){display:block;color:var(--text-muted);font-size:.85rem}
+    .fb-list :global(.fb-ctl){display:flex;align-items:center;gap:6px;flex:none}.fb-list :global(output){font:500 .9rem var(--font-ui);min-width:2.6em;text-align:center}
+    .fb-list :global(button){width:44px;height:44px;font:600 1.2rem var(--font-ui);border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
+    .fb-list :global(button:disabled){opacity:.35;cursor:default}
+    #export{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:14px}
+    button.btn{border:0;cursor:pointer}button.btn-quiet{border:1px solid var(--border)}
+  </style>
+</CardsLayout>

@@ -50,7 +50,7 @@ if (!fs.existsSync('public/downloads/tin-cans-and-titans-reference.pdf')) fail.p
 for (const f of walk('dist/cards')) if (/coming soon|video-slot/i.test(fs.readFileSync(f, 'utf8'))) fail.push(`placeholder left in ${f}`);
 if (!walk('dist/_astro').some((f) => f.endsWith('.js') && fs.readFileSync(f, 'utf8').includes('tin-cans-titans'))) fail.push('signup not tagged tin-cans-titans');
 // The game is not WW2-only: section pages (not ship facts) must not frame it by one war.
-for (const p of ['', 'how-to-play', 'rules', 'glossary', 'faq', 'print-and-play', 'compare', 'stats', 'retailers']) {
+for (const p of ['', 'how-to-play', 'rules', 'glossary', 'faq', 'print-and-play', 'compare', 'stats', 'retailers', 'special', 'quickstart', 'fleet']) {
   const f = `dist/cards/${p ? p + '/' : ''}index.html`;
   const main = (fs.readFileSync(f, 'utf8').split('<main')[1] ?? '').split('</main>')[0];
   const head = fs.readFileSync(f, 'utf8').split('</head>')[0];
@@ -69,5 +69,49 @@ else {
   if (!/planned/i.test(rt)) fail.push('retailers promo/kit not marked planned');
 }
 if (!walk('dist/_astro').concat(['dist/cards/retailers/index.html']).some((f) => fs.existsSync(f) && fs.readFileSync(f, 'utf8').includes('retailer-application'))) fail.push('retailer form not tagged retailer-application');
+// Special cards: every design shown once with its qty badge and the rules text exactly as Drachinifel wrote it.
+const specials = JSON.parse(fs.readFileSync('src/data/cards/special-cards.json', 'utf8'));
+const sp = 'dist/cards/special/index.html';
+if (!fs.existsSync(sp)) fail.push('missing /cards/special/');
+else {
+  const h = unescape(fs.readFileSync(sp, 'utf8'));
+  if ((h.match(/class="sc"/g) ?? []).length !== specials.length) fail.push(`special page shows ${(h.match(/class="sc"/g) ?? []).length} of ${specials.length} designs`);
+  const sid = (c) => `${c.nation}-${c.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  for (const c of specials) if (!(h.split(`id="${sid(c)}"`)[1] ?? '').split('</li>')[0].includes(`>x${c.qty}<`)) fail.push(`qty badge wrong: ${c.nation} ${c.name}`);
+  for (const c of specials) if (!h.includes(`>${c.text}<`) || !h.includes(`>${c.name}<`)) fail.push(`special text differs: ${c.nation} ${c.name}`);
+  for (const n of ['USA', 'UK', 'Germany', 'Japan', 'Universal']) if (!h.includes(`<option value="${n}"`)) fail.push(`special nation filter lacks ${n}`);
+}
+// Quickstart: matched fleets, linked from print-and-play and How it works, PDF present.
+const qp = 'dist/cards/quickstart/index.html';
+if (!fs.existsSync(qp)) fail.push('missing /cards/quickstart/');
+else {
+  const h = fs.readFileSync(qp, 'utf8');
+  const sum = (ids) => ids.reduce((t, id) => t + ships.find((s) => s.id === id).cost, 0);
+  if (sum(['uss-iowa', 'hms-belfast', 'uss-fletcher']) !== sum(['bismarck', 'prinz-eugen', 'yukikaze'])) fail.push('quickstart fleets not equal cost');
+  for (const id of ['uss-iowa', 'hms-belfast', 'uss-fletcher', 'bismarck', 'prinz-eugen', 'yukikaze']) if (!h.includes(`href="/cards/${id}/"`)) fail.push(`quickstart lacks ${id}`);
+  if (!h.includes('href="/downloads/tin-cans-and-titans-quickstart.pdf"') || !fs.existsSync('public/downloads/tin-cans-and-titans-quickstart.pdf')) fail.push('quickstart PDF missing or unlinked');
+  for (const f of ['print-and-play/index.html', 'index.html', 'how-to-play/index.html']) if (!fs.readFileSync(`dist/cards/${f}`, 'utf8').includes('href="/cards/quickstart/"')) fail.push(`${f} does not link the quickstart`);
+}
+// What's in the box: per-nation counts from the JSON, marked planned.
+{
+  const h = fs.readFileSync('dist/cards/index.html', 'utf8');
+  const box = (h.split('id="box-h"')[1] ?? '').split('</section>')[0];
+  if (!/planned/i.test(box)) fail.push('box section not marked planned');
+  for (const n of ['USA', 'UK', 'Germany', 'Japan', 'Universal']) {
+    const total = specials.filter((c) => c.nation === n).reduce((t, c) => t + c.qty, 0);
+    if (!box.includes(`${n} special cards</a>: ${total} cards`)) fail.push(`box count wrong for ${n} (want ${total})`);
+  }
+  for (const f of ['navy', 'era']) if (!h.includes(`id="${f}"`)) fail.push(`gallery lacks ${f} filter`);
+  for (const s of ships) if (!h.includes(`data-era="${s.fit.match(/\d{3}/)[0]}0s"`)) fail.push(`no era tag for ${s.id}`);
+}
+// Fleet builder: page exists, cap is shown as prototype, catalog JSON cannot break out of its script tag.
+const fp = 'dist/cards/fleet/index.html';
+if (!fs.existsSync(fp)) fail.push('missing /cards/fleet/');
+else {
+  const h = fs.readFileSync(fp, 'utf8');
+  if (!h.includes('of 30 points') || !/prototype cap/.test(h)) fail.push('fleet cap not shown as prototype');
+  const cat = (h.split('id="catalog">')[1] ?? '').split('</script>')[0];
+  try { if (JSON.parse(cat).length !== ships.length + specials.length) fail.push('fleet catalog size wrong'); } catch { fail.push('fleet catalog not valid JSON'); }
+}
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 console.log(`ok: ${Object.keys(backs).length} ship pages, abilities, rules, glossary and print-and-play checked`);

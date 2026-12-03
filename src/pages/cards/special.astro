@@ -1,0 +1,35 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { SPECIALS, SPECIAL_GROUPS, specialCount } from '../../lib/cards';
+---
+<CardsLayout title="Special cards" description="Drachinifel's special and upgrade cards for TIN CANS &amp; TITANS: radar fits, admirals, convoys and raids. Prototype." tab="special">
+  <h1>Special cards</h1>
+  <p class="lead">Cards you play from your hand: radar fits, admirals, convoys, raids. Drachinifel designed all {SPECIALS.length}. The badge shows how many copies are planned in a deck. Rules text is the prototype draft, exactly as written. Card art comes later.</p>
+  <div class="card-filters">
+    <input id="q" type="search" placeholder="Search special cards" aria-label="Search special cards" />
+    <select id="nat" aria-label="Nation"><option value="">All nations</option>{SPECIAL_GROUPS.map((n) => <option value={n}>{n} ({specialCount(n)} cards)</option>)}</select>
+  </div>
+  <p class="count" id="count" aria-live="polite">{SPECIALS.length} of {SPECIALS.length} designs</p>
+  <ul class="sc-grid" id="grid">
+    {SPECIALS.map((c) => (
+      <li class="sc" id={c.id} data-nat={c.nation} data-name={`${c.name} ${c.text}`.toLowerCase()}>
+        <span class="nat">{c.nation}</span>
+        <h3>{c.name}</h3>
+        <span class="qty" title={`${c.qty} copies planned`}>x{c.qty}</span>
+        <p>{c.text}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="count">Prototype. Card counts, names and rules text may change before release. Build a deck with them in the <a href="/cards/fleet/">fleet builder</a>.</p>
+  <script>
+    const q = document.getElementById('q') as HTMLInputElement, nat = document.getElementById('nat') as HTMLSelectElement;
+    const tiles = [...document.querySelectorAll<HTMLElement>('#grid .sc')];
+    const apply = () => {
+      let n = 0;
+      for (const t of tiles) { const ok = (!nat.value || t.dataset.nat === nat.value) && (!q.value || t.dataset.name!.includes(q.value.toLowerCase())); t.hidden = !ok; if (ok) n++; }
+      document.getElementById('count')!.textContent = `${n} of ${tiles.length} designs`;
+    };
+    q.addEventListener('input', apply); nat.addEventListener('input', apply);
+    const pre = new URLSearchParams(location.search).get('nation'); if (pre) { nat.value = pre; apply(); }
+  </script>
+</CardsLayout>

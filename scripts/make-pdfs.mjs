@@ -101,9 +101,19 @@ function ref() {
     </div><p class="f">brvzulu.com/cards · Rules are a prototype and will change.</p>`, 'public/downloads/tin-cans-and-titans-reference.pdf');
 }
 
+// One page, same source as /cards/quickstart/ (src/data/cards/quickstart.html).
+function quickstart() {
+  toPdf(`<!doctype html><meta charset="utf-8"><style>
+    @page{size:A4;margin:12mm}body{font:9.6pt/1.4 Helvetica,Arial,sans-serif;color:#111}h1{font:700 17pt Georgia,serif;margin:0 0 2pt}h2{font:700 11.5pt Georgia,serif;margin:9pt 0 3pt}
+    ol{margin:0;padding-left:16pt}li{margin:2pt 0}p{margin:3pt 0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:2pt 5pt;text-align:left}.qs-note,.f{color:#555;font-size:8.5pt}</style>
+    <h1>TIN CANS &amp; TITANS · Quickstart</h1><p>Your first battle: two matched fleets of three ships. A MOZUMA game, rules by Drachinifel.</p>
+    ${fs.readFileSync('src/data/cards/quickstart.html', 'utf8')}<p class="f">brvzulu.com/cards/quickstart · Prototype, set 01.</p>`, 'public/downloads/tin-cans-and-titans-quickstart.pdf');
+}
+
 const [what, arg] = process.argv.slice(2);
 
 if (what === 'rules') rules();
 else if (what === 'ref') ref();
+else if (what === 'quickstart') quickstart();
 else if (what === 'pnp') await pnp(arg);
-else throw new Error('usage: make-pdfs.mjs rules | ref | pnp <cardsDir>');
+else throw new Error('usage: make-pdfs.mjs rules | ref | quickstart | pnp <cardsDir>');
