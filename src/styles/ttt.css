@@ -63,27 +63,51 @@ body.cards-section{
 .cards-section .hero-sub{color:#c3cbd3;font-size:1.02rem;line-height:1.55;max-width:52ch;margin:0 0 16px}
 .cards-section .hero .dl{gap:10px 16px}
 .cards-section .hero-link{font:600 .95rem var(--font-ui)}
-/* The fan shows on every width; on phones it sits under the copy and bleeds off the bottom. */
-.cards-section .hero-fan{display:block;position:relative;height:250px;margin:18px -18px 0;pointer-events:none}
-.cards-section .hero-fan .fan-card{position:absolute;left:50%;bottom:-70px;width:150px;aspect-ratio:744/1039;margin-left:-75px;border-radius:9px;transform-origin:50% 140%;
-  transform:rotate(var(--r)) translateY(var(--y,0));box-shadow:0 18px 34px -14px rgba(0,0,0,.85);pointer-events:auto}
-.cards-section .hero-fan .fan-card .t-tilt-card{height:100%;border-radius:9px}
-.cards-section .hero-fan .fan-card img{display:block;width:100%;height:100%;border-radius:9px}
-.cards-section .hero-fan .fan-card:nth-child(1){--r:-24deg}.cards-section .hero-fan .fan-card:nth-child(2){--r:-12deg}.cards-section .hero-fan .fan-card:nth-child(3){--r:0deg;--y:-10px;z-index:2}
-.cards-section .hero-fan .fan-card:nth-child(4){--r:12deg}.cards-section .hero-fan .fan-card:nth-child(5){--r:24deg}
-@media(hover:hover){.cards-section .hero-fan .fan-card{transition:transform .35s var(--ease)}.cards-section .hero-fan .fan-card:hover{transform:rotate(var(--r)) translateY(-26px);z-index:3}}
+/* Hero fan: Iowa, Yamato, Fletcher. Sizes are fixed by --cw and aspect-ratio, so nothing shifts as images load.
+   Motion (one deal-in, a slow float, a foil sheen, cursor parallax) is transform/opacity only; see src/scripts/hero-fan.ts. */
+.cards-section .hero-fan{--cw:min(46vw,210px);--spread:.3;--fan:9deg;position:relative;height:calc(var(--cw)*1.4 + 40px);margin:4px -18px 10px;pointer-events:none;perspective:1100px}
+.cards-section .fan-stage{position:absolute;inset:0;transform:rotateX(calc(var(--py,0)*-5deg)) rotateY(calc(var(--px,0)*7deg));transition:transform .6s var(--ease-smooth-out)}
+.cards-section .fan-card{position:absolute;left:50%;top:22px;width:var(--cw);aspect-ratio:744/1039;margin-left:calc(var(--cw)/-2);transform-origin:50% 115%;
+  --x:0px;--r:0deg;transform:translate(var(--x),0) rotate(var(--r)) scale(1)}
+.cards-section .fan-card.pos-l{--x:calc(var(--cw)*var(--spread)*-1);--r:calc(var(--fan)*-1)}
+.cards-section .fan-card.pos-r{--x:calc(var(--cw)*var(--spread));--r:var(--fan)}
+.cards-section .fan-float{display:block;height:100%;pointer-events:none}
+.cards-section .fan-lift{position:relative;display:block;height:100%;border-radius:9px;box-shadow:0 22px 40px -16px rgba(0,0,0,.9);transform:translate(var(--sx,0px),var(--ly,0px)) scale(var(--ls,1));transition:transform .4s var(--ease-smooth-out)}
+.cards-section .fan-lift img{display:block;width:100%;height:100%;border-radius:9px}
+.cards-section .fan-sheen{position:absolute;inset:0;border-radius:9px;overflow:hidden}
+.cards-section .fan-sheen::before{content:"";position:absolute;top:-25%;bottom:-25%;left:0;width:55%;opacity:0;transform:translateX(-130%) skewX(-14deg);
+  background:linear-gradient(100deg,transparent 18%,rgba(255,255,255,.08) 36%,rgba(255,250,230,.42) 50%,rgba(170,210,255,.16) 62%,transparent 80%)}
+.cards-section .fan-sheen.is-on::before{animation:fan-sheen 1.15s var(--ease-flip)}
+@keyframes fan-sheen{from{opacity:1;transform:translateX(-130%) skewX(-14deg)}to{opacity:1;transform:translateX(250%) skewX(-14deg)}}
 @media(min-width:900px){
-  .cards-section .hero{display:grid;grid-template-columns:1fr 440px;column-gap:24px;padding:44px 44px 40px;min-height:420px}
+  .cards-section .hero{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:44px 44px 40px;min-height:460px}
   .cards-section .hero>*:not(.hero-fan){grid-column:1}
-  .cards-section .hero-fan{grid-column:2;grid-row:1/6;margin:0;height:auto}
-  .cards-section .hero-fan .fan-card{width:190px;margin-left:-95px;bottom:-40px}
+  .cards-section .hero-fan{--cw:clamp(200px,17vw,240px);--fan:10deg;grid-column:2;grid-row:1/6;align-self:center;margin:0}
 }
-/* One-time entrance: the fan deals out. Off for reduced motion. */
 @media(prefers-reduced-motion:no-preference){
-  .cards-section .hero-fan .fan-card{animation:ttt-deal .7s var(--ease) both}
-  .cards-section .hero-fan .fan-card:nth-child(1){animation-delay:.05s}.cards-section .hero-fan .fan-card:nth-child(2){animation-delay:.1s}.cards-section .hero-fan .fan-card:nth-child(3){animation-delay:.15s}.cards-section .hero-fan .fan-card:nth-child(4){animation-delay:.2s}.cards-section .hero-fan .fan-card:nth-child(5){animation-delay:.25s}
+  /* Deal: the three cards slide off one deck, overshoot their spot a little and settle; Yamato lands last. */
+  .cards-section .fan-card{animation:fan-deal .8s var(--ease-smooth-out) both}
+  .cards-section .fan-card.pos-l{animation-delay:.12s}.cards-section .fan-card.pos-r{animation-delay:.26s}.cards-section .fan-card.pos-c{animation-delay:.46s}
+  /* Float: a ship on a slow swell, out of phase per card. */
+  .cards-section .fan-float{animation:fan-bob 6.4s ease-in-out infinite}
+  .cards-section .pos-l .fan-float{animation-duration:5.8s;animation-delay:-2.1s}.cards-section .pos-r .fan-float{animation-duration:7s;animation-delay:-4.3s}
+  .cards-section .hero-fan.is-paused .fan-float,.cards-section .hero-fan.is-paused .fan-sheen::before{animation-play-state:paused}
 }
-@keyframes ttt-deal{from{transform:rotate(0deg) translateY(60px);opacity:0}}
+@keyframes fan-deal{
+  0%{opacity:0;transform:translate(0,calc(var(--cw)*.55)) rotate(0deg) scale(.9)}
+  20%{opacity:1}
+  70%{transform:translate(calc(var(--x)*1.12),-8px) rotate(calc(var(--r)*1.2)) scale(1.03)}
+  100%{transform:translate(var(--x),0) rotate(var(--r)) scale(1)}}
+@keyframes fan-bob{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-7px) rotate(.7deg)}}
+/* Hover (mouse only): the card under the cursor lifts forward, its neighbours fan away. The hit box (.fan-card) never moves. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cards-section .fan-card{pointer-events:auto}
+  .cards-section .fan-card:hover{z-index:3}
+  .cards-section .fan-card:hover .fan-lift{--ly:-24px;--ls:1.05}
+  .cards-section .fan-stage:has(.pos-l:hover) :is(.pos-c,.pos-r) .fan-lift,.cards-section .fan-stage:has(.pos-c:hover) .pos-r .fan-lift{--sx:18px}
+  .cards-section .fan-stage:has(.pos-r:hover) :is(.pos-c,.pos-l) .fan-lift,.cards-section .fan-stage:has(.pos-c:hover) .pos-l .fan-lift{--sx:-18px}
+}
+@media(prefers-reduced-motion:reduce){.cards-section .fan-sheen{display:none}.cards-section .fan-stage,.cards-section .fan-lift{transition:none}}
 
 /* Card grid: tiles are steel frames, the card art floats. */
 .cards-section .card-grid{gap:14px}
@@ -105,5 +129,5 @@ body.cards-section{
 .cards-section .soon{border-left-color:var(--accent)}
 .cards-section .wordmark img,[data-theme=light] .cards-section .wordmark img{background:none;padding:0}
 .cards-section .cards-note{border-top:1px solid var(--border);padding-top:16px}
-@media(max-width:899px){.cards-section .hero{display:flex;flex-direction:column}.cards-section .hero-fan{order:9}}
+@media(max-width:899px){.cards-section .hero{display:flex;flex-direction:column;padding-bottom:22px}.cards-section .hero-line{order:1}.cards-section .hero-fan{order:2}.cards-section .hero .dl{order:3}.cards-section .hero-sub{order:4;margin-top:16px}}
 .cards-section .cards-main picture>source{display:none}

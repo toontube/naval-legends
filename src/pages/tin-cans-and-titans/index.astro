@@ -12,9 +12,15 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <p class="hero-line">A naval card game where every card is a real warship.</p>
     <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
     <div class="hero-fan" aria-hidden="true">
-      {['hms-warspite', 'bismarck', 'uss-iowa', 'yamato', 'uss-fletcher'].map((id) => (
-        <span class="fan-card t-tilt"><span class="t-tilt-card"><img src={`/images/cards/render/sm/${id}.webp`} alt="" width="480" height="670" /><span class="t-tilt-glare"></span></span></span>
-      ))}
+      <div class="fan-stage">
+        {/* Paint order: sides first, Yamato last so it lands on top in the centre. */}
+        {[['uss-iowa', 'l'], ['uss-fletcher', 'r'], ['yamato', 'c']].map(([id, pos]) => (
+          <span class={`fan-card pos-${pos}`}><span class="fan-float"><span class="fan-lift">
+            <img src={`/images/cards/render/${id}.webp`} srcset={`/images/cards/render/sm/${id}.webp 480w, /images/cards/render/${id}.webp 744w`} sizes="(min-width: 900px) 240px, 46vw" alt="" width="744" height="1039" decoding="async" fetchpriority={pos === 'c' ? 'high' : undefined} />
+            <span class="fan-sheen"></span>
+          </span></span></span>
+        ))}
+      </div>
     </div>
     <p class="dl"><a class="btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
   </header>
@@ -110,8 +116,10 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   <script>
     import { initTilt } from '../../scripts/tilt';
     import { initReveal, liftCard } from '../../scripts/card-motion';
+    import { initHeroFan } from '../../scripts/hero-fan';
     initTilt();
     initReveal(document.getElementById('grid'));
+    initHeroFan(document.querySelector<HTMLElement>('.hero-fan'));
     // Ship tiles: the button flips the card; the hidden face is inert so focus and clicks never reach it.
     for (const tile of document.querySelectorAll<HTMLElement>('#grid .ship-tile')) {
       const btn = tile.querySelector<HTMLButtonElement>('.tile-flip')!;
