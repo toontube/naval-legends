@@ -1,16 +1,23 @@
 ---
 // Card game section. Hidden until Drachinifel approves in writing: noindex, out of sitemap, not in the main nav.
+// The site-wide Come On, Texas Kickstarter banner is off here: that campaign has nothing to do with the game.
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/ttt.css';
-interface Props { title: string; description: string; tab?: 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string }
-const { title, description, tab, image = '/images/cards/render/uss-iowa.png' } = Astro.props;
+interface Props { title: string; description: string; tab?: 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string; footerSubscribe?: boolean }
+const { title, description, tab, image = '/images/cards/render/uss-iowa.png', footerSubscribe = true } = Astro.props;
+// Menu: three groups. Retailers is left out on purpose: the game is not for sale yet (page stays reachable by URL).
+const groups: { label: string; links: [string, string, NonNullable<Props['tab']>][] }[] = [
+  { label: 'Learn', links: [['/tin-cans-and-titans/quickstart/', 'Quickstart', 'quickstart'], ['/tin-cans-and-titans/how-to-play/', 'How to play', 'how'], ['/tin-cans-and-titans/rules/', 'Rules', 'rules'], ['/tin-cans-and-titans/glossary/', 'Glossary', 'glossary']] },
+  { label: 'Cards', links: [['/tin-cans-and-titans/', 'Cards', 'cards'], ['/tin-cans-and-titans/special/', 'Special cards', 'special'], ['/tin-cans-and-titans/fleet/', 'Fleet builder', 'fleet'], ['/tin-cans-and-titans/compare/', 'Compare', 'compare'], ['/tin-cans-and-titans/stats/', 'Stats explained', 'stats']] },
+  { label: 'Get it', links: [['/tin-cans-and-titans/print-and-play/', 'Print and play', 'pnp'], ['/tin-cans-and-titans/faq/', 'FAQ', 'faq']] },
+];
 // Shares show the card itself (744 x 1039 PNG). Absolute URL as the og spec wants.
 const og = new URL(image, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
-<BaseLayout class="cards-section">
+<BaseLayout class="cards-section" banner={false}>
   <Fragment slot="head">
     <title>{title} | TIN CANS &amp; TITANS | Bravo Zulu</title>
     <meta name="description" content={description} />
@@ -30,29 +37,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <Navigation showThemeToggle />
   <main id="main" class="cards-main">
     <nav class="cards-tabs" aria-label="Card game">
-      <a href="/tin-cans-and-titans/" class:list={{ on: tab === 'cards' }}>Cards</a>
-      <a href="/tin-cans-and-titans/special/" class:list={{ on: tab === 'special' }}>Special cards</a>
-      <a href="/tin-cans-and-titans/fleet/" class:list={{ on: tab === 'fleet' }}>Fleet builder</a>
-      <a href="/tin-cans-and-titans/quickstart/" class:list={{ on: tab === 'quickstart' }}>Quickstart</a>
-      <a href="/tin-cans-and-titans/how-to-play/" class:list={{ on: tab === 'how' }}>How to play</a>
-      <a href="/tin-cans-and-titans/rules/" class:list={{ on: tab === 'rules' }}>Rules</a>
-      <a href="/tin-cans-and-titans/compare/" class:list={{ on: tab === 'compare' }}>Compare</a>
-      <a href="/tin-cans-and-titans/stats/" class:list={{ on: tab === 'stats' }}>Stats explained</a>
-      <a href="/tin-cans-and-titans/print-and-play/" class:list={{ on: tab === 'pnp' }}>Print and play</a>
-      <a href="/tin-cans-and-titans/glossary/" class:list={{ on: tab === 'glossary' }}>Glossary</a>
-      <a href="/tin-cans-and-titans/faq/" class:list={{ on: tab === 'faq' }}>FAQ</a>
-      <a href="/tin-cans-and-titans/retailers/" class:list={{ on: tab === 'retailers' }}>Retailers</a>
+      {groups.map((g) => (
+        <div class="tab-grp" role="group" aria-label={g.label}>
+          <span class="tab-lbl" aria-hidden="true">{g.label}</span>
+          {g.links.map(([href, text, key]) => <a href={href} class:list={{ on: tab === key }} aria-current={tab === key ? 'page' : undefined}>{text}</a>)}
+        </div>
+      ))}
     </nav>
     <slot />
     <p class="cards-note">TIN CANS &amp; TITANS is a MOZUMA game made with Drachinifel. Ship photos are public domain, from Wikimedia Commons.</p>
   </main>
-  <Footer />
+  <Footer subscribe={footerSubscribe} />
 </BaseLayout>
 <style is:global>
 .cards-main{max-width:1080px;margin:0 auto;padding:calc(var(--nav-height) + var(--banner-offset, 0px) + 16px) 16px 48px;font-family:var(--font-body);color:var(--text-primary)}
 .cards-main h1,.cards-main h2{font-family:var(--font-display);line-height:1.2}.cards-main h1{font-size:2rem;margin:.5rem 0}.cards-main h2{font-size:1.4rem;margin-top:2rem}
-.cards-tabs{display:flex;gap:6px 18px;flex-wrap:wrap;font-family:var(--font-ui);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
-.cards-tabs a{color:var(--text-secondary);text-decoration:none;white-space:nowrap}@media(max-width:719px){.cards-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}}.cards-tabs a.on{color:var(--text-primary);border-bottom:2px solid var(--accent);padding-bottom:9px}
+.cards-tabs{display:grid;gap:8px;font-family:var(--font-ui);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
+.tab-grp{display:flex;align-items:baseline;gap:2px 16px;flex-wrap:wrap;padding-left:calc(3.6rem + 16px)}.tab-grp .tab-lbl{margin-left:calc(-3.6rem - 16px)}.tab-lbl{flex:0 0 3.6rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted)}
+.cards-tabs a{color:var(--text-secondary);text-decoration:none;white-space:nowrap;padding:4px 0}.cards-tabs a.on{color:var(--text-primary);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:6px}
 .cards-main a{color:var(--accent)}.cards-main img{max-width:100%;height:auto}
 .cards-main picture{display:contents}.wordmark{margin:.5rem 0}.wordmark img{display:block;width:100%;max-width:440px;height:auto}[data-theme=light] .wordmark img{background:#0b1220;border-radius:10px;padding:12px 16px;box-sizing:border-box}.meta{font:1rem var(--font-ui);color:var(--text-secondary);margin:0 0 12px}
 .lead{color:var(--text-secondary);font-size:1.1rem}
@@ -63,21 +65,54 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .card-filters input,.card-filters select,.signup input,.signup button{font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}
 .count{font-family:var(--font-ui);font-size:.85rem;color:var(--text-muted)}
 .ship{display:grid;gap:20px}
-.tilt{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;position:relative;display:block;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.tilt.tilting{transition:transform .08s linear}
-.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.22),transparent 55%);mix-blend-mode:screen}
-.tilting>.glare{opacity:1}
-.tile-art{border-radius:6px;aspect-ratio:744/1039}.tile-art img{width:100%}
+/* Card hover tilt + glare (transitions-dev 19). JS in src/scripts/tilt.ts; mouse only. */
+.t-tilt{display:block;position:relative}
+.t-tilt-card{position:relative;display:block;border-radius:inherit;transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(var(--tilt-ry,0deg));transform-style:preserve-3d;transition:transform var(--tilt-return) var(--tilt-return-ease);will-change:transform}
+.t-tilt-card.is-tilting{transition:transform var(--tilt-follow) var(--tilt-follow-ease)}
+.t-tilt-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;mix-blend-mode:screen;transform:translateZ(1px);transition:opacity var(--tilt-glare-fade) var(--tilt-glare-ease);background:radial-gradient(circle 95px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.48),rgba(255,255,255,.06) 52%,rgba(255,255,255,0) 84%),radial-gradient(circle 200px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.22),rgba(255,255,255,.04) 58%,rgba(255,255,255,0) 78%)}
+.t-tilt.is-hover .t-tilt-glare{opacity:var(--tilt-glare-opacity)}
+/* Grid tiles. Size is fixed by aspect-ratio before images load (no shift). */
+.tile-art{border-radius:6px;aspect-ratio:744/1039}.tile-art .t-tilt-card{height:100%}.tile-art img{width:100%;height:100%}
+.tile-name{display:block;flex:1;min-width:0;text-decoration:none;color:var(--text-primary)!important}
+.tile-foot{display:flex;align-items:flex-start;gap:6px}
+.tile-flip{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary);cursor:pointer;transition:color var(--duration-fast) var(--ease-smooth-out),border-color var(--duration-fast) var(--ease-smooth-out)}
+.tile-flip:hover,.tile-flip[aria-pressed=true]{color:var(--text-primary);border-color:var(--text-muted)}.tile-flip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile-flip svg{width:18px;height:18px;transition:transform var(--duration-very-slow) var(--ease-smooth-out)}.tile-flip[aria-pressed=true] svg{transform:rotate(180deg)}
+.tile-flipper{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform var(--duration-very-slow) var(--ease-smooth-out)}
+.ship-tile[data-flipped=true] .tile-flipper{transform:rotateY(180deg)}
+.tile-face{position:absolute;inset:0;display:block;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tile-back{transform:rotateY(180deg);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.8em;padding:12% 10%;font:clamp(.8rem,3.4vw,.95rem)/1.35 var(--font-ui);color:#e9dfc6;background:linear-gradient(180deg,#0f1d33,#0a1424);border:2px solid #b08d4a;box-shadow:inset 0 0 0 4px #0a1424,inset 0 0 0 5px rgba(176,141,74,.55)}
+.tile-back span{font-size:.72em;letter-spacing:.18em;text-transform:uppercase;color:#c9a75e}
+.tile-back p{margin:0;font:600 1.15em/1.3 var(--font-display);color:#f3ead4}
+.tile-back a{color:#e8c77a!important;text-underline-offset:3px;font-weight:500}.tile-back a:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
 .cv{max-width:420px;margin:0 auto;width:100%}
-.cv-card{transform-style:preserve-3d;aspect-ratio:744/1039;border-radius:14px;cursor:zoom-in}
-.cv-card[data-flipped=true]{transform:perspective(900px) rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cv-card{aspect-ratio:744/1039;border-radius:14px;cursor:zoom-in}
+.cv-card[data-flipped=true]{transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(calc(var(--tilt-ry,0deg) + 180deg));transition:transform var(--duration-very-slow) var(--ease-smooth-out)}
+.cv-card.no-anim,.cv-card.no-anim *{transition:none!important}
 .cv-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
 .cv-face img{display:block;width:100%;height:100%}.cv-back{transform:rotateY(180deg)}
 .cv-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .cv-actions button,.cv-dialog form button{font:500 .9rem var(--font-ui);min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
 .cv-dialog{border:0;padding:0;background:transparent;max-width:min(744px,94vw);max-height:94vh}.cv-dialog::backdrop{background:rgba(5,8,12,.85)}
 .cv-dialog img{display:block;width:100%;height:auto;max-height:88vh;object-fit:contain;border-radius:14px}.cv-dialog form{text-align:right;margin-bottom:8px}
-@media(prefers-reduced-motion:reduce){.tilt,.cv-card[data-flipped=true]{transition:none}}
+.cv-card[data-flipped=true]{cursor:default}
+.rec{box-sizing:border-box;display:flex;flex-direction:column;gap:.55em;padding:6% 7%;overflow-y:auto;font:clamp(.72rem,2.9vw,.86rem)/1.4 var(--font-ui);color:#e9dfc6;background:linear-gradient(180deg,#0f1d33,#0a1424);border:2px solid #b08d4a;box-shadow:inset 0 0 0 5px #0a1424,inset 0 0 0 6px rgba(176,141,74,.55),0 18px 40px -18px rgba(0,0,0,.6);text-align:left}
+.rec header{display:flex;flex-direction:column;border-bottom:1px solid rgba(176,141,74,.6);padding-bottom:.4em}
+.rec header span{font-size:.75em;letter-spacing:.18em;text-transform:uppercase;color:#c9a75e}
+.rec header b{font:600 1.35em var(--font-display);color:#f3ead4}
+.rec dl{display:grid;grid-template-columns:auto 1fr;gap:.15em .9em;margin:0;font-variant-numeric:tabular-nums}
+.rec dt{color:#c9a75e;font-size:.85em;text-transform:uppercase;letter-spacing:.06em;padding-top:.1em}.rec dd{margin:0}.rec dd span{color:#cfc4a8}
+.rec-story{margin:0;font-family:var(--font-body);border-left:2px solid #b08d4a;padding-left:.7em}
+.rec ul{margin:0;padding-left:1.1em}.rec li{margin:.1em 0}.rec li::marker{color:#c9a75e}
+.rec footer{margin-top:auto;font-size:.85em;color:#cfc4a8;border-top:1px solid rgba(176,141,74,.4);padding-top:.4em}.rec a{color:#e8c77a!important;text-underline-offset:2px}
+.rec a:focus-visible,.cv-actions button:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){
+  .t-tilt-card,.cv-card[data-flipped=true],.tile-flipper,.ship-tile[data-flipped=true] .tile-flipper,.tile-flip svg{transition:none!important;transform:none!important}
+  .t-tilt-glare{display:none}
+  .cv-face,.tile-face{backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity var(--duration-fast) var(--ease-smooth-out)}
+  .cv-back,.tile-back{transform:none;opacity:0}
+  .cv-card[data-flipped=true] .cv-back,.ship-tile[data-flipped=true] .tile-back{opacity:1}.cv-card[data-flipped=true] .cv-front,.ship-tile[data-flipped=true] .tile-front{opacity:0}
+}
 .stats{width:100%;border-collapse:collapse;font-family:var(--font-ui);font-size:.92rem}.stats th,.stats td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top}.stats th{color:var(--text-muted);font-weight:400;width:42%}
 .story{font-size:1.1rem;line-height:1.7}
 .photo figcaption{color:var(--text-muted);font-size:.85rem;font-family:var(--font-ui);margin-top:8px}.photo img{border-radius:10px}
@@ -105,10 +140,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .hero{position:relative;isolation:isolate;margin:0 -16px 24px;padding:28px 16px 24px;border-bottom:1px solid var(--border);color:#eef1f4;background:#0b1220}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/images/cards/steel.webp) center/cover;opacity:.16}
 .hero-link{font:1rem var(--font-ui);color:#eef1f4!important;text-underline-offset:3px}.hero .wordmark img,[data-theme=light] .hero .wordmark img{background:none;padding:0}
-.hero-fan{display:none}
-@media(min-width:900px){.hero{display:grid;grid-template-columns:1fr 340px;column-gap:24px}.hero>*:not(.hero-fan){grid-column:1}.hero-fan{display:block;grid-column:2;grid-row:1/6;position:relative;align-self:center;height:340px}
-.hero-fan img{position:absolute;top:24px;left:70px;width:160px;height:auto;border-radius:9px;box-shadow:0 16px 30px -12px rgba(0,0,0,.7);transform-origin:50% 120%}
-.hero-fan img:nth-child(1){transform:rotate(-12deg) translateX(-50px)}.hero-fan img:nth-child(3){transform:rotate(12deg) translateX(50px)}}
+@media(min-width:900px){.hero{display:grid;grid-template-columns:1fr 340px;column-gap:24px}.hero>*:not(.hero-fan){grid-column:1}}
 .hero-line{font:700 1.5rem/1.2 var(--font-display);margin:8px 0 4px}.hero-sub{color:#c3cbd3;max-width:56ch;margin:0 0 8px}
 .hero .btn-quiet{color:#eef1f4!important;border-color:rgba(255,255,255,.3)}
 @media(min-width:720px){.hero{margin:0 0 28px;border:1px solid var(--border);border-radius:14px;padding:36px 36px 30px}.hero-line{font-size:2rem}}

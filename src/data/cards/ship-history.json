@@ -1,0 +1,70 @@
+{
+  "uss-iowa": {
+    "teaser": "Sank the cruiser Katori off Truk, her only enemy ship sunk.",
+    "laidDown": "June 1940", "launched": "27 August 1942", "commissioned": "22 February 1943",
+    "fate": { "date": "26 October 1990", "how": "Decommissioned; museum ship in Los Angeles since 2012" },
+    "story": "During Operation Hailstone in February 1944, Iowa joined a surface sweep around Truk. She opened fire on the crippled training cruiser Katori, straddled her with all eight salvos, and sank her after about 11 minutes. It was Iowa's only sinking of an enemy ship.",
+    "facts": ["Lead ship of the Iowa class", "Carried President Roosevelt toward the Tehran conference in 1943", "Reactivated in 1984 under the 600-ship Navy plan", "A No. 2 turret explosion in April 1989 killed 47 sailors"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)" }, { "label": "Combinedfleet (Katori)", "url": "http://www.combinedfleet.com/katori_t.htm" }]
+  },
+  "hms-warspite": {
+    "teaser": "Circled under German fire at Jutland. Ran aground under tow, 1947.",
+    "launched": "26 November 1913",
+    "fate": { "date": "April 1947", "how": "Ran aground at Prussia Cove under tow to the breakers" },
+    "story": "At Cape Matapan in March 1941, Warspite flew Admiral Cunningham's flag. In a night action she, Valiant and Barham closed on Italian cruisers and, aided by searchlights, destroyed the heavy cruisers Fiume and Zara and two destroyers at point blank range.",
+    "facts": ["Fought at Jutland in 1916 with the 5th Battle Squadron", "A jammed rudder at Jutland made her circle under German fire", "Hit Giulio Cesare at about 24 km off Calabria"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/HMS_Warspite_(03)" }, { "label": "naval-history.net", "url": "https://www.naval-history.net/xGM-Chrono-01BB-Warspite.htm" }],
+    "storySlug": "hms-warspite-grand-old-lady"
+  },
+  "hms-belfast": {
+    "teaser": "Shadowed Scharnhorst at North Cape. On the Thames since 1971.",
+    "commissioned": "5 August 1939",
+    "fate": { "date": "21 October 1971", "how": "Opened as a museum ship on the Thames, London" },
+    "story": "On 26 December 1943 at the Battle of North Cape, Belfast was flagship of the 10th Cruiser Squadron. She was among the first to meet Scharnhorst and helped drive her off convoy JW 55B, then shadowed her by radar so Duke of York could intercept and sink her.",
+    "facts": ["Mined in November 1939, under repair for over two years", "Supported the Normandy landings in June 1944", "Hit by enemy fire once in Korea, 29 July 1952", "Opened to the public on Trafalgar Day 1971"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/HMS_Belfast" }, { "label": "naval-history.net", "url": "https://www.naval-history.net/xGM-Chrono-06CL-Belfast.htm" }]
+  },
+  "uss-fletcher": {
+    "teaser": "Sank the submarine I-18 off Guadalcanal. Twenty battle stars in two wars.",
+    "laidDown": "2 October 1941", "launched": "3 May 1942", "commissioned": "30 June 1942",
+    "fate": { "date": "22 February 1972", "how": "Sold for scrap" },
+    "story": "On 11 February 1943, a floatplane from the cruiser Helena dropped a smoke marker and called Fletcher in. She gained sonar contact and depth charged the submarine I-18, which sank with all 102 hands off Guadalcanal.",
+    "facts": ["Fought in the Naval Battle of Guadalcanal, 13 November 1942", "Rescued Northampton survivors after Tassafaronga", "Fifteen battle stars for WWII and five for Korea"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/USS_Fletcher_(DD-445)" }, { "label": "Combinedfleet (I-18)", "url": "http://www.combinedfleet.com/I-18.htm" }]
+  },
+  "bismarck": {
+    "teaser": "Hood blew up under her fire. Scuttled 27 May 1941.",
+    "laidDown": "1 July 1936", "launched": "14 February 1939", "commissioned": "24 August 1940",
+    "fate": { "date": "27 May 1941", "how": "Scuttled after severe battle damage, North Atlantic" },
+    "story": "On 24 May 1941 Bismarck and Prinz Eugen met HMS Hood and Prince of Wales in the Denmark Strait. Hood blew up at 0601 under Bismarck's fire. All but three of her 1,419 men were lost.",
+    "facts": ["Built by Blohm & Voss, Hamburg", "Eight 38 cm guns in four twin turrets", "Commissioned under Captain Ernst Lindemann", "Sank at 1039 on 27 May 1941"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/German_battleship_Bismarck" }, { "label": "KBismarck chronology", "url": "https://www.kbismarck.com/histoperi.html" }],
+    "storySlug": "bismarck-last-battle"
+  },
+  "yamato": {
+    "teaser": "Sunk 7 April 1945. Largest guns ever fitted to a warship.",
+    "laidDown": "4 November 1937", "launched": "8 August 1940", "commissioned": "16 December 1941",
+    "fate": { "date": "7 April 1945", "how": "Sunk by US carrier aircraft, Operation Ten-Go" },
+    "story": "In April 1945 Yamato sailed for Okinawa with the cruiser Yahagi and eight destroyers on Operation Ten-Go, meant to beach herself as a gun battery. US carrier aircraft caught her first, and she sank on 7 April.",
+    "facts": ["Built at Kure Naval Arsenal", "Nine 46 cm guns, the largest ever fitted to a warship", "About 3,055 of her 3,332 crew were lost"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Japanese_battleship_Yamato" }, { "label": "Combinedfleet", "url": "http://www.combinedfleet.com/yamato.htm" }],
+    "storySlug": "yamato-last-sortie"
+  },
+  "prinz-eugen": {
+    "teaser": "Survived both Crossroads atomic tests, then capsized at Kwajalein.",
+    "laidDown": "23 April 1936", "launched": "22 August 1938", "commissioned": "1 August 1940",
+    "fate": { "date": "22 December 1946", "how": "Capsized at Kwajalein after the Crossroads tests" },
+    "story": "Prinz Eugen sailed with Bismarck at the Denmark Strait and outlived the war. Taken by the United States as a war prize, she survived both Crossroads atomic tests in July 1946. Too contaminated to repair a leak, she capsized at Kwajalein.",
+    "facts": ["Survived Crossroads Able (1 July) and Baker (25 July 1946)", "Took part in the Channel Dash, February 1942", "Her starboard propeller blades still show above water"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/German_cruiser_Prinz_Eugen" }, { "label": "Wikipedia: Operation Crossroads", "url": "https://en.wikipedia.org/wiki/Operation_Crossroads" }],
+    "storySlug": "prinz-eugen-bikini"
+  },
+  "yukikaze": {
+    "teaser": "Came through the whole war, from the Java Sea to Ten-Go.",
+    "laidDown": "2 August 1938", "launched": "24 March 1939", "commissioned": "20 January 1940",
+    "fate": { "date": "1969", "how": "Wrecked by a typhoon as ROC Dan Yang, then scrapped" },
+    "story": "Yukikaze fought from the Java Sea through Midway, Guadalcanal, Leyte Gulf and Operation Ten-Go and came through the whole war. She went to the Republic of China in 1947 as a reparation and served as Dan Yang.",
+    "facts": ["Served at Midway, Santa Cruz, Leyte Gulf and Ten-Go", "Handed to China as a war reparation in 1947", "Her rudder and an anchor are displayed at Etajima"],
+    "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/Japanese_destroyer_Yukikaze_(1939)" }, { "label": "Combinedfleet", "url": "http://www.combinedfleet.com/yukika_t.htm" }]
+  }
+}

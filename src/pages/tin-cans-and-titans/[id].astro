@@ -2,10 +2,10 @@
 import CardImg from '../../components/CardImg.astro';
 import CardViewer from '../../components/CardViewer.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
-import { SHIPS, ABILITIES, story, photo, statRows, flavourLine, shipsWith, type Ship, type Ability } from '../../lib/cards';
+import { SHIPS, ABILITIES, story, history, photo, statRows, flavourLine, shipsWith, type Ship, type Ability } from '../../lib/cards';
 export function getStaticPaths() {
   const ships = SHIPS.map((ship) => {
-    if (!story(ship.id) || !photo(ship.art)) throw new Error(`missing story or photo credit for ${ship.id}`);
+    if (!story(ship.id) || !photo(ship.art) || !history(ship.id)) throw new Error(`missing story, photo credit or service record for ${ship.id}`);
     return { params: { id: ship.id }, props: { ship } };
   });
   const abilities = ABILITIES.map((ability) => ({ params: { id: ability.id }, props: { ability } }));
@@ -20,7 +20,7 @@ const flav = ship && flavourLine(ship.id);
   <CardsLayout title={ship.name} description={`${ship.name}, ${ship.cls}: card stats and history.`} image={`/images/cards/render/${ship.id}.png`}>
     <p class="count"><a href="/tin-cans-and-titans/">All cards</a></p>
     <article class="ship">
-      <div class="render"><CardViewer img={ship.id} name={ship.name} /></div>
+      <div class="render"><CardViewer img={ship.id} name={ship.name} history={history(ship.id)} /></div>
       <div>
         <h1>{ship.name}</h1>
         <p class="meta">{ship.fac} · {ship.cls}</p>
@@ -37,6 +37,7 @@ const flav = ship && flavourLine(ship.id);
     </article>
     <h2>The story</h2>
     <p class="story">{story(ship.id)}</p>
+    {history(ship.id)?.storySlug && <p class="count"><a href={`/stories/${history(ship.id)!.storySlug}/`}>Read the full story on Bravo Zulu</a></p>}
     <h2>Photo</h2>
     <figure class="photo">
       <img src={`/images/cards/photo/${ship.art}.jpg`} alt={p.desc} loading="lazy" />
