@@ -29,6 +29,12 @@ export const RULES = {
   // 'round': both players get N in round N. 'turn': every player turn counts (1, 2, 3, ...), so the second player gets 2
   // on their first turn. We use 'turn': it halves the dead opening and offsets the first-mover edge (see sim results).
   RESOURCE_CLOCK: 'turn' as 'turn' | 'round',
+  // PROVISIONAL: confirm with Drach (Q9; Max approved start at 3). Resources = STARTING_RESOURCES + clock - 1, capped at
+  // MAX_RESOURCES: 3, 4, 5, ... (the old 1, 2, 3 curve shifted by two). Turns 1 and 2 used to have nothing affordable
+  // (cheapest ship costs 3) and players thought the game was dead. Bot sim, 200 games: win split and first-player
+  // rate unchanged (Allied 84 / Axis 116, first player 114), games one round shorter (11.7 -> 10.7). The other
+  // option, max(clock, 3), dropped Allied to 68 wins and raised first player to 120.
+  STARTING_RESOURCES: 3,
   MAX_RESOURCES: 12,
   // Q7 PROVISIONAL: confirm with Drach. Tubes are grouped: one torpedo per TUBES_PER_TORPEDO tubes, rounded up
   // (Fletcher 10 tubes = 3 torpedoes). One die per tube would sink anything with one salvo.

@@ -12,8 +12,8 @@ const qs = () => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis });
 const noDice: Rng = () => { throw new Error('no dice expected'); };
 const run = (s: State, acts: Action[], rng: Rng = noDice) => acts.reduce((st, a) => apply(st, a, rng).state, s);
 const end: Action = { t: 'end' };
-// Skip to the turn where `side` has `n` resources (turn clock: resources = turn number).
-const toTurn = (n: number) => run(qs(), Array.from({ length: n - 1 }, () => end));
+// Skip to the turn where the active side has `n` resources (turn clock: resources = STARTING_RESOURCES + turn - 1).
+const toTurn = (n: number) => run(qs(), Array.from({ length: n - RULES.STARTING_RESOURCES }, () => end));
 const uidOf = (s: State, id: string) => s.units.find((u) => u.id === id)!.uid;
 
 test('PEN vs ARM table matches every cell of the published Basic rules table', () => {
@@ -42,9 +42,9 @@ test('damage = floor(calibre / divisor) + PEN vs ARM, never below the minimum', 
 
 test('resources follow the configured clock, are capped and unspent ones are lost', () => {
   let s = qs();
-  assert.equal(s.resources, 1);
+  assert.equal(s.resources, RULES.STARTING_RESOURCES);
   s = run(s, [end]);
-  assert.equal(s.resources, RULES.RESOURCE_CLOCK === 'turn' ? 2 : 1);
+  assert.equal(s.resources, RULES.STARTING_RESOURCES + (RULES.RESOURCE_CLOCK === 'turn' ? 1 : 0));
   s = run(s, Array.from({ length: 30 }, () => end));
   assert.equal(s.resources, RULES.MAX_RESOURCES);
 });
@@ -55,7 +55,7 @@ test('a ship costs its card cost, enters its own Long and cannot activate the tu
   const u = s.units[0];
   assert.equal(u.band, 0);
   assert.throws(() => apply(s, { t: 'activate', uid: u.uid }, noDice));
-  assert.throws(() => apply(toTurn(2), { t: 'play', id: 'uss-fletcher' }, noDice), /cannot play/);
+  assert.throws(() => apply(toTurn(3), { t: 'play', id: 'uss-iowa' }, noDice), /cannot play/); // too expensive
 });
 
 test('activation costs 1; speed 7 moves two bands; cannot enter or pass an enemy band', () => {
@@ -138,4 +138,11 @@ test('malformed actions throw instead of passing silently', () => {
   for (const m of [-1, 0.5, 1]) assert.throws(() => apply(s, { t: 'torp', uid: f, mount: m }, noDice), /cannot launch/);
   assert.throws(() => apply(s, { t: 'bogus' } as any, noDice), /unknown action/);
   assert.throws(() => apply(s, { t: 'play', id: 'nope' }, noDice), /cannot play/);
+});
+
+test('free battle turn 1: the opening player can afford a ship at once (Max: start at 3)', () => {
+  for (const first of ['A', 'B'] as const) {
+    const s = newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first });
+    assert.ok(legal(s).some((a) => a.t === 'play'), `first=${first}: no ship playable on turn 1`);
+  }
 });

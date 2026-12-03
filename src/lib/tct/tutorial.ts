@@ -31,5 +31,6 @@ export const STEPS: Step[] = [
 // Dice faces in the order the story rolls them: Fletcher hits (5); torpedoes: dodged (5), hit (2) for 1 damage (1),
 // dodged (6); Yukikaze hits Fletcher (4); Fletcher sinks Yukikaze (6); Belfast hits Prinz Eugen (5).
 export const DICE = [5, 5, 2, 1, 6, 4, 6, 5];
-export const tutorialStart = (defs: ShipDef[]): State => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { turn: 3 });
+export const tutorialStart = (defs: ShipDef[]): State => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, {});
+// Starts on turn 1 with STARTING_RESOURCES (3): the same 3, 4, 5 ... resources the script was written for when it began on turn 3.
 export const sameAction = (a: Action, b: Action) => JSON.stringify(a) === JSON.stringify(b);
