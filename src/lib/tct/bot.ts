@@ -29,7 +29,8 @@ export function botAction(s: State, level: Level = 'admiral'): Action {
     const d = def(s, cur);
     const opts = moveTargets(s, cur);
     const toward = (b: number) => (enemyLong(me) - b) * (me === 'A' ? 1 : -1); // bands still to go
-    // Rule 1: win now. Step into the enemy Long when it completes the hold, or when the enemy has nothing left to stop it.
+    // Rule 1: go for the hold. Step into the enemy Long when already counting a hold, or when the enemy has nothing afloat.
+    // (Moving in never wins on the spot: the hold is counted at the end of each own turn.)
     const goLong = opts.includes(enemyLong(me)) && (s.hold[me] >= 1 || enemies.length === 0);
     let to: number | undefined = goLong ? enemyLong(me) : undefined;
     // Rule 5: destroyers and short-range ships advance; big guns stay home. With no enemy afloat, everyone advances.

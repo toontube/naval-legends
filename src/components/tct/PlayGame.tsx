@@ -10,9 +10,9 @@ import { track } from '../../lib/tct/track';
 import type { Line } from '../../lib/tct/persona';
 
 type Mode = 'menu' | 'setup' | 'tutorial' | 'free';
-type Saved = { v: 1; mode: Mode; game: State | null; step: number; dice: number; level: Level; started: number; log: string[] };
+type Saved = { v: 2; mode: Mode; game: State | null; step: number; dice: number; level: Level; started: number; log: string[] };
 type Props = { defs: ShipDef[]; lines: Record<string, Line>; ksUrl?: string | null };
-const KEY = 'tct-play-v1';
+const KEY = 'tct-play-v2';
 const live: Rng = () => Math.random();
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = (id: string) => `/images/cards/render/sm/${id}.webp`;
@@ -20,7 +20,7 @@ const img = (id: string) => `/images/cards/render/sm/${id}.webp`;
 function load(): Saved | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return s && s.v === 1 ? s : null;
+    return s && s.v === 2 ? s : null;
   } catch { return null; }
 }
 
@@ -35,17 +35,30 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const dice = useRef(0);
   const started = useRef(0);
   const ended = useRef(false);
+  const gameRef = useRef<State | null>(null); // latest state, so two quick clicks never apply to the same snapshot
+  const lock = useRef(false); // one player action or one scripted Admiral turn at a time
+  const gen = useRef(0); // bumped when a game is left, cancels a running Admiral script
+  const fromTutorial = useRef(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => { gameRef.current = game; lock.current = false; }, [game]);
 
   // Restore a saved game once, after hydration (localStorage is browser only).
   useEffect(() => {
     const s = load();
     if (!s || !s.game || s.game.winner) return;
+    const current = Object.fromEntries(defs.map((d) => [d.id, d]));
+    const ids = [...s.game.hand.A, ...s.game.hand.B, ...s.game.units.map((u) => u.id)];
+    try {
+      if (!ids.every((id) => current[id])) throw new Error('cards changed');
+      s.game.defs = current; // a stat change on a card applies to a resumed game too
+      legal(s.game);
+    } catch { try { localStorage.removeItem(KEY); } catch { /* ignore */ } return; }
     setMode(s.mode); setGame(s.game); setStep(s.step); setLevel(s.level); setLog(s.log);
     dice.current = s.dice; started.current = s.started;
   }, []);
   useEffect(() => {
     try {
-      if (mode === 'tutorial' || mode === 'free') localStorage.setItem(KEY, JSON.stringify({ v: 1, mode, game, step, dice: dice.current, level, started: started.current, log } satisfies Saved));
+      if (mode === 'tutorial' || mode === 'free') localStorage.setItem(KEY, JSON.stringify({ v: 2, mode, game, step, dice: dice.current, level, started: started.current, log } satisfies Saved));
     } catch { /* storage full or blocked: the game still works, it just will not survive a refresh */ }
   }, [mode, game, step, level, log]);
 
@@ -53,16 +66,22 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const rng: Rng = useCallback(() => {
     if (mode !== 'tutorial') return live();
     const face = DICE[dice.current++];
-    if (face === undefined) return live();
+    if (face === undefined) throw new Error('tutorial dice ran out');
     return (face - 1) / 6 + 1e-9;
   }, [mode]);
 
-  const doAction = useCallback((s: State, a: Action): State => {
-    const r = apply(s, a, rng);
+  const doAction = useCallback((s: State, a: Action): State | null => {
+    let r: ReturnType<typeof apply>;
+    try { r = apply(s, a, rng); } catch (err) {
+      console.error('[tct]', err);
+      setError('Something went wrong with this battle. Start a new one from the menu.');
+      return null;
+    }
     const text = r.events.map((e: GameEvent) => eventText(s, r.state, e, 'A')).filter(Boolean) as string[];
     if (text.length) setLog((l) => [...text.reverse(), ...l].slice(0, 30));
     if (a.t === 'activate') setSel(a.uid);
     if (a.t === 'end') setSel(null);
+    gameRef.current = r.state;
     setGame(r.state);
     return r.state;
   }, [rng]);
@@ -79,7 +98,8 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
 
   function startTutorial() {
     const entry = new URLSearchParams(location.search).get('from') ?? 'direct';
-    dice.current = 0; started.current = Date.now(); ended.current = false;
+    gen.current++; lock.current = false; setBusy(false); setError(null);
+    dice.current = 0; started.current = Date.now(); ended.current = false; fromTutorial.current = true;
     setGame(tutorialStart(defs)); setStep(0); setLog([]); setSel(null); setMode('tutorial');
     track('tct_tutorial_start', { entry: entry.slice(0, 20) });
     track('tct_tutorial_step', { step: 1 });
@@ -98,39 +118,50 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   function startFree(fac: Faction, first: 'A' | 'B' | 'random') {
     const enemy: Faction = fac === 'Allied' ? 'Axis' : 'Allied';
     const f = first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : first;
-    ended.current = false; started.current = Date.now();
+    gen.current++; lock.current = false; setBusy(false); setError(null);
+    ended.current = false; started.current = Date.now(); fromTutorial.current = false;
     setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
     setLog([f === 'A' ? 'You move first. 1 resource.' : 'The Admiral moves first.']); setSel(null); setMode('free');
   }
   function onPlayer(a: Action) {
-    if (!game || !allowed(a)) return;
-    doAction(game, a);
-    if (mode === 'tutorial') nextStep();
+    const g = gameRef.current;
+    if (!g || lock.current || g.active !== 'A' || !allowed(a)) return;
+    lock.current = true; // released when the new state renders
+    if (doAction(g, a) && mode === 'tutorial') nextStep();
   }
   // Admiral's scripted tutorial turn, one action at a time so the log reads like a turn.
   async function runAdmiralScript() {
-    if (!game || !cur?.admiral || busy) return;
+    const g = gameRef.current;
+    if (!g || !cur?.admiral || lock.current) return;
+    lock.current = true;
     setBusy(true);
-    let s = game;
+    const mine = gen.current;
+    let s: State | null = g;
     for (const a of cur.admiral) {
+      if (gen.current !== mine || !s) return; // skipped or restarted mid-script
       s = doAction(s, a);
+      lock.current = true;
       await new Promise((r) => setTimeout(r, reduced() ? 120 : 450));
     }
+    if (gen.current !== mine || !s) return;
     setBusy(false);
+    lock.current = false;
     nextStep();
   }
 
+  useEffect(() => () => { gen.current++; }, []);
+
   // Free play: the bot takes its turn one action at a time.
   useEffect(() => {
-    if (mode !== 'free' || !game || game.winner || game.active !== 'B') return;
+    if (mode !== 'free' || !game || game.winner || game.active !== 'B' || error) return;
     const t = setTimeout(() => doAction(game, botAction(game, level)), reduced() ? 120 : 420);
     return () => clearTimeout(t);
-  }, [mode, game, level, doAction]);
+  }, [mode, game, level, doAction, error]);
 
   useEffect(() => {
     if (!game?.winner || ended.current) return;
     ended.current = true;
-    track('tct_game_end', { mode: 'free', result: game.winner.side === 'A' ? 'win' : 'loss', turns: Math.ceil(game.turn / 2) });
+    track('tct_game_end', { mode: fromTutorial.current ? 'tutorial' : 'free', result: game.winner.side === 'A' ? 'win' : 'loss', turns: Math.ceil(game.turn / 2) });
     try { localStorage.removeItem(KEY); } catch { /* ignore */ }
   }, [game]);
 
@@ -147,6 +178,7 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
 
   return (
     <div className="tct" data-mode={mode}>
+      {error && <p className="tct-error" role="alert">{error} <button className="tct-btn" onClick={() => { gen.current++; try { localStorage.removeItem(KEY); } catch { /* ignore */ } setError(null); setMode('menu'); setGame(null); }}>Back to the menu</button></p>}
       <div className="tct-status" role="status">
         <span><b>{yourTurn ? 'Your turn' : game.winner ? 'Battle over' : "Admiral's turn"}</b></span>
         <span>Turn {game.turn}</span>
@@ -165,7 +197,7 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
               {cur?.admiral && <button className="tct-btn primary" onClick={runAdmiralScript} disabled={busy}>{busy ? 'The Admiral is playing...' : 'Continue'}</button>}
               {!cur?.admiral && !cur?.you && <button className="tct-btn primary" onClick={nextStep}>{step === STEPS.length - 1 ? 'Play on' : 'Continue'}</button>}
               <span className="tct-step">Step {step + 1} of {STEPS.length}</span>
-              <button className="tct-btn ghost" onClick={() => { setMode('setup'); setGame(null); }}>Skip tutorial</button>
+              <button className="tct-btn ghost" onClick={() => { gen.current++; setBusy(false); setMode('setup'); setGame(null); }}>Skip tutorial</button>
             </div>
           </div>
         </section>

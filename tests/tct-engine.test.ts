@@ -130,3 +130,12 @@ test('hold the enemy Long: two own turns in a row with sole control wins; a shar
   const won = run(s, [end, end]);
   assert.deepEqual(won.winner, { side: 'A', how: 'hold-long' });
 });
+
+test('malformed actions throw instead of passing silently', () => {
+  let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, end]);
+  const f = uidOf(s, 'uss-fletcher');
+  s = run(s, [{ t: 'activate', uid: f }]);
+  for (const m of [-1, 0.5, 1]) assert.throws(() => apply(s, { t: 'torp', uid: f, mount: m }, noDice), /cannot launch/);
+  assert.throws(() => apply(s, { t: 'bogus' } as any, noDice), /unknown action/);
+  assert.throws(() => apply(s, { t: 'play', id: 'nope' }, noDice), /cannot play/);
+});

@@ -76,7 +76,7 @@ export function moveTargets(s: State, u: Unit): Band[] {
 export const canActivate = (s: State, u: Unit) =>
   u.side === s.active && !u.active && u.playedTurn !== s.turn && s.resources >= 1 && !s.winner;
 export const canPlay = (s: State, id: string) =>
-  !s.winner && s.hand[s.active].includes(id) && s.defs[id].cost <= s.resources &&
+  !s.winner && !!s.defs[id] && s.hand[s.active].includes(id) && s.defs[id].cost <= s.resources &&
   (RULES.DEPLOY_INTO_OCCUPIED_LONG || !enemyIn(s, s.active, ownLong(s.active)));
 const hasFired = (u: Unit) => u.fired.length > 0 || u.torpedoed;
 export const canMove = (s: State, u: Unit) => s.activeUid === u.uid && !u.moved && !hasFired(u);
@@ -86,7 +86,7 @@ export const canFire = (s: State, u: Unit, w: Weapon, t: Unit) => {
     (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 };
 export const canTorp = (s: State, u: Unit, mount: number) =>
-  s.activeUid === u.uid && mount < def(s, u).mounts.length && !u.mountsUsed[mount] && u.mountTurn !== s.turn &&
+  s.activeUid === u.uid && Number.isInteger(mount) && mount >= 0 && mount < def(s, u).mounts.length && !u.mountsUsed[mount] && u.mountTurn !== s.turn &&
   (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 
 // Every legal action right now. The UI and the bot both use this; the reducer enforces the same checks.
@@ -228,6 +228,8 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       for (const sv of s.salvos.filter((x) => x.side === s.active)) advanceSalvo(s, sv, rng, ev);
       break;
     }
+    default:
+      throw new Error(`unknown action ${JSON.stringify(a)}`);
   }
   return { state: s, events: ev };
 }
