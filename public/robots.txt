@@ -1,35 +1,47 @@
+# /cards/ (card game): direct link only until the partner approves. Each bot group repeats it.
 User-agent: *
 Allow: /
+Disallow: /cards/
 
 # AI Crawlers — welcome
 User-agent: GPTBot
 Allow: /
+Disallow: /cards/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /cards/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /cards/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /cards/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /cards/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /cards/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /cards/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /cards/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /cards/
 
 User-agent: CCBot
 Allow: /
+Disallow: /cards/
 
 Sitemap: https://brvzulu.com/sitemap-index.xml

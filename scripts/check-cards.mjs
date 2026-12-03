@@ -115,5 +115,12 @@ else {
   const cat = (h.split('id="catalog">')[1] ?? '').split('</script>')[0];
   try { if (JSON.parse(cat).length !== ships.length + specials.length) fail.push('fleet catalog size wrong'); } catch { fail.push('fleet catalog not valid JSON'); }
 }
+// Production: /cards/ is blocked for every robots.txt group and linked from no page outside /cards/.
+{
+  const robots = fs.readFileSync('dist/robots.txt', 'utf8');
+  const groups = robots.split(/^User-agent:/m).slice(1);
+  if (!groups.length || groups.some((g) => !/^Disallow: \/cards\/$/m.test(g))) fail.push('robots.txt: a group does not disallow /cards/');
+  for (const f of walk('dist')) if (f.endsWith('.html') && !f.startsWith('dist/cards/') && /href="(https:\/\/brvzulu\.com)?\/cards\//.test(fs.readFileSync(f, 'utf8'))) fail.push(`${f} links to /cards/`);
+}
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 console.log(`ok: ${Object.keys(backs).length} ship pages, abilities, rules, glossary and print-and-play checked`);

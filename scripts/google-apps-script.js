@@ -2,7 +2,7 @@
 //
 // Setup:
 // 1. Create a Google Sheet called "BZ Subscribers"
-// 2. Add headers in row 1: Email | Source | Date | IP
+// 2. Add headers in row 1: Email | Source | Date | Details
 // 3. Go to Extensions > Apps Script
 // 4. Paste this code
 // 5. Deploy > New deployment > Web app
@@ -14,9 +14,9 @@ function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var data = JSON.parse(e.postData.contents);
 
-  // Check for duplicate
+  // Check for duplicate newsletter sign-ups. Rows with details (e.g. retailer applications) are always kept.
   var emails = sheet.getRange('A:A').getValues().flat();
-  if (emails.includes(data.email)) {
+  if (!data.details && emails.includes(data.email)) {
     return ContentService.createTextOutput(
       JSON.stringify({ ok: true, message: 'already subscribed' })
     ).setMimeType(ContentService.MimeType.JSON);
@@ -26,6 +26,7 @@ function doPost(e) {
     data.email,
     data.source || 'unknown',
     data.date || new Date().toISOString(),
+    data.details ? JSON.stringify(data.details) : '',
   ]);
 
   return ContentService.createTextOutput(
