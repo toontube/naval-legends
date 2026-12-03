@@ -1,4 +1,5 @@
 ---
+import CardImg from '../../components/CardImg.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
 const ARM = ['UH', 'VH', 'H', 'M', 'L', 'VL'];
 const fmt = (v: number) => (v > 0 ? `+${v}` : String(v));
@@ -26,7 +27,7 @@ const fields: [string | null, string, string][] = [
 
   <h2 id="anatomy">Anatomy of a card</h2>
   <div class="anatomy">
-    <img src="/images/cards/render/uss-iowa.png" alt="USS Iowa card front" width="744" height="1039" />
+    <CardImg img="uss-iowa" alt="USS Iowa card front" sizes="(max-width: 720px) 100vw, 560px" />
     <ol>
       {fields.map(([ic, name, text], i) => (
         <li>{ic ? <img src={icon(ic)} alt="" /> : <span class="nk">{i + 1}</span>}<span><b>{name}.</b> {text}</span></li>

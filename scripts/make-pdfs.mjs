@@ -3,6 +3,7 @@
 //   node scripts/make-pdfs.mjs pnp <cardsDir> -> public/downloads/tin-cans-and-titans-print-and-play-set-01.pdf
 // pnp reads the 15 fronts (01-*.png .. 15-*.png, no -bleed) and back.png from the top of <cardsDir>.
 import { execFileSync } from 'node:child_process';
+import sharp from 'sharp';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -44,18 +45,22 @@ function sheetHtml(cards, label) {
   }
   return `<div class="s">${cards.map(img).join('')}${marks.join('')}<div class="l">${label}</div></div>`;
 }
-function pnp(dir) {
+// Cards go into the PDF as 300 dpi JPEG (quality 92) instead of PNG: about a third of the size, no visible loss.
+const asJpeg = async (src) => { const out = path.join(tmp, path.basename(src, '.png') + '.jpg'); await sharp(src).flatten({ background: '#fff' }).jpeg({ quality: 92, chromaSubsampling: '4:4:4' }).toFile(out); return out; };
+async function pnp(dir) {
   if (!dir) throw new Error('pass the cards directory');
   // Top level only: skips _old-v1/, _pre-steel/, full-set.png and every -bleed file.
   const fronts = fs.readdirSync(dir).filter((f) => /^\d\d-[a-z0-9-]+\.png$/.test(f) && !f.endsWith('-bleed.png')).sort();
   if (fronts.length !== 15) throw new Error(`expected 15 fronts, found ${fronts.length}`);
-  const back = path.resolve(dir, 'back.png');
-  if (!fs.existsSync(back)) throw new Error('back.png missing');
+  if (!fs.existsSync(path.resolve(dir, 'back.png'))) throw new Error('back.png missing');
+  const back = await asJpeg(path.resolve(dir, 'back.png'));
+  const jpg = {};
+  for (const f of fronts) jpg[f] = await asJpeg(path.resolve(dir, f));
   const sheets = [];
   const total = Math.ceil(fronts.length / 9);
   for (let i = 0, n = 1; i < fronts.length; i += 9, n++) {
     const slots = sheetSlots(fronts.slice(i, i + 9).length);
-    sheets.push(sheetHtml(fronts.slice(i, i + 9).map((f, j) => ({ src: path.resolve(dir, f), ...slots[j] })), `Tin Cans &amp; Titans. Prototype, set 01. Fronts ${n} of ${total}. Print at 100% (actual size), A4 or US Letter.`));
+    sheets.push(sheetHtml(fronts.slice(i, i + 9).map((f, j) => ({ src: jpg[f], ...slots[j] })), `Tin Cans &amp; Titans. Prototype, set 01. Fronts ${n} of ${total}. Print at 100% (actual size), A4 or US Letter.`));
     sheets.push(sheetHtml(slots.map((s) => ({ src: back, ...mirror(s) })), `Backs ${n} of ${total}. Print on the reverse of fronts ${n}, flip on the long edge.`));
   }
   toPdf(`<!doctype html><meta charset="utf-8"><style>
@@ -69,5 +74,5 @@ function pnp(dir) {
 const [what, arg] = process.argv.slice(2);
 
 if (what === 'rules') rules();
-else if (what === 'pnp') pnp(arg);
+else if (what === 'pnp') await pnp(arg);
 else throw new Error('usage: make-pdfs.mjs rules | pnp <cardsDir>');

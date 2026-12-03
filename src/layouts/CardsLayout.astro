@@ -33,7 +33,7 @@ const { title, description, tab } = Astro.props;
 .cards-tabs{display:flex;gap:6px 18px;flex-wrap:wrap;font-family:var(--font-ui);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
 .cards-tabs a{color:var(--text-secondary);text-decoration:none}.cards-tabs a.on{color:var(--text-primary);border-bottom:2px solid var(--accent);padding-bottom:9px}
 .cards-main a{color:var(--accent)}.cards-main img{max-width:100%;height:auto}
-.wordmark{margin:.5rem 0}.wordmark img{display:block;width:100%;max-width:440px;height:auto}.kicker{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--text-muted);margin:0}
+.cards-main picture{display:contents}.wordmark{margin:.5rem 0}.wordmark img{display:block;width:100%;max-width:440px;height:auto}[data-theme=light] .wordmark img{background:#0b1220;border-radius:10px;padding:12px 16px;box-sizing:border-box}.kicker{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--text-muted);margin:0}
 .lead{color:var(--text-secondary);font-size:1.1rem}
 .card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .card-tile{display:block;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:8px;text-decoration:none;color:var(--text-primary)!important}.card-tile[hidden]{display:none}

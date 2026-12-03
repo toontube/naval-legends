@@ -1,0 +1,10 @@
+---
+// A card face: WebP (480px for grids, full size for card pages) with the PNG as fallback.
+interface Props { img: string; alt: string; lazy?: boolean; sizes?: string }
+const { img, alt, lazy = false, sizes = '(max-width: 720px) 50vw, 240px' } = Astro.props;
+const base = '/images/cards/render';
+---
+<picture>
+  <source type="image/webp" srcset={`${base}/sm/${img}.webp 480w, ${base}/${img}.webp 744w`} sizes={sizes} />
+  <img src={`${base}/${img}.png`} alt={alt} width="744" height="1039" loading={lazy ? 'lazy' : undefined} />
+</picture>
