@@ -9,8 +9,8 @@ const { img, name, history } = Astro.props;
 const rows = (history ? [['Laid down', history.laidDown], ['Launched', history.launched], ['Commissioned', history.commissioned]] : []).filter((r): r is [string, string] => Boolean(r[1]));
 const backLabel = history ? 'Service record' : 'Show the back';
 ---
-<div class="cv">
-  <div class="cv-card tilt" data-flipped="false">
+<div class="cv" data-record={history ? "1" : undefined}>
+  <div class="t-tilt"><span class="lift-shadow" aria-hidden="true"></span><div class="cv-card t-tilt-card" data-flipped="false">
     <div class="cv-face cv-front"><CardImg img={img} alt={`${name} card front`} sizes="(max-width: 720px) 100vw, 480px" /></div>
     {history ? (
       <section class="cv-face cv-back rec" aria-hidden="true" inert aria-label={`${name} service record`}>
@@ -26,8 +26,8 @@ const backLabel = history ? 'Service record' : 'Show the back';
     ) : (
       <div class="cv-face cv-back" aria-hidden="true"><CardImg img="back" alt="Card back" sizes="(max-width: 720px) 100vw, 480px" lazy /></div>
     )}
-    <span class="glare" aria-hidden="true"></span>
-  </div>
+    <span class="t-tilt-glare" aria-hidden="true"></span>
+  </div></div>
   <div class="cv-actions">
     <button type="button" class="cv-flip" aria-pressed="false" data-on="Show the card" data-off={backLabel}>{backLabel}</button>
     <button type="button" class="cv-zoom">Zoom</button>
@@ -39,20 +39,27 @@ const backLabel = history ? 'Service record' : 'Show the back';
 </div>
 <script>
   import { initTilt } from '../scripts/tilt';
+  import { liftCard } from '../scripts/card-motion';
   initTilt();
   for (const cv of document.querySelectorAll<HTMLElement>('.cv')) {
     const card = cv.querySelector<HTMLElement>('.cv-card')!, flip = cv.querySelector<HTMLButtonElement>('.cv-flip')!;
     const front = card.querySelector<HTMLElement>('.cv-front')!, back = card.querySelector<HTMLElement>('.cv-back')!;
     const dlg = cv.querySelector<HTMLDialogElement>('.cv-dialog')!;
-    flip.addEventListener('click', () => {
-      const on = card.dataset.flipped !== 'true';
+    const setFlipped = (on: boolean) => {
       card.dataset.flipped = String(on);
       flip.setAttribute('aria-pressed', String(on));
       flip.textContent = on ? flip.dataset.on! : flip.dataset.off!;
       front.setAttribute('aria-hidden', String(on));
       back.setAttribute('aria-hidden', String(!on));
       front.inert = on; back.inert = !on;
-    });
+    };
+    flip.addEventListener('click', () => { liftCard(card.parentElement!); setFlipped(card.dataset.flipped !== 'true'); });
+    // Grid teasers link here with ?record=1: open on the service record, without playing the flip.
+    if (cv.dataset.record && new URLSearchParams(location.search).get('record') === '1') {
+      card.classList.add('no-anim');
+      setFlipped(true);
+      requestAnimationFrame(() => requestAnimationFrame(() => card.classList.remove('no-anim')));
+    }
     cv.querySelector('.cv-zoom')!.addEventListener('click', () => dlg.showModal());
     // The front zooms on click; the service record is for reading, so clicks on it do nothing.
     front.addEventListener('click', () => dlg.showModal());

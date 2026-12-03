@@ -2,9 +2,9 @@
 import CardImg from '../../components/CardImg.astro';
 import Plot from '../../components/Plot.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
+import { cardIcon as icon } from '../../lib/cards';
 const ARM = ['UH', 'VH', 'H', 'M', 'L', 'VL'];
 const fmt = (v: number) => (v > 0 ? `+${v}` : String(v));
-const icon = (n: string) => `/images/cards/icons/${n}.svg`;
 // Fields of a ship card, in the order the eye meets them. Field meanings follow the rules documents and set-01/analysis.md.
 const fields: [string | null, string, string][] = [
   [null, 'Name and flag', 'The ship, its nation, and its faction: Allied or Axis.'],
@@ -31,7 +31,7 @@ const fields: [string | null, string, string][] = [
     <CardImg img="uss-iowa" alt="USS Iowa card front" sizes="(max-width: 720px) 100vw, 560px" />
     <ol>
       {fields.map(([ic, name, text], i) => (
-        <li>{ic ? <img src={icon(ic)} alt="" /> : <span class="nk">{i + 1}</span>}<span>{name}: {text}</span></li>
+        <li>{ic ? <img src={icon(ic)} alt="" width="32" height="32" /> : <span class="nk">{i + 1}</span>}<span>{name}: {text}</span></li>
       ))}
     </ol>
   </div>

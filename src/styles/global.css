@@ -30,6 +30,23 @@
   --font-display: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif;
   --font-body: 'Lora', 'Lora Fallback', Georgia, serif;
   --font-ui: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Motion tokens (transitions-dev). Only the ones this site uses. */
+  --duration-fast: 250ms;
+  --duration-very-slow: 500ms;
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Card motion: a flip turns with weight (ease in and out), arrivals decelerate. */
+  --duration-flip: 600ms;
+  --ease-flip: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-deal: 700ms;
+  --tilt-perspective: 1000px;
+  --tilt-return: 1000ms;
+  --tilt-return-ease: var(--ease-smooth-out);
+  --tilt-follow: 400ms;
+  --tilt-follow-ease: var(--ease-smooth-out);
+  --tilt-glare-opacity: 0.32;
+  --tilt-glare-fade: 300ms;
+  --tilt-glare-ease: var(--ease-smooth-out);
 }
 
 [data-theme="light"] {

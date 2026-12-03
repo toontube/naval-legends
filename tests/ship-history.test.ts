@@ -24,6 +24,10 @@ for (const s of ships) {
     assert.ok(words >= 20 && words <= 70, `story is ${words} words`);
     assert.ok(h.facts.length >= 3 && h.facts.length <= 4);
     for (const f of h.facts) assert.ok(f.length <= 90, f);
+    // Grid teaser: one dramatic line, drawn only from the facts above.
+    assert.equal(typeof h.teaser, 'string', 'teaser');
+    const tw = h.teaser.trim().split(/\s+/).length;
+    assert.ok(tw >= 3 && tw <= 12, `teaser is ${tw} words`);
     assert.ok(h.sources.length >= 2, 'two sources');
     for (const src of h.sources) assert.match(src.url, SOURCE_HOSTS);
     assert.ok(!JSON.stringify(h).includes('—'), 'no em-dashes');
