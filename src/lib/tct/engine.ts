@@ -35,13 +35,15 @@ export const ownLong = (s: Side): Band => (s === 'A' ? 0 : 3);
 export const enemyLong = (s: Side): Band => (s === 'A' ? 3 : 0);
 export const d6 = (rng: Rng) => 1 + Math.floor(rng() * 6);
 export const def = (s: State, u: Unit) => s.defs[u.id];
-const resourcesFor = (turn: number, round: number) => Math.min(RULES.MAX_RESOURCES, RULES.RESOURCE_CLOCK === 'turn' ? turn : round);
+// STARTING_RESOURCES on the first turn, +1 per clock tick, capped: 3, 4, 5, ... 12.
+const resourcesFor = (turn: number, round: number) =>
+  Math.min(RULES.MAX_RESOURCES, RULES.STARTING_RESOURCES - 1 + (RULES.RESOURCE_CLOCK === 'turn' ? turn : round));
 
 export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number } = {}): State {
   const map = Object.fromEntries(defs.map((d) => [d.id, d]));
   for (const id of [...fleets.A, ...fleets.B]) if (!map[id]) throw new Error(`unknown ship ${id}`);
   const first = opts.first ?? 'A';
-  const turn = opts.turn ?? 1; // start later (the tutorial skips the turns with nothing to buy); first player always opens
+  const turn = opts.turn ?? 1; // tests may start later; first player always opens
   const round = Math.ceil(turn / 2);
   return { defs: map, fac: { A: map[fleets.A[0]].fac, B: map[fleets.B[0]].fac }, turn, round, first, active: first,
     resources: resourcesFor(turn, round), hand: { A: [...fleets.A], B: [...fleets.B] }, units: [], salvos: [], hold: { A: 0, B: 0 }, nextId: 1 };
