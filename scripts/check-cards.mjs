@@ -43,5 +43,11 @@ if (!page('uss-fletcher').includes('10 tubes')) fail.push('fletcher torpedoes no
 if (!page('hms-warspite').includes('Queen Elizabeth-class BB') || !page('prinz-eugen').includes('Hipper-class heavy cruiser')) fail.push('short class lines missing');
 if (!/<dt>UH<\/dt>|>UH</.test(fs.readFileSync('dist/cards/glossary/index.html', 'utf8'))) fail.push('glossary has no UH entry');
 if (!fs.readFileSync('dist/cards/print-and-play/index.html', 'utf8').includes('href="/downloads/tin-cans-and-titans-print-and-play-set-01.pdf"')) fail.push('print-and-play does not link the PDF');
+// Design pass: new pages, share images, the reference sheet, no placeholders left.
+for (const p of ['compare', 'stats']) if (!fs.existsSync(`dist/cards/${p}/index.html`)) fail.push(`missing /cards/${p}/`);
+for (const s of ships) if (!page(s.id).includes(`property="og:image" content="https://brvzulu.com/images/cards/render/${s.id}.png"`)) fail.push(`${s.id}: og:image is not its card`);
+if (!fs.existsSync('public/downloads/tin-cans-and-titans-reference.pdf')) fail.push('reference sheet PDF missing');
+for (const f of walk('dist/cards')) if (/coming soon|video-slot/i.test(fs.readFileSync(f, 'utf8'))) fail.push(`placeholder left in ${f}`);
+if (!walk('dist/_astro').some((f) => f.endsWith('.js') && fs.readFileSync(f, 'utf8').includes('tin-cans-titans'))) fail.push('signup not tagged tin-cans-titans');
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 console.log(`ok: ${Object.keys(backs).length} ship pages, abilities, rules, glossary and print-and-play checked`);

@@ -2,16 +2,16 @@
 import CardsLayout from '../../layouts/CardsLayout.astro';
 import fs from 'node:fs';
 const pdf = '/downloads/tin-cans-and-titans-print-and-play-set-01.pdf';
-const ready = fs.existsSync(`public${pdf}`);
-const mb = ready ? (fs.statSync(`public${pdf}`).size / 1e6).toFixed(0) : '';
+// The PDF is built by scripts/make-pdfs.mjs and committed; the build fails without it.
+const mb = (fs.statSync(`public${pdf}`).size / 1e6).toFixed(0);
+const ref = '/downloads/tin-cans-and-titans-reference.pdf';
+const refKb = Math.round(fs.statSync(`public${ref}`).size / 1e3);
 ---
 <CardsLayout title="Print and play" description="Print the Tin Cans & Titans set 01 prototype cards at home." tab="pnp">
-  <p class="kicker">Prototype, set 01</p>
   <h1>Print and play</h1>
   <p class="lead">All 15 set 01 cards (8 ships and 7 abilities) plus the card back. 9 cards to a page with crop marks. Each page fits A4 and US Letter.</p>
-  {ready
-    ? <p><a class="btn" href={pdf} download>Download the PDF</a> <small>4 pages, {mb} MB</small></p>
-    : <div class="soon"><b>Coming soon.</b> The new card renders are being finished. The PDF will be here when they are ready.</div>}
+  <p class="dl"><a class="btn" href={pdf} download>Download the cards</a> <small>PDF, 4 pages, {mb} MB</small></p>
+  <p class="dl"><a class="btn btn-quiet" href={ref} download>Download the reference sheet</a> <small>PDF, 1 page, {refKb} KB. Turn order, PEN vs ARM, torpedoes and abilities.</small></p>
   <h2>How to make your deck</h2>
   <ol class="steps">
     <li>Print the PDF on A4 or US Letter at <b>100% / actual size</b>. Don't use "fit to page", or the cards will shrink.</li>

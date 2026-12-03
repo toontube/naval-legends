@@ -1,0 +1,74 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { SHIPS, torpedoes } from '../../lib/cards';
+// Every bar is scaled to the best value in set 01, so bars compare across ships, not to an absolute.
+const LETTER = ['VL', 'L', 'M', 'H', 'VH', 'UH'];
+const BANDS: Record<string, number> = { S: 2, M: 3, L: 4, VL: 5, U: 6 };
+const tubes = (t: string) => (t ? t.split(/[^0-9]+/).filter(Boolean).reduce((a, b) => a + +b, 0) : 0);
+const rows = SHIPS.map((s) => ({
+  id: s.id, name: s.name, fac: s.fac, cls: s.cls,
+  stats: {
+    Cost: [s.cost, String(s.cost)],
+    Health: [s.hp, String(s.hp)],
+    Speed: [s.spd, `${s.spd} (${s.kn} kn)`],
+    Armour: [LETTER.indexOf(s.arm) + 1, s.arm],
+    'Main battery': [s.main[0] * s.main[1], s.main_txt[1].replace(/\s*\((\w+)\)$/, ' · PEN $1')],
+    'Main range': [BANDS[s.main[2]] ?? 0, `${BANDS[s.main[2]] ?? 0} bands`],
+    'Anti-aircraft': [s.aa, String(s.aa)],
+    Torpedoes: [tubes(s.torp), torpedoes(s.torp)],
+  } as Record<string, [number, string]>,
+}));
+const max = Object.fromEntries(Object.keys(rows[0].stats).map((k) => [k, Math.max(...rows.map((r) => r.stats[k][0]))]));
+---
+<CardsLayout title="Compare ships" description="Set two or three TIN CANS & TITANS ships side by side." tab="compare">
+  <h1>Compare ships</h1>
+  <p class="lead">Pick two or three ships. Each bar is measured against the best ship in the set.</p>
+  <div class="cmp-pick">
+    {[0, 1, 2].map((i) => (
+      <select aria-label={`Ship ${i + 1}`} data-slot={i}>
+        {i === 2 && <option value="">(none)</option>}
+        {SHIPS.map((s) => <option value={s.id}>{s.name}</option>)}
+      </select>
+    ))}
+  </div>
+  <div class="cmp" id="cmp">
+    {rows.map((r) => (
+      <section class="cmp-col" data-id={r.id} hidden>
+        <a href={`/cards/${r.id}/`} class="cmp-card"><picture><source type="image/webp" srcset={`/images/cards/render/sm/${r.id}.webp`} /><img src={`/images/cards/render/${r.id}.png`} alt={`${r.name} card`} width="744" height="1039" loading="lazy" /></picture></a>
+        <h2>{r.name}</h2>
+        <p class="count">{r.fac} · {r.cls}</p>
+        <dl>
+          {Object.entries(r.stats).map(([k, [v, label]]) => (
+            <div class="bar" data-k={k} data-v={v}>
+              <dt>{k}</dt><dd><span class="track"><span class="fill" style={`width:${max[k] ? (v / max[k]) * 100 : 0}%`}></span></span><span class="val">{label}</span></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))}
+  </div>
+  <p class="count">Cost is in resources. Armour runs VL (1) to UH (6). Main battery bar is guns times calibre. See <a href="/cards/stats/">how the stats are derived</a>.</p>
+  <script>
+    const picks = [...document.querySelectorAll<HTMLSelectElement>('.cmp-pick select')];
+    const cols = new Map([...document.querySelectorAll<HTMLElement>('.cmp-col')].map((c) => [c.dataset.id!, c]));
+    const grid = document.getElementById('cmp')!;
+    const fromUrl = (new URLSearchParams(location.search).get('ships') || 'bismarck,uss-iowa').split(',').filter((id) => cols.has(id));
+    picks.forEach((p, i) => { p.value = fromUrl[i] ?? (i === 2 ? '' : [...cols.keys()][i]); });
+    const render = () => {
+      const ids = [...new Set(picks.map((p) => p.value).filter(Boolean))];
+      for (const [id, c] of cols) c.hidden = !ids.includes(id);
+      ids.forEach((id, i) => { cols.get(id)!.style.order = String(i); });
+      grid.dataset.n = String(ids.length);
+      // Mark the best value in each row among the chosen ships.
+      for (const c of cols.values()) for (const b of c.querySelectorAll<HTMLElement>('.bar')) b.classList.remove('best');
+      for (const k of [...cols.values()][0].querySelectorAll<HTMLElement>('.bar')) {
+        const key = k.dataset.k!, vals = ids.map((id) => Number(cols.get(id)!.querySelector<HTMLElement>(`.bar[data-k="${key}"]`)!.dataset.v));
+        const top = Math.max(...vals);
+        if (key !== 'Cost' && vals.filter((v) => v === top).length < vals.length) ids.forEach((id, i) => { if (vals[i] === top) cols.get(id)!.querySelector(`.bar[data-k="${key}"]`)!.classList.add('best'); });
+      }
+      history.replaceState(null, '', `?ships=${ids.join(',')}`);
+    };
+    picks.forEach((p) => p.addEventListener('change', render));
+    render();
+  </script>
+</CardsLayout>

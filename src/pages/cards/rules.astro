@@ -1,12 +1,17 @@
 ---
 import CardsLayout from '../../layouts/CardsLayout.astro';
+import Plot from '../../components/Plot.astro';
 import basic from '../../data/cards/rules-basic.html?raw';
 import advanced from '../../data/cards/rules-advanced.html?raw';
 ---
 <CardsLayout title="Rules" description="The full Basic and Advanced rules for Tin Cans & Titans, set 01 prototype." tab="rules">
   <h1>Rules</h1>
   <p class="lead">The full rules as they stand for the set 01 prototype. New to the game? Start with <a href="/cards/how-to-play/">How to play</a>.</p>
-  <p><a class="btn" href="/downloads/tin-cans-and-titans-rules.pdf" download>Download the rules (PDF)</a></p>
+  <p class="dl"><a class="btn" href="/downloads/tin-cans-and-titans-rules.pdf" download>Download the rules (PDF)</a> <a class="btn btn-quiet" href="/downloads/tin-cans-and-titans-reference.pdf" download>One-page reference (PDF)</a></p>
+  <div class="plots">
+    <Plot name="range-bands" caption="Rangebands and battery reach (Basic game)." />
+    <Plot name="pen-vs-arm" caption="PEN against ARM: the same letter is -1, each lighter step +1." />
+  </div>
   <div class="tabbar" role="tablist">
     <button role="tab" id="tab-basic" aria-controls="basic" aria-selected="true">Basic</button>
     <button role="tab" id="tab-advanced" aria-controls="advanced" aria-selected="false">Advanced</button>

@@ -71,8 +71,39 @@ async function pnp(dir) {
     ${sheets.join('')}`, 'public/downloads/tin-cans-and-titans-print-and-play-set-01.pdf');
 }
 
+// One-page table reference (Basic game): turn order, PEN vs ARM, torpedo dodge, abilities, card fields.
+// Ability text comes from src/data/cards/abilities.json so it always matches the cards.
+function ref() {
+  const ab = JSON.parse(fs.readFileSync('src/data/cards/abilities.json', 'utf8'));
+  const L = ['UH', 'VH', 'H', 'M', 'L', 'VL'];
+  const sign = (v) => (v > 0 ? `+${v}` : String(v));
+  const table = `<table><tr><th>PEN \\ ARM</th>${L.map((a) => `<th>${a}</th>`).join('')}</tr>${L.map((g, gi) => `<tr><th>${g}</th>${L.map((_a, ai) => `<td>${sign(ai - gi - 1)}</td>`).join('')}</tr>`).join('')}</table>`;
+  toPdf(`<!doctype html><meta charset="utf-8"><style>
+    @page{size:210mm 279.4mm;margin:12mm}body{font:8.6pt/1.4 Helvetica,Arial,sans-serif;color:#111;margin:0}
+    h1{font:700 15pt Georgia,serif;margin:0 0 2pt}.sub{color:#555;margin:0 0 8pt}h2{font:700 9.5pt Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em;border-bottom:1.2pt solid #111;padding-bottom:2pt;margin:9pt 0 4pt}
+    .cols{columns:2;column-gap:9mm}section{break-inside:avoid}ol,ul{margin:0;padding-left:13pt}li{margin:1.5pt 0}
+    table{border-collapse:collapse;margin:3pt 0}th,td{border:.6pt solid #888;padding:1.5pt 5pt;text-align:center;font-variant-numeric:tabular-nums}th{background:#eee}
+    dt{font-weight:700;margin-top:3pt}dd{margin:0}.f{position:fixed;bottom:0;left:0;right:0;color:#777;font-size:7pt}</style>
+    <h1>TIN CANS &amp; TITANS · Reference</h1><p class="sub">Basic game, set 01 prototype. Keep this next to the table.</p>
+    <div class="cols">
+    <section><h2>Your turn</h2><ol>
+      <li>Gain resources equal to the turn number (max 12). Unspent resources are lost at the end of the turn.</li>
+      <li>Play cards: pay the cost top left. Ships enter your Long band.</li>
+      <li>Activate ships: 1 resource each. Not on the turn a ship was played.</li>
+      <li>An activated ship may move, then fire.</li></ol></section>
+    <section><h2>Move</h2><ul><li>SPD 1 to 3: one band. SPD 4 to 6: up to two.</li><li>You can't move into a band that holds an enemy ship.</li></ul></section>
+    <section><h2>Fire</h2><ul><li>Main battery reaches any band. Range S reaches only the next band.</li><li>Secondary battery reaches only the next band.</li><li>Damage = calibre + the PEN vs ARM number below.</li></ul>${table}</section>
+    <section><h2>Torpedoes</h2><ul><li>Single use. Move one band a turn for two turns, then leave play.</li><li>Target dodges each on: SPD 1 to 3: 6+ · SPD 4 to 6: 5+ · SPD 7+: 4+.</li><li>Hit: 1D6 from a ship or submarine, 1D3 from an aircraft.</li></ul></section>
+    <section><h2>Aircraft</h2><ul><li>Move any number of bands. Enemy fighters cancel one for one.</li><li>Each survivor attacks once, then leaves. Target AA and friendly fighters in the band reduce the damage.</li></ul></section>
+    <section><h2>Winning</h2><p>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</p></section>
+    <section><h2>Abilities (draft)</h2><dl>${ab.map((a) => `<dt>${a.name}</dt><dd>${a.rules.join(' ')}</dd>`).join('')}</dl></section>
+    <section><h2>Card fields</h2><dl><dt>SPD</dt><dd>Speed, bands moved.</dd><dt>ARM</dt><dd>Armour, UH (heaviest) to VL.</dd><dt>PEN</dt><dd>Gun penetration, read against ARM.</dd><dt>AA</dt><dd>Cuts aircraft damage.</dd><dt>TDS</dt><dd>Torpedo defence, Advanced game only.</dd><dt>AC</dt><dd>Accuracy range, Advanced game only.</dd><dt>Pips</dt><dd>How many bands a battery reaches.</dd></dl></section>
+    </div><p class="f">brvzulu.com/cards · Rules are a prototype and will change.</p>`, 'public/downloads/tin-cans-and-titans-reference.pdf');
+}
+
 const [what, arg] = process.argv.slice(2);
 
 if (what === 'rules') rules();
+else if (what === 'ref') ref();
 else if (what === 'pnp') await pnp(arg);
-else throw new Error('usage: make-pdfs.mjs rules | pnp <cardsDir>');
+else throw new Error('usage: make-pdfs.mjs rules | ref | pnp <cardsDir>');

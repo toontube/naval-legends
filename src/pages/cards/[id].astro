@@ -1,5 +1,6 @@
 ---
 import CardImg from '../../components/CardImg.astro';
+import CardViewer from '../../components/CardViewer.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
 import { SHIPS, ABILITIES, story, photo, statRows, flavourLine, shipsWith, type Ship, type Ability } from '../../lib/cards';
 export function getStaticPaths() {
@@ -16,13 +17,13 @@ const p = ship && photo(ship.art);
 const flav = ship && flavourLine(ship.id);
 ---
 {ship && p && (
-  <CardsLayout title={ship.name} description={`${ship.name}, ${ship.cls}: card stats and history.`}>
+  <CardsLayout title={ship.name} description={`${ship.name}, ${ship.cls}: card stats and history.`} image={`/images/cards/render/${ship.id}.png`}>
     <p class="count"><a href="/cards/">All cards</a></p>
     <article class="ship">
-      <div class="render"><a href={`/images/cards/render/${ship.id}.png`}><CardImg img={ship.id} alt={`${ship.name} card front`} sizes="(max-width: 720px) 100vw, 560px" /></a></div>
+      <div class="render"><CardViewer img={ship.id} name={ship.name} /></div>
       <div>
-        <p class="kicker">{ship.fac} · {ship.cls}</p>
         <h1>{ship.name}</h1>
+        <p class="meta">{ship.fac} · {ship.cls}</p>
         {flav && <p class="lead">{flav}</p>}
         <table class="stats">
           {statRows(ship).map(([k, v]) => (
@@ -36,8 +37,6 @@ const flav = ship && flavourLine(ship.id);
     </article>
     <h2>The story</h2>
     <p class="story">{story(ship.id)}</p>
-    <h2>Video</h2>
-    <div class="video-slot">Drachinifel video coming soon</div>
     <h2>Photo</h2>
     <figure class="photo">
       <img src={`/images/cards/photo/${ship.art}.jpg`} alt={p.desc} loading="lazy" />
@@ -46,13 +45,13 @@ const flav = ship && flavourLine(ship.id);
   </CardsLayout>
 )}
 {ability && (
-  <CardsLayout title={ability.name} description={`${ability.name}: ability card rules and the ships that carry it.`}>
+  <CardsLayout title={ability.name} description={`${ability.name}: ability card rules and the ships that carry it.`} image={`/images/cards/render/ability-${ability.id}.png`}>
     <p class="count"><a href="/cards/">All cards</a></p>
     <article class="ship">
-      <div class="render"><a href={`/images/cards/render/ability-${ability.id}.png`}><CardImg img={`ability-${ability.id}`} alt={`${ability.name} ability card front`} sizes="(max-width: 720px) 100vw, 560px" /></a></div>
+      <div class="render"><CardViewer img={`ability-${ability.id}`} name={ability.name} /></div>
       <div>
-        <p class="kicker">Ability card</p>
         <h1>{ability.name}</h1>
+        <p class="meta">Ability card</p>
         <div class="soon"><b>Draft rule.</b> Ability rules are not in the rules documents yet. This is the text on the prototype card and may change.</div>
         <ul class="story">{ability.rules.map((r) => <li>{r}</li>)}</ul>
         <p>{ability.example}</p>

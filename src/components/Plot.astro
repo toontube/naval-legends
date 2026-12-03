@@ -1,0 +1,8 @@
+---
+// Blueprint line drawing, inlined so it draws in the page's text colour (currentColor) in both themes.
+import fs from 'node:fs';
+interface Props { name: string; caption: string }
+const { name, caption } = Astro.props;
+const svg = fs.readFileSync(`src/data/cards/plot/${name}.svg`, 'utf8').replace('<svg ', '<svg width="560" height="440" ');
+---
+<figure class="plot"><Fragment set:html={svg} /><figcaption>{caption}</figcaption></figure>

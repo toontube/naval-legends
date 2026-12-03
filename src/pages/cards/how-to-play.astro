@@ -1,5 +1,6 @@
 ---
 import CardImg from '../../components/CardImg.astro';
+import Plot from '../../components/Plot.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
 const ARM = ['UH', 'VH', 'H', 'M', 'L', 'VL'];
 const fmt = (v: number) => (v > 0 ? `+${v}` : String(v));
@@ -37,9 +38,7 @@ const fields: [string | null, string, string][] = [
 
   <h2>1. Set up</h2>
   <p>Build a deck of 40 cards: 26 to 30 ships and 10 to 14 other cards. Lay out four rangebands between the players. Use a mat, or just mark them on the table.</p>
-  <div class="bands" aria-label="The four rangebands">
-    <div class="you">Your Long</div><div class="you">Your Short</div><div>Enemy Short</div><div>Enemy Long</div>
-  </div>
+  <Plot name="range-bands" caption="The four rangebands. From your Short band, the main battery reaches any enemy band and the secondary only the next one." />
   <p>New ships enter play in their owner's Long band.</p>
 
   <h2>2. Your turn: resources</h2>
@@ -65,6 +64,7 @@ const fields: [string | null, string, string][] = [
     <tr><th>PEN vs ARM</th>{ARM.map((a) => <th>{a}</th>)}</tr>
     {ARM.map((g, gi) => <tr><th>{g}</th>{ARM.map((_a, ai) => <td>{fmt(ai - gi - 1)}</td>)}</tr>)}
   </table></div>
+  <Plot name="pen-vs-arm" caption="How to read the table: PEN and ARM use the same letters. The same letter is -1, and each step of lighter armour adds 1." />
 
   <h2>6. Torpedoes</h2>
   <p><img src={icon('torpedo')} alt="" width="24" style="vertical-align:middle" /> Torpedoes are used once. They move one band a turn for two turns, then leave play. When they enter a band with an enemy ship, they can attack it. The target rolls a die to dodge each one:</p>
