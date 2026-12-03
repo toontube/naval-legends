@@ -1,3 +1,10 @@
+/* Metric-matched fallbacks: the system font takes the web font's size until it swaps in,
+   so text doesn't reflow (layout shift) when Google Fonts arrive. Values measured from the
+   font files with fontTools (avg width of body text, ascent/descent per em). */
+@font-face{font-family:'Inter Fallback';src:local('Arial');size-adjust:107.14%;ascent-override:90.42%;descent-override:22.51%;line-gap-override:0%}
+@font-face{font-family:'Lora Fallback';src:local('Georgia');size-adjust:104.67%;ascent-override:96.12%;descent-override:26.18%;line-gap-override:0%}
+@font-face{font-family:'Playfair Display Fallback';src:local('Georgia Bold'),local('Georgia-Bold');font-weight:700;size-adjust:89.01%;ascent-override:121.55%;descent-override:28.20%;line-gap-override:0%}
+
 /* Reset */
 *, *::before, *::after {
   margin: 0;
@@ -20,9 +27,9 @@
   --nav-height: 56px;
   --ks-banner-height: 36px;
 
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: 'Lora', Georgia, serif;
-  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif;
+  --font-body: 'Lora', 'Lora Fallback', Georgia, serif;
+  --font-ui: 'Inter', 'Inter Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 [data-theme="light"] {

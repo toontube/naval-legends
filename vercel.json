@@ -31,5 +31,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/cards",
+      "destination": "/tin-cans-and-titans/",
+      "permanent": true
+    },
+    {
+      "source": "/cards/:path(.*)",
+      "destination": "/tin-cans-and-titans/:path",
+      "permanent": true
+    }
   ]
 }

@@ -1,35 +1,47 @@
+# /tin-cans-and-titans/ (card game): direct link only until the partner approves. Each bot group repeats it.
 User-agent: *
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 # AI Crawlers — welcome
 User-agent: GPTBot
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: Bytespider
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 User-agent: CCBot
 Allow: /
+Disallow: /tin-cans-and-titans/
 
 Sitemap: https://brvzulu.com/sitemap-index.xml

@@ -1,0 +1,125 @@
+---
+import CardImg from '../../components/CardImg.astro';
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era } from '../../lib/cards';
+const navies = [...new Set(SHIPS.map(navy))].sort();
+const eras = [...new Set(SHIPS.map(era))].sort();
+const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
+---
+<CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards">
+  <header class="hero">
+    <h1 class="wordmark"><picture><source type="image/webp" srcset="/images/cards/wordmark.webp" /><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></picture></h1>
+    <p class="hero-line">A naval card game where every card is a real warship.</p>
+    <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
+    <div class="hero-fan" aria-hidden="true">
+      <img src="/images/cards/render/sm/hms-warspite.webp" alt="" width="480" height="670" />
+      <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" />
+      <img src="/images/cards/render/sm/uss-fletcher.webp" alt="" width="480" height="670" />
+    </div>
+    <p class="dl"><a class="btn" href="#signup">Get launch news</a> <a class="hero-link" href="/tin-cans-and-titans/print-and-play/">or print and play the prototype</a></p>
+  </header>
+
+  <section class="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <ol class="how-steps">
+      <li>Two players each bring a deck of warships and fight across four rangebands, from your Long band to the enemy's. Drachinifel designed the rules.</li>
+      <li>What is on a card.
+        <div class="how-card">
+          <div class="how-art"><CardImg img="uss-iowa" alt="USS Iowa card with numbered callouts" sizes="(max-width: 720px) 70vw, 300px" />
+            <span style="left:12%;top:8%">A</span><span style="left:88%;top:8%">B</span><span style="left:4%;top:66%">C</span><span style="left:50%;top:79%">D</span><span style="left:97%;top:87%">E</span></div>
+          <ol class="how-keys" type="A">
+            <li>Cost: resources you pay to play it.</li>
+            <li>Health: damage it takes before it sinks.</li>
+            <li>Weapons: guns x calibre, range pips and PEN, the punch against armour.</li>
+            <li>Abilities, such as Advanced Radar. Each has its own card.</li>
+            <li>Stats: SPD, ARM, AA, TDS and AC.</li>
+          </ol>
+        </div>
+      </li>
+      <li>You gain resources equal to the turn number. Spend them to play cards and to activate ships. An active ship moves, then fires.</li>
+      <li>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</li>
+      <li><a href="/tin-cans-and-titans/print-and-play/">Print and play set 01</a> now. A Kickstarter is planned for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
+    </ol>
+    <p><a href="/tin-cans-and-titans/quickstart/">Quickstart: your first battle, three ships a side</a> · <a href="/tin-cans-and-titans/how-to-play/">Full guide with an example turn</a></p>
+  </section>
+
+  <div class="card-filters">
+    <input id="q" type="search" placeholder="Search cards" aria-label="Search cards" />
+    <select id="kind" aria-label="Card type"><option value="">Ships and abilities</option><option value="ship">Ships</option><option value="ability">Abilities</option></select>
+    <select id="fac" aria-label="Faction"><option value="">All factions</option><option>Allied</option><option>Axis</option></select>
+    <select id="type" aria-label="Type"><option value="">All ship classes</option>{Object.entries(TYPE_NAME).map(([k, v]) => <option value={k}>{v} ({k})</option>)}</select>
+    <select id="navy" aria-label="Navy"><option value="">All navies</option>{navies.map((n) => <option>{n}</option>)}</select>
+    <select id="era" aria-label="Era"><option value="">Any era</option>{eras.map((e) => <option>{e}</option>)}</select>
+    <select id="cost" aria-label="Cost"><option value="">Any cost</option>{costs.map((c) => <option>{c}</option>)}</select>
+  </div>
+  <p class="count" id="count" aria-live="polite">{SHIPS.length + ABILITIES.length} of {SHIPS.length + ABILITIES.length} cards</p>
+  <div class="card-grid" id="grid">
+    {SHIPS.map((s) => (
+      <a class="card-tile" href={`/tin-cans-and-titans/${s.id}/`} data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
+        <span class="tilt tile-art"><CardImg img={s.id} alt={`${s.name} card`} lazy /><span class="glare" aria-hidden="true"></span></span>
+        <b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
+      </a>
+    ))}
+    {ABILITIES.map((a) => (
+      <a class="card-tile" href={`/tin-cans-and-titans/${a.id}/`} data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
+        <span class="tilt tile-art"><CardImg img={`ability-${a.id}`} alt={`${a.name} ability card`} lazy /><span class="glare" aria-hidden="true"></span></span>
+        <b>{a.name}</b><small>Ability card</small>
+      </a>
+    ))}
+  </div>
+
+  <section class="box" aria-labelledby="box-h">
+    <h2 id="box-h">What's in the box (planned)</h2>
+    <p>The full game is still a prototype. Every number below is planned and may change.</p>
+    <ul class="steps">
+      <li>Ship cards: {SHIPS.length} in the set 01 prototype, a mix of battleships, cruisers and destroyers from four navies. More ships planned.</li>
+      <li>Ability cards: {ABILITIES.length} in the prototype, one per keyword such as Radar.</li>
+      {SPECIAL_GROUPS.map((n) => <li><a href={`/tin-cans-and-titans/special/?nation=${n}`}>{n} special cards</a>: {specialCount(n)} cards, {SPECIALS.filter((c) => c.nation === n).length} designs{n === 'Universal' ? ', usable by any nation' : ''} (planned).</li>)}
+    </ul>
+    <p class="count">Prototype counts from Drachinifel's draft card list. Rangeband mat, dice and box contents are not decided yet.</p>
+  </section>
+
+  <section class="panel drach">
+    <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" />
+    <div><h2>Made with Drachinifel</h2><p>Naval historian Drachinifel designed the rules with us. Each ship page has space for his video on that ship once it is made.</p></div>
+  </section>
+
+  <form class="panel signup" id="signup">
+    <label for="email">Get news when the game launches</label>
+    <div><input id="email" type="email" required autocomplete="email" placeholder="you@example.com" /><button id="signup-btn">Notify me</button></div>
+    <p id="signup-msg" class="count" role="status"></p>
+  </form>
+
+  <script>
+    import { initTilt } from '../../scripts/tilt';
+    initTilt();
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const tiles = [...document.querySelectorAll<HTMLElement>('#grid .card-tile')];
+    const apply = () => {
+      const q = $('q').value.toLowerCase(), kind = $('kind').value, fac = $('fac').value, type = $('type').value, cost = $('cost').value, nv = $('navy').value, er = $('era').value;
+      let n = 0;
+      for (const t of tiles) {
+        const shipOnly = Boolean(fac || type || cost || nv || er) && t.dataset.kind !== 'ship';
+        const ok = !shipOnly && (!kind || t.dataset.kind === kind) && (!q || t.dataset.name!.includes(q)) && (!fac || t.dataset.fac === fac) && (!type || t.dataset.type === type) && (!cost || t.dataset.cost === cost) && (!nv || t.dataset.navy === nv) && (!er || t.dataset.era === er);
+        t.hidden = !ok; if (ok) n++;
+      }
+      $('count').textContent = `${n} of ${tiles.length} cards`;
+    };
+    document.querySelectorAll('.card-filters input, .card-filters select').forEach((e) => e.addEventListener('input', apply));
+    // Same endpoint as the site footer (api/subscribe.ts -> the subscriber sheet), tagged with this game.
+    const form = document.getElementById('signup') as HTMLFormElement, msg = document.getElementById('signup-msg')!, btn = document.getElementById('signup-btn') as HTMLButtonElement;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('email').value.trim(), source: 'tin-cans-titans' }) });
+        if (!r.ok) throw new Error(String(r.status));
+        msg.textContent = "You're on the list. We'll email you when the game launches.";
+        form.querySelector('div')!.hidden = true;
+      } catch {
+        msg.textContent = 'That did not go through. Check the address and try again.';
+        btn.disabled = false;
+      }
+    });
+  </script>
+</CardsLayout>

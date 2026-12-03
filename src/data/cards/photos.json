@@ -1,0 +1,50 @@
+{
+ "iowa": {
+  "page": "https://commons.wikimedia.org/wiki/File:USS_Iowa_(BB-61)_-_NH_53264.jpg",
+  "licence": "Public domain",
+  "author": "Unknown author",
+  "desc": "Raising her anchor, as she prepares to move from Bayonne, New Jersey, to Gravesend Bay, 29 March 1943. U.S. Naval History and Heritage Command Photograph."
+ },
+ "warspite": {
+  "page": "https://commons.wikimedia.org/wiki/File:HMS_WARSPITE_bombards_enemy_positions_on_the_Normandy_Coast,_6_June_1944._A23915.jpg",
+  "licence": "Public domain",
+  "author": "McNeill, M H A (Lt), Royal Navy official photographer",
+  "desc": "HMS WARSPITE bombards enemy positions on the Normandy Coast, 6 June 1944. The 15 inch guns of HMS WARSPITE bombard enemy positions on the Normandy Coast on D-Day.  HMS WARSPITE formed part of the escort for the big ships"
+ },
+ "belfast": {
+  "page": "https://commons.wikimedia.org/wiki/File:HMS_Belfast_during_the_Second_World_War_A18642.jpg",
+  "licence": "Public domain",
+  "author": "Hudson, F A (Lt), Royal Navy official photographer",
+  "desc": "HMS Belfast during the Second World War HMS Belfast underway off Scapa Flow during a review of the Home Fleet by HM King George VI."
+ },
+ "fletcher": {
+  "page": "https://commons.wikimedia.org/wiki/File:USS_Fletcher_(DD-445)_off_New_York,_1942.jpg",
+  "licence": "Public domain",
+  "author": "Unknown author",
+  "desc": "The U.S. Navy destroyer USS Fletcher (DD-445) maneuvering off New York City (USA) on 18 July 1942. She is painted in Camouflage Measure 12 (Modified)."
+ },
+ "bismarck": {
+  "page": "https://commons.wikimedia.org/wiki/File:German_Battleship_Bismarck_in_the_Grimstadfjord.jpg",
+  "licence": "Public domain",
+  "author": "Paul S. Schmalenbach",
+  "desc": "Bismarck in a Norwegian fjord, 21 May 1941, shortly before departing for her Atlantic sortie. Photographed from the heavy cruiser Prinz Eugen. Location is probably Grimstadfjord, just south of Bergen."
+ },
+ "yamato": {
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_battleship_Yamato_running_trials_off_Bungo_Strait,_20_October_1941.jpg",
+  "licence": "Public domain",
+  "author": "Hasuya Hirohata",
+  "desc": "Yamato running machinery trials off Bungo Strait (outside Sukumo Bay) on 20 October 1941"
+ },
+ "prinz-eugen": {
+  "page": "https://commons.wikimedia.org/wiki/File:PE_Atomtest_1.jpg",
+  "licence": "Public domain",
+  "author": "U.S. Navy",
+  "desc": "USS Prinz Eugen (IX-300), a former German heavy cruiser, ready for target duty in the operation Crossroads a-bomb tests, 14 June 1946."
+ },
+ "yukikaze": {
+  "page": "https://commons.wikimedia.org/wiki/File:Japanese_destroyer_Yukikaze;h73052.jpg",
+  "licence": "Public domain",
+  "author": "Unknown author",
+  "desc": "Photo # NH 73052     Japanese destroyer Yukikaze underway, January 1940 Yukikaze (Japanese destroyer, 1940)  Underway off Sasebo, Japan, in January 1940. U.S. Naval Historical Center Photograph. Don"
+ }
+}

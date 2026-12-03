@@ -1,0 +1,16 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+const faq = [
+  ['Is the game out?', 'Not yet. You can print the set 01 prototype now. Sign up on the cards page to hear when the full game launches.'],
+  ['Which era is it?', 'Warships from naval history. Set 01 has eight ships. More sets will add others.'],
+  ['Are the stats real?', 'Yes. Each number is worked out from the real ship: gun calibre, armour belt, top speed and displacement. The Stats explained page shows the formulas.'],
+  ['Are the stories true?', 'Yes. Each story was checked against its sources before it went on a card.'],
+  ['Where are the photos from?', 'Public domain photos on Wikimedia Commons. Each ship page names the source and licence.'],
+  ["What is Drachinifel's role?", 'Drachinifel designed the rules. Each ship page has space for his video on that ship once it is made.'],
+  ['Is there a print and play version?', 'Yes. A prototype of set 01 is on the Print and play page. Cards may change before release.'],
+];
+---
+<CardsLayout title="FAQ" description="Answers about TIN CANS &amp; TITANS: release, stats, stories, photos and print and play." tab="faq">
+  <h1>FAQ</h1>
+  {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+</CardsLayout>

@@ -1,0 +1,60 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { SHIPS } from '../../lib/cards';
+// The formulas from CARD-GAME/set-01/balance-mapping.md (tools/data.py). Every number on this page is
+// recomputed from ships.json at build time, and the build fails if a formula disagrees with a printed card.
+const armFromBelt = (mm: number) => (mm >= 400 ? 'UH' : mm >= 300 ? 'VH' : mm >= 150 ? 'H' : mm >= 70 ? 'M' : mm >= 1 ? 'L' : 'VL');
+const penFromCal = (inch: number) => (inch >= 18 ? 'UH' : inch >= 15 ? 'VH' : inch >= 8 ? 'H' : inch >= 5.9 ? 'M' : inch >= 4.7 ? 'L' : 'VL');
+const spd = (kn: number) => Math.min(7, Math.floor(kn / 5));
+const hp = (t: number) => Math.round(2 * Math.sqrt(t / 1000));
+const fp = (guns: number, cal: number) => (guns * cal) / 40;
+const costParts = (s: (typeof SHIPS)[number]) => {
+  const parts = { health: 0.3 * s.hp, fire: 0.8 * fp(s.main[0], s.main[1]), abilities: 0.5 * s.ab.length, torps: s.torp ? 0.5 : 0, base: 0.5 };
+  return { ...parts, total: Object.values(parts).reduce((a, b) => a + b, 0) };
+};
+for (const s of SHIPS) {
+  const checks: [string, unknown, unknown][] = [['SPD', spd(s.kn), s.spd], ['Health', hp(s.fl_t), s.hp], ['ARM', armFromBelt(s.belt ?? 0), s.arm], ['Cost', Math.floor(costParts(s).total), s.cost]];
+  for (const [k, got, card] of checks) if (got !== card) throw new Error(`stats page: ${s.id} ${k} formula gives ${got}, card says ${card}`);
+}
+const iowa = SHIPS.find((s) => s.id === 'uss-iowa')!;
+const c = costParts(iowa);
+const n = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2).replace(/0$/, ''));
+---
+<CardsLayout title="How the stats are derived" description="The formulas that turn a real warship into a TIN CANS & TITANS card, with USS Iowa worked through." tab="stats" image="/images/cards/render/uss-iowa.png">
+  <h1>How the stats are derived</h1>
+  <p class="lead">Every number on a ship card starts from the real ship: top speed, displacement, belt armour and guns. Here is the maths, with USS Iowa as she was in 1943.</p>
+
+  <h2>The formulas</h2>
+  <div class="scroll"><table class="stats derive">
+    <tr><th>Stat</th><th>Rule</th><th>From</th></tr>
+    <tr><td>SPD</td><td>Knots ÷ 5, rounded down, at most 7</td><td>Top speed</td></tr>
+    <tr><td>Health</td><td>2 × √(full load tonnes ÷ 1,000), rounded</td><td>Displacement</td></tr>
+    <tr><td>ARM</td><td>Belt 400 mm or more UH · 300 to 399 VH · 150 to 299 H · 70 to 149 M · under 70 L · none VL</td><td>Main belt</td></tr>
+    <tr><td>PEN</td><td>18" or more UH · 15" VH · 8" H · 5.9" M · 4.7" L · smaller VL</td><td>Gun calibre</td></tr>
+    <tr><td>Range</td><td>16 to 18" guns 6 bands · 15" 5 · cruiser main guns 4 · destroyer guns and 5 to 6" secondaries 3 · 4 to 5" secondaries 2</td><td>Gun class</td></tr>
+    <tr><td>AC</td><td>Main battery range minus 2 bands, plus 1 with Radar or Advanced Radar</td><td>Range and radar</td></tr>
+    <tr><td>AA</td><td>0 to 4, judged from the light AA fit (Iowa's 76 × 40 mm is the 4)</td><td>AA guns</td></tr>
+    <tr><td>Cost</td><td>0.3 × Health + 0.8 × firepower + 0.5 per ability + 0.5 with torpedoes + 0.5, rounded down. Firepower = guns × calibre ÷ 40</td><td>All of the above</td></tr>
+  </table></div>
+
+  <h2>Worked example: USS Iowa</h2>
+  <div class="derive-ex">
+    <picture><source type="image/webp" srcset="/images/cards/render/sm/uss-iowa.webp" /><img src="/images/cards/render/uss-iowa.png" alt="USS Iowa card" width="744" height="1039" loading="lazy" /></picture>
+    <ol class="steps">
+      <li><b>SPD {iowa.spd}.</b> Top speed {iowa.kn} knots. {iowa.kn} ÷ 5 = {n(iowa.kn / 5)}, rounded down to {iowa.spd}.</li>
+      <li><b>Health {iowa.hp}.</b> Full load {iowa.fl_t.toLocaleString('en-GB')} t. √{n(iowa.fl_t / 1000)} = {n(Math.sqrt(iowa.fl_t / 1000))}, × 2 = {n(2 * Math.sqrt(iowa.fl_t / 1000))}, rounded to {iowa.hp}.</li>
+      <li><b>ARM {iowa.arm}.</b> Main belt {iowa.belt} mm, which falls in the 300 to 399 mm band.</li>
+      <li><b>Main battery {iowa.main_txt[1].replace(/\s*\(\w+\)$/, '')}, PEN {penFromCal(iowa.main[1])}.</b> A 16" gun is in the 15 to 17.9" band. 16" guns reach 6 bands.</li>
+      <li><b>Cost {iowa.cost}.</b> Firepower = {iowa.main[0]} × {iowa.main[1]} ÷ 40 = {n(fp(iowa.main[0], iowa.main[1]))}. Then 0.3 × {iowa.hp} ({n(c.health)}) + 0.8 × {n(fp(iowa.main[0], iowa.main[1]))} ({n(c.fire)}) + {iowa.ab.length} abilities ({n(c.abilities)}) + no torpedoes (0) + 0.5 = {n(c.total)}, rounded down to {iowa.cost}.</li>
+    </ol>
+  </div>
+
+  <h2>All set 01 ships</h2>
+  <div class="scroll"><table class="stats derive">
+    <tr><th>Ship</th><th>Knots → SPD</th><th>Tonnes → Health</th><th>Belt → ARM</th><th>Cost sum → Cost</th></tr>
+    {SHIPS.map((s) => (
+      <tr><td><a href={`/tin-cans-and-titans/${s.id}/`}>{s.name}</a></td><td>{s.kn} → {s.spd}</td><td>{s.fl_t.toLocaleString('en-GB')} → {s.hp}</td><td>{s.belt ? `${s.belt} mm` : 'none'} → {s.arm}</td><td>{n(costParts(s).total)} → {s.cost}</td></tr>
+    ))}
+  </table></div>
+  <div class="soon"><b>Draft.</b> These formulas are the set 01 starting point. Playtesting may move a ship's cost or Health. If it does, this page changes with the cards.</div>
+</CardsLayout>

@@ -1,0 +1,512 @@
+[
+ {
+  "nation": "USA",
+  "name": "CXAM Radar",
+  "qty": 2,
+  "text": "Target ship gets +1 to hit / +1 to damage"
+ },
+ {
+  "nation": "USA",
+  "name": "SG Radar",
+  "qty": 2,
+  "text": "Target ship gets +2 to hit / +2 to damage"
+ },
+ {
+  "nation": "USA",
+  "name": "Admiral Halsey",
+  "qty": 1,
+  "text": "Ships that enter play this turn may attack immediately"
+ },
+ {
+  "nation": "USA",
+  "name": "Admiral Spruance",
+  "qty": 1,
+  "text": "Counter enemy card that affects your ships"
+ },
+ {
+  "nation": "USA",
+  "name": "Admiral Nimitz",
+  "qty": 1,
+  "text": "Counter enemy card that affects your resources or upgrades"
+ },
+ {
+  "nation": "USA",
+  "name": "Expanding Shipyards",
+  "qty": 1,
+  "text": "When you deploy a ship this turn, search your deck for another ship of the same type and put it in your hand"
+ },
+ {
+  "nation": "USA",
+  "name": "Rosie the Riveter",
+  "qty": 1,
+  "text": "Restore target ship's health by 3 points"
+ },
+ {
+  "nation": "USA",
+  "name": "Damage Control Parties",
+  "qty": 1,
+  "text": "When this ship suffers damage, reduce this damage by 1"
+ },
+ {
+  "nation": "USA",
+  "name": "Welded Construction",
+  "qty": 1,
+  "text": "While this card is active, ships cost -1 to deploy"
+ },
+ {
+  "nation": "USA",
+  "name": "STS Steel",
+  "qty": 1,
+  "text": "While this card is active, ships enter play with +1 health"
+ },
+ {
+  "nation": "USA",
+  "name": "Liberty Ship",
+  "qty": 4,
+  "text": "Gain +1 resources for this turn"
+ },
+ {
+  "nation": "USA",
+  "name": "Convoy",
+  "qty": 4,
+  "text": "While this card is active, gain +1 resources at the start of each turn"
+ },
+ {
+  "nation": "USA",
+  "name": "Victory Ship",
+  "qty": 2,
+  "text": "Gain +2 resources for this turn"
+ },
+ {
+  "nation": "USA",
+  "name": "General Quarters!",
+  "qty": 2,
+  "text": "All ships cause +1 damage this turn OR This ship causes +1 damage each time it shoots"
+ },
+ {
+  "nation": "USA",
+  "name": "Radar Equipped Patrol Aircraft",
+  "qty": 4,
+  "text": "Look at your opponent's hand, return one card to their deck"
+ },
+ {
+  "nation": "USA",
+  "name": "Allied Shipyards",
+  "qty": 2,
+  "text": "While this card is in play, you may remove a damaged ship from the field to Allied Shipyards, it gains +1 health each turn it remains there up to its maximum"
+ },
+ {
+  "nation": "USA",
+  "name": "20mm Oerlikon",
+  "qty": 4,
+  "text": "Increase target ship AA value by 1"
+ },
+ {
+  "nation": "USA",
+  "name": "40mm Bofors",
+  "qty": 2,
+  "text": "Enemy aircraft attacking this ship lose 1 aircraft before any other rolls"
+ },
+ {
+  "nation": "USA",
+  "name": "High Quality Oil",
+  "qty": 2,
+  "text": "Increase speed of target ship by 1"
+ },
+ {
+  "nation": "USA",
+  "name": "Submarine Blockade",
+  "qty": 2,
+  "text": "Reduce enemy resources by 1 at the start of each turn (may stack)"
+ },
+ {
+  "nation": "UK",
+  "name": "Type 271 Radar",
+  "qty": 2,
+  "text": "Target ship gets +1 to hit / +1 to damage"
+ },
+ {
+  "nation": "UK",
+  "name": "Type 274 Radar",
+  "qty": 2,
+  "text": "Target ship gets +2 to hit / +2 to damage"
+ },
+ {
+  "nation": "UK",
+  "name": "Ultra Intelligence",
+  "qty": 2,
+  "text": "Look at your opponent's hand, pick a card, when that card is deployed or attacks for the first time, it causes no damage"
+ },
+ {
+  "nation": "UK",
+  "name": "Rule Britannia!",
+  "qty": 1,
+  "text": "All ships in the foremost rangeband cause 1 additional damage this turn"
+ },
+ {
+  "nation": "UK",
+  "name": "Wartime Emergency Flotilla",
+  "qty": 2,
+  "text": "If you deployed a destroyer this turn, search your deck for another destroyer and deploy it for free"
+ },
+ {
+  "nation": "UK",
+  "name": "Admiral Cunningham",
+  "qty": 1,
+  "text": "If you deploy a battleship this turn, you may place it on the front line and it may attack immediately"
+ },
+ {
+  "nation": "UK",
+  "name": "Swordfish",
+  "qty": 2,
+  "text": "Remove one enemy upgrade card from play OR an enemy ship suffers a single torpedo attack"
+ },
+ {
+  "nation": "UK",
+  "name": "Night-Fighting",
+  "qty": 2,
+  "text": "Target ship may make an additional shooting action immediately unless enemy ship has radar"
+ },
+ {
+  "nation": "UK",
+  "name": "Fighter Control and Direction",
+  "qty": 2,
+  "text": "Each friendly fighter may attack 2 enemies this turn"
+ },
+ {
+  "nation": "UK",
+  "name": "Armoured Flight Decks",
+  "qty": 2,
+  "text": "Friendly carriers suffer -1 damage when attacked"
+ },
+ {
+  "nation": "UK",
+  "name": "Liberty Ship",
+  "qty": 4,
+  "text": "Gain +1 resources for this turn"
+ },
+ {
+  "nation": "UK",
+  "name": "Convoy",
+  "qty": 2,
+  "text": "While this card is active, gain +1 resources at the start of each turn"
+ },
+ {
+  "nation": "UK",
+  "name": "Victory Ship",
+  "qty": 2,
+  "text": "Gain +2 resources for this turn"
+ },
+ {
+  "nation": "UK",
+  "name": "General Quarters!",
+  "qty": 2,
+  "text": "All ships cause +1 damage this turn OR This ship causes +1 damage each time it shoots"
+ },
+ {
+  "nation": "UK",
+  "name": "Radar Equipped Patrol Aircraft",
+  "qty": 2,
+  "text": "Look at your opponent's hand, return one card to their deck"
+ },
+ {
+  "nation": "UK",
+  "name": "Allied Shipyards",
+  "qty": 2,
+  "text": "While this card is in play, you may remove a damaged ship from the field to Allied Shipyards, it gains +1 health each turn it remains there up to its maximum"
+ },
+ {
+  "nation": "UK",
+  "name": "20mm Oerlikon",
+  "qty": 2,
+  "text": "Increase target ship AA value by 1"
+ },
+ {
+  "nation": "UK",
+  "name": "40mm Bofors",
+  "qty": 2,
+  "text": "Enemy aircraft attacking this ship lose 1 aircraft before any other rolls"
+ },
+ {
+  "nation": "UK",
+  "name": "High Quality Oil",
+  "qty": 2,
+  "text": "Increase speed of target ship by 1"
+ },
+ {
+  "nation": "UK",
+  "name": "Submarine Blockade",
+  "qty": 2,
+  "text": "Reduce enemy resources by 1 at the start of each turn (may stack)"
+ },
+ {
+  "nation": "Germany",
+  "name": "U-Boat Support",
+  "qty": 2,
+  "text": "All enemy ships in a chosen rangeband are attacked 1 torpedo each"
+ },
+ {
+  "nation": "Germany",
+  "name": "Do Not Engage Superior Foes",
+  "qty": 2,
+  "text": "When a friendly ship is attacked, return it to your hand before it suffers any damage"
+ },
+ {
+  "nation": "Germany",
+  "name": "Fleet in Being",
+  "qty": 2,
+  "text": "If you have a battleship in play, the enemy must deploy a battleship before any other cards"
+ },
+ {
+  "nation": "Germany",
+  "name": "Seetakt Radar",
+  "qty": 3,
+  "text": "Target ship gets +1 to hit / +1 to damage"
+ },
+ {
+  "nation": "Germany",
+  "name": "Decima MAS",
+  "qty": 2,
+  "text": "The next enemy capital ship to be deployed loses 3 health when it enters play"
+ },
+ {
+  "nation": "Germany",
+  "name": "Homing Torpedo",
+  "qty": 2,
+  "text": "This torpedo attack cannot be evaded"
+ },
+ {
+  "nation": "Germany",
+  "name": "Fliegerkorps X",
+  "qty": 2,
+  "text": "Dive bombers inflict +1 damage to enemy ships"
+ },
+ {
+  "nation": "Germany",
+  "name": "Commerce Raiding",
+  "qty": 2,
+  "text": "Move 1 enemy convoy card to your control OR Gain 2 resources this turn"
+ },
+ {
+  "nation": "Germany",
+  "name": "U-47",
+  "qty": 1,
+  "text": "An enemy battleship is attacked by 2 torpedoes"
+ },
+ {
+  "nation": "Germany",
+  "name": "Magnetic Mines",
+  "qty": 2,
+  "text": "If an enemy ship advances into one of your rangebands, they suffer 3 damage"
+ },
+ {
+  "nation": "Germany",
+  "name": "Blockade Runner",
+  "qty": 2,
+  "text": "Gain +1 resources for this turn"
+ },
+ {
+  "nation": "Germany",
+  "name": "Treaty, what Treaty?",
+  "qty": 2,
+  "text": "Friendly ships gain +1 health"
+ },
+ {
+  "nation": "Germany",
+  "name": "Minisub Raid",
+  "qty": 2,
+  "text": "Remove an enemy upgrade card from play"
+ },
+ {
+  "nation": "Germany",
+  "name": "Desperate Plans",
+  "qty": 2,
+  "text": "Draw cards until you have a full hand, play as many cards as possible, then discard the rest"
+ },
+ {
+  "nation": "Germany",
+  "name": "False Intel",
+  "qty": 2,
+  "text": "If your opponent looks at your hand, shuffle any number of cards into your deck and draw replacements"
+ },
+ {
+  "nation": "Germany",
+  "name": "Submarine Cordon",
+  "qty": 2,
+  "text": "Pay X resources, opponent may not gain additional resources from card or turn increase until this card is removed. It may be attacked by enemy destroyers, it has VL armor and X health"
+ },
+ {
+  "nation": "Germany",
+  "name": "Convoy Raid",
+  "qty": 2,
+  "text": "Remove 1 enemy convoy card from play OR Reduce enemy resources this turn by 2"
+ },
+ {
+  "nation": "Germany",
+  "name": "Anti-Shipping Missiles",
+  "qty": 2,
+  "text": "Target opponent ship loses 5 health, minus its AA value"
+ },
+ {
+  "nation": "Germany",
+  "name": "Captured Ports",
+  "qty": 2,
+  "text": "At the start of your turn, target ship gains +2 health but may only move this turn"
+ },
+ {
+  "nation": "Germany",
+  "name": "Priority Targets",
+  "qty": 2,
+  "text": "Designate a friendly non-destroyer ship, all enemy attacks must target this ship until it is destroyed"
+ },
+ {
+  "nation": "Japan",
+  "name": "Secret Construction",
+  "qty": 4,
+  "text": "Play a card face down, it may not be attacked until you choose to reveal it (attacking with the card reveals it)"
+ },
+ {
+  "nation": "Japan",
+  "name": "Kamikaze",
+  "qty": 4,
+  "text": "Target opponent ship loses 5 health, minus its AA value, enemy AA value is reduced by 1"
+ },
+ {
+  "nation": "Japan",
+  "name": "Type 22 Radar",
+  "qty": 2,
+  "text": "Target ship gets +1 to hit / +1 to damage"
+ },
+ {
+  "nation": "Japan",
+  "name": "Type 95 Torpedo",
+  "qty": 4,
+  "text": "Friendly torpedoes from this ship attack the same turn they were launched regardless of range and cause +1 damage"
+ },
+ {
+  "nation": "Japan",
+  "name": "Night-Fighting",
+  "qty": 2,
+  "text": "Target ship may make an additional shooting action immediately unless enemy ship has radar"
+ },
+ {
+  "nation": "Japan",
+  "name": "Rapid Expansion",
+  "qty": 1,
+  "text": "Gain +1 resource per turn for the next 3 turns"
+ },
+ {
+  "nation": "Japan",
+  "name": "Pearl Harbor",
+  "qty": 1,
+  "text": "Look at opponent's hand, if a battleship is present, discard it"
+ },
+ {
+  "nation": "Japan",
+  "name": "Kido Butai",
+  "qty": 2,
+  "text": "While this card is in play, you may combine aircraft from different carriers into a single attack wave"
+ },
+ {
+  "nation": "Japan",
+  "name": "Type 3 Shells",
+  "qty": 2,
+  "text": "Target ship adds 1 to AA value if it hasn't shot this turn"
+ },
+ {
+  "nation": "Japan",
+  "name": "Attack on Force Z",
+  "qty": 1,
+  "text": "Enemy battleship or battlecruiser is attacked by 3 torpedoes"
+ },
+ {
+  "nation": "Japan",
+  "name": "Blockade Runner",
+  "qty": 2,
+  "text": "Gain +1 resources for this turn"
+ },
+ {
+  "nation": "Japan",
+  "name": "Treaty, what Treaty?",
+  "qty": 3,
+  "text": "Friendly ships gain +1 health"
+ },
+ {
+  "nation": "Japan",
+  "name": "Minisub Raid",
+  "qty": 2,
+  "text": "Remove an enemy upgrade card from play"
+ },
+ {
+  "nation": "Japan",
+  "name": "Desperate Plans",
+  "qty": 2,
+  "text": "Draw cards until you have a full hand, play as many cards as possible, then discard the rest"
+ },
+ {
+  "nation": "Japan",
+  "name": "False Intel",
+  "qty": 2,
+  "text": "If your opponent looks at your hand, shuffle any number of cards into your deck and draw replacements"
+ },
+ {
+  "nation": "Japan",
+  "name": "Submarine Cordon",
+  "qty": 1,
+  "text": "Pay X resources, opponent may not gain additional resources from card or turn increase until this card is removed. It may be attacked by enemy destroyers, it has VL armor and X health"
+ },
+ {
+  "nation": "Japan",
+  "name": "Convoy Raid",
+  "qty": 1,
+  "text": "Remove 1 enemy convoy card from play OR Reduce enemy resources this turn by 2"
+ },
+ {
+  "nation": "Japan",
+  "name": "Anti-Shipping Missiles",
+  "qty": 1,
+  "text": "Target opponent ship loses 5 health, minus its AA value"
+ },
+ {
+  "nation": "Japan",
+  "name": "Captured Ports",
+  "qty": 2,
+  "text": "At the start of your turn, target ship gains +2 health but may only move this turn"
+ },
+ {
+  "nation": "Japan",
+  "name": "Priority Targets",
+  "qty": 1,
+  "text": "Designate a friendly non-destroyer ship, all enemy attacks must target this ship until it is destroyed"
+ },
+ {
+  "nation": "Universal",
+  "name": "Smokescreen",
+  "qty": 4,
+  "text": "Attacks on target ship get -1 to hit / -1 to damage unless attacker has radar"
+ },
+ {
+  "nation": "Universal",
+  "name": "Scout Plane",
+  "qty": 4,
+  "text": "This turn target ship gets +1 to hit / +1 to damage"
+ },
+ {
+  "nation": "Universal",
+  "name": "Disguise",
+  "qty": 4,
+  "text": "This ship may not be attacked unless it attacks first or enemy ship or aircraft becomes adjacent"
+ },
+ {
+  "nation": "Universal",
+  "name": "Submarine Alert!",
+  "qty": 4,
+  "text": "All ships in the target rangeband must move to another available rangeband, if they cannot move, they get -1 to hit / -1 to damage this turn"
+ },
+ {
+  "nation": "Universal",
+  "name": "Evasive Action!",
+  "qty": 4,
+  "text": "Counter upgrade card that affects target ship this turn"
+ }
+]
