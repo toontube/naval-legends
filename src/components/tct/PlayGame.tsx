@@ -8,21 +8,13 @@ import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
 import { actionLabel, eventText, BAND_NAME } from '../../lib/tct/describe';
 import { track } from '../../lib/tct/track';
 import type { Line } from '../../lib/tct/persona';
+import { parseSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
 
 type Mode = 'menu' | 'setup' | 'tutorial' | 'free';
-type Saved = { v: 2; mode: Mode; game: State | null; step: number; dice: number; level: Level; started: number; log: string[] };
 type Props = { defs: ShipDef[]; lines: Record<string, Line>; ksUrl?: string | null };
-const KEY = 'tct-play-v2';
 const live: Rng = () => Math.random();
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = (id: string) => `/images/cards/render/sm/${id}.webp`;
-
-function load(): Saved | null {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    return s && s.v === 2 ? s : null;
-  } catch { return null; }
-}
 
 export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const [mode, setMode] = useState<Mode>('menu');
@@ -42,25 +34,20 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { gameRef.current = game; lock.current = false; }, [game]);
 
-  // Restore a saved game once, after hydration (localStorage is browser only).
+  // Restore a saved free battle once, after hydration (localStorage is browser only). parseSave turns anything
+  // old, broken or finished into null, so a bad save means a fresh menu, never a dead island.
   useEffect(() => {
-    const s = load();
-    if (!s || !s.game || s.game.winner) return;
-    const current = Object.fromEntries(defs.map((d) => [d.id, d]));
-    const ids = [...s.game.hand.A, ...s.game.hand.B, ...s.game.units.map((u) => u.id)];
-    try {
-      if (!ids.every((id) => current[id])) throw new Error('cards changed');
-      s.game.defs = current; // a stat change on a card applies to a resumed game too
-      legal(s.game);
-    } catch { try { localStorage.removeItem(KEY); } catch { /* ignore */ } return; }
-    setMode(s.mode); setGame(s.game); setStep(s.step); setLevel(s.level); setLog(s.log);
-    dice.current = s.dice; started.current = s.started;
+    let s: Saved | null = null;
+    try { s = parseSave(localStorage.getItem(KEY), defs); } catch { /* storage blocked */ }
+    if (!s) { try { localStorage.removeItem(KEY); localStorage.removeItem('tct-play-v2'); } catch { /* ignore */ } return; }
+    setMode(s.mode); setGame(s.game); setLevel(s.level); setLog(s.log); started.current = s.started;
   }, []);
   useEffect(() => {
     try {
-      if (mode === 'tutorial' || mode === 'free') localStorage.setItem(KEY, JSON.stringify({ v: 2, mode, game, step, dice: dice.current, level, started: started.current, log } satisfies Saved));
+      // Only free battles are saved: a tutorial snapshot can land mid Admiral turn and cannot be resumed.
+      if (mode === 'free' && game) localStorage.setItem(KEY, JSON.stringify({ v: 3, mode, game, step: 0, dice: 0, level, started: started.current, log } satisfies Saved));
     } catch { /* storage full or blocked: the game still works, it just will not survive a refresh */ }
-  }, [mode, game, step, level, log]);
+  }, [mode, game, level, log]);
 
   // Tutorial dice are scripted so every player sees the same story; free play rolls real dice.
   const rng: Rng = useCallback(() => {
@@ -100,6 +87,7 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
     const entry = new URLSearchParams(location.search).get('from') ?? 'direct';
     gen.current++; lock.current = false; setBusy(false); setError(null);
     dice.current = 0; started.current = Date.now(); ended.current = false; fromTutorial.current = true;
+    try { localStorage.removeItem(KEY); } catch { /* ignore */ } // a reload mid tutorial returns to the menu, not an old battle
     setGame(tutorialStart(defs)); setStep(0); setLog([]); setSel(null); setMode('tutorial');
     track('tct_tutorial_start', { entry: entry.slice(0, 20) });
     track('tct_tutorial_step', { step: 1 });
