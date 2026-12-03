@@ -86,3 +86,6 @@ export const CATALOG: Entry[] = [
   ...SHIPS.map((s) => ({ id: s.id, kind: 'ship' as const, name: s.name, nation: FLAG_NATION[s.flag], cost: s.cost, max: SHIP_COPIES, text: `${s.cls}, HP ${s.hp}, SPD ${s.spd}` })),
   ...SPECIALS.map((c) => ({ id: c.id, kind: 'special' as const, name: c.name, nation: c.nation as Entry['nation'], cost: null, max: c.qty, text: c.text })),
 ];
+
+// Card icons. Built from CARD-GAME/set-01/icons/gemini (white silhouettes, 96px WebP). To swap the set, change this one path.
+export const cardIcon = (name: string) => `/images/cards/icons-v2/${name}.webp`;

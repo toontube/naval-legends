@@ -12,8 +12,8 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <p class="hero-line">A naval card game where every card is a real warship.</p>
     <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
     <div class="hero-fan" aria-hidden="true">
-      {['hms-warspite', 'yamato', 'uss-fletcher'].map((id) => (
-        <span class="t-tilt"><span class="t-tilt-card"><img src={`/images/cards/render/sm/${id}.webp`} alt="" width="480" height="670" /><span class="t-tilt-glare"></span></span></span>
+      {['hms-warspite', 'bismarck', 'uss-iowa', 'yamato', 'uss-fletcher'].map((id) => (
+        <span class="fan-card t-tilt"><span class="t-tilt-card"><img src={`/images/cards/render/sm/${id}.webp`} alt="" width="480" height="670" /><span class="t-tilt-glare"></span></span></span>
       ))}
     </div>
     <p class="dl"><a class="btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
@@ -26,7 +26,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       <li>What is on a card.
         <div class="how-card">
           <div class="how-art"><CardImg img="uss-iowa" alt="USS Iowa card with numbered callouts" sizes="(max-width: 720px) 70vw, 300px" />
-            <span style="left:12%;top:8%">A</span><span style="left:88%;top:8%">B</span><span style="left:4%;top:66%">C</span><span style="left:50%;top:79%">D</span><span style="left:97%;top:87%">E</span></div>
+            <span style="left:5%;top:4%">A</span><span style="left:96%;top:4%">B</span><span style="left:4%;top:70%">C</span><span style="left:50%;top:84%">D</span><span style="left:97%;top:92%">E</span></div>
           <ol class="how-keys" type="A">
             <li>Cost: resources you pay to play it.</li>
             <li>Health: damage it takes before it sinks.</li>
