@@ -1,0 +1,82 @@
+[
+ {
+  "id": "intro",
+  "admiral": "Welcome aboard. Four rangebands sit between us: your Long, your Short, my Short, my Long. Your ships start in your Long, at the bottom.",
+  "drach": "Right, welcome to the duel. Four rangebands, your Long at the bottom, mine at the top. Let's sink some ships.",
+  "drachApprovedBy": null
+ },
+ {
+  "id": "resources",
+  "admiral": "We skip turns 1 and 2: nothing costs that little. On turn 3 you get 3 resources. USS Fletcher costs 3. Play her."
+ },
+ {
+  "id": "no-activate",
+  "admiral": "A new ship goes into your Long and cannot act on the turn it arrives. End your turn."
+ },
+ {
+  "id": "admiral-plays",
+  "admiral": "My turn. I have 4 resources and I play Yukikaze into my Long. Continue when ready."
+ },
+ {
+  "id": "activate",
+  "admiral": "Turn 5: 5 resources. Using a ship costs 1. Activate Fletcher."
+ },
+ {
+  "id": "move",
+  "admiral": "An active ship may move, then fire. Speed 7 moves up to two bands, but never into a band with an enemy ship. Move Fletcher to my Short."
+ },
+ {
+  "id": "fire",
+  "admiral": "Now fire the main battery at Yukikaze. Each shot rolls one die and hits on 3 or more. 5-inch guns deal 1; light guns on very light armour add nothing."
+ },
+ {
+  "id": "torpedo",
+  "admiral": "Fletcher also carries torpedoes, one use only. Launch them into my Long. Yukikaze is fast: each torpedo misses her on a 4 or more, and a hit deals one die of damage."
+ },
+ {
+  "id": "end-unspent",
+  "admiral": "You have resources left, but Belfast costs 5. Anything unspent is lost. End your turn."
+ },
+ {
+  "id": "admiral-shoots",
+  "admiral": "My turn, 6 resources. I play Prinz Eugen, then Yukikaze fires at Fletcher. Continue."
+ },
+ {
+  "id": "activate-2",
+  "admiral": "Turn 7. Yukikaze has 1 health left. Activate Fletcher again."
+ },
+ {
+  "id": "sink",
+  "admiral": "Fire the main battery at Yukikaze and finish her."
+ },
+ {
+  "id": "play-belfast",
+  "admiral": "A ship at 0 health sinks. Now play HMS Belfast for 5."
+ },
+ {
+  "id": "hold-threat",
+  "admiral": "The other way to win: hold my Long band alone for two of your turns in a row. Prinz Eugen sits there, so not yet. End your turn."
+ },
+ {
+  "id": "admiral-bismarck",
+  "admiral": "Turn 8 gives me 8 resources: Bismarck joins my Long. Continue."
+ },
+ {
+  "id": "play-iowa",
+  "admiral": "Turn 9: play USS Iowa for 8."
+ },
+ {
+  "id": "activate-belfast",
+  "admiral": "1 resource left. Activate Belfast."
+ },
+ {
+  "id": "pen-arm",
+  "admiral": "Fire Belfast's main battery at Prinz Eugen. 6-inch guns give 2; medium guns on medium armour take 1 off. Bigger guns on thinner armour hit harder."
+ },
+ {
+  "id": "end-tutorial",
+  "admiral": "That is every rule you need. Win by sinking all my ships or holding my Long. The rest of this battle is yours.",
+  "drach": "And that's the lot. Sink everything I've got, or sit in my Long for two turns. Over to you.",
+  "drachApprovedBy": null
+ }
+]
