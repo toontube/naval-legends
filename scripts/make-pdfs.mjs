@@ -1,7 +1,7 @@
 // Builds the two downloads for /cards with headless Chrome:
 //   node scripts/make-pdfs.mjs rules        -> public/downloads/tin-cans-and-titans-rules.pdf
 //   node scripts/make-pdfs.mjs pnp <cardsDir> -> public/downloads/tin-cans-and-titans-print-and-play-set-01.pdf
-// pnp reads the 15 fronts (01-*.png .. 15-*.png, no -bleed) and back.png from <cardsDir>.
+// pnp reads the 15 fronts (01-*.png .. 15-*.png, no -bleed) and back.png from the top of <cardsDir>.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,31 +27,47 @@ function rules() {
     <h2>Basic rules</h2>${read('rules-basic.html')}<h2>Advanced rules</h2>${read('rules-advanced.html')}`, 'public/downloads/tin-cans-and-titans-rules.pdf');
 }
 
+// Poker size 63 x 88 mm, 3 x 3 per sheet, cards butted so one cut serves two cards.
+// Page is 210 x 279.4 mm (A4 width, Letter height): the grid prints at 100% on A4 and on US Letter.
+// Crop marks sit outside the grid on every cut line. Each fronts sheet is followed by its backs
+// sheet, mirrored left to right so it lines up when duplexed on the long edge.
+const CW = 63, CH = 88, PW = 210, PH = 279.4, GX = (PW - 3 * CW) / 2, GY = (PH - 3 * CH) / 2;
+const sheetSlots = (n) => Array.from({ length: n }, (_, i) => ({ col: i % 3, row: Math.floor(i / 3) }));
+const mirror = ({ col, row }) => ({ col: 2 - col, row });
+function sheetHtml(cards, label) {
+  const img = ({ src, col, row }) => `<img src="file://${src}" style="left:${GX + col * CW}mm;top:${GY + row * CH}mm">`;
+  const marks = [];
+  for (let k = 0; k <= 3; k++) {
+    const x = GX + k * CW, y = GY + k * CH;
+    marks.push(`<i style="left:${x}mm;top:${GY - 6}mm;width:.2mm;height:5mm"></i>`, `<i style="left:${x}mm;top:${GY + 3 * CH + 1}mm;width:.2mm;height:5mm"></i>`);
+    marks.push(`<i style="top:${y}mm;left:${GX - 6}mm;height:.2mm;width:5mm"></i>`, `<i style="top:${y}mm;left:${GX + 3 * CW + 1}mm;height:.2mm;width:5mm"></i>`);
+  }
+  return `<div class="s">${cards.map(img).join('')}${marks.join('')}<div class="l">${label}</div></div>`;
+}
 function pnp(dir) {
   if (!dir) throw new Error('pass the cards directory');
-  const fronts = fs.readdirSync(dir).filter((f) => /^\d\d-.*\.png$/.test(f) && !f.includes('-bleed')).sort();
+  // Top level only: skips _old-v1/, _pre-steel/, full-set.png and every -bleed file.
+  const fronts = fs.readdirSync(dir).filter((f) => /^\d\d-[a-z0-9-]+\.png$/.test(f) && !f.endsWith('-bleed.png')).sort();
   if (fronts.length !== 15) throw new Error(`expected 15 fronts, found ${fronts.length}`);
   const back = path.resolve(dir, 'back.png');
-  const img = (f) => `<div class="c"><img src="file://${path.resolve(dir, f)}"></div>`;
+  if (!fs.existsSync(back)) throw new Error('back.png missing');
   const sheets = [];
-  for (let i = 0; i < fronts.length; i += 9) sheets.push(fronts.slice(i, i + 9).map(img).join(''));
-  sheets.push(Array(9).fill(`<div class="c"><img src="file://${back}"></div>`).join(''));
-  // Poker size 63 x 88 mm, 3 x 3 on A4 with crop marks drawn outside each card.
+  const total = Math.ceil(fronts.length / 9);
+  for (let i = 0, n = 1; i < fronts.length; i += 9, n++) {
+    const slots = sheetSlots(fronts.slice(i, i + 9).length);
+    sheets.push(sheetHtml(fronts.slice(i, i + 9).map((f, j) => ({ src: path.resolve(dir, f), ...slots[j] })), `Tin Cans &amp; Titans. Prototype, set 01. Fronts ${n} of ${total}. Print at 100% (actual size), A4 or US Letter.`));
+    sheets.push(sheetHtml(slots.map((s) => ({ src: back, ...mirror(s) })), `Backs ${n} of ${total}. Print on the reverse of fronts ${n}, flip on the long edge.`));
+  }
   toPdf(`<!doctype html><meta charset="utf-8"><style>
-    @page{size:A4;margin:0}body{margin:0;font:8pt Helvetica,Arial,sans-serif}
-    .s{width:210mm;height:297mm;position:relative;page-break-after:always;display:grid;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:4mm;justify-content:center;align-content:center}
-    .c{position:relative}.c img{width:63mm;height:88mm;display:block}
-    .c::before,.c::after{content:"";position:absolute;inset:-2mm;border:0.2mm solid transparent;
-      background:linear-gradient(#000,#000) 0 2mm/1.6mm .2mm no-repeat,linear-gradient(#000,#000) 2mm 0/.2mm 1.6mm no-repeat,
-      linear-gradient(#000,#000) 100% 2mm/1.6mm .2mm no-repeat,linear-gradient(#000,#000) calc(100% - 2mm) 0/.2mm 1.6mm no-repeat,
-      linear-gradient(#000,#000) 0 calc(100% - 2mm)/1.6mm .2mm no-repeat,linear-gradient(#000,#000) 2mm 100%/.2mm 1.6mm no-repeat,
-      linear-gradient(#000,#000) 100% calc(100% - 2mm)/1.6mm .2mm no-repeat,linear-gradient(#000,#000) calc(100% - 2mm) 100%/.2mm 1.6mm no-repeat}
-    .c::after{display:none}.l{position:absolute;bottom:8mm;left:0;right:0;text-align:center;color:#555}</style>
-    ${sheets.map((s, i) => `<div class="s">${s}<div class="l">Tin Cans &amp; Titans. Prototype, set 01. ${i === sheets.length - 1 ? 'Card backs: print on the reverse of each front sheet.' : `Fronts, sheet ${i + 1}.`} Print at 100%.</div></div>`).join('')}`,
-    'public/downloads/tin-cans-and-titans-print-and-play-set-01.pdf');
+    @page{size:${PW}mm ${PH}mm;margin:0}body{margin:0;font:7pt Helvetica,Arial,sans-serif}
+    .s{width:${PW}mm;height:${PH}mm;position:relative;overflow:hidden;page-break-after:always}
+    .s img{position:absolute;width:${CW}mm;height:${CH}mm}.s i{position:absolute;background:#000}
+    .l{position:absolute;left:${GX - 4}mm;top:${PH / 2}mm;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;color:#555}</style>
+    ${sheets.join('')}`, 'public/downloads/tin-cans-and-titans-print-and-play-set-01.pdf');
 }
 
 const [what, arg] = process.argv.slice(2);
+
 if (what === 'rules') rules();
 else if (what === 'pnp') pnp(arg);
 else throw new Error('usage: make-pdfs.mjs rules | pnp <cardsDir>');

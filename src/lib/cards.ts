@@ -19,13 +19,24 @@ const NATION: Record<string, string> = { us: 'United States', uk: 'United Kingdo
 
 const battery = ([r, txt]: string[]) =>
   !r ? 'None' : `${txt.replace(/\s*\((\w+)\)$/, (_m, w) => ` (PEN ${w}, ${WEIGHT[w] ?? w})`)}, range ${RANGE[r] ?? r}`;
-const torpedoes = (t: string) => (t ? t.replace(/(\d+)P/, '$1 port').replace(/(\d+)S/, '$1 starboard') : 'None');
+// Matches the card face (set-01/tools/variants_c.py torp()): "6 tubes (3+3)" for split mounts, "10 tubes" otherwise.
+export const torpedoes = (t: string) => {
+  if (!t) return 'None';
+  const split = t.match(/^(\d+)P, (\d+)S$/);
+  return split ? `${+split[1] + +split[2]} tubes (${split[1]}+${split[2]})` : `${+t} tubes`;
+};
+// Class lines shortened on the card face (set-01/tools/variants_c.py CLS_SHORT).
+const CLS_SHORT: Record<string, [string, string]> = {
+  'hms-warspite': ['Queen Elizabeth-class BB', '1937 refit'],
+  'prinz-eugen': ['Hipper-class heavy cruiser', '1941'],
+};
+export const cardClass = (s: Ship): [string, string] => CLS_SHORT[s.id] ?? [s.cls, s.fit];
 
 export const statRows = (s: Ship): [string, string][] => [
   ['Faction', `${s.fac} (${NATION[s.flag]})`],
-  ['Class', s.cls],
+  ['Class', cardClass(s)[0] === s.cls ? s.cls : `${cardClass(s)[0]} (${s.cls})`],
   ['Type', `${TYPE_NAME[shipType(s.cls)]} (${shipType(s.cls)})`],
-  ['As fitted', s.fit],
+  ['As fitted', cardClass(s)[1]],
   ['Cost', `${s.cost} resources`],
   ['Health', String(s.hp)],
   ['Speed (SPD)', `${s.spd} (top speed ${s.kn} knots)`],

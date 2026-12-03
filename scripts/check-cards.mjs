@@ -26,5 +26,22 @@ for (const p of ['rules', 'glossary', 'print-and-play', 'how-to-play', 'faq']) i
 const rules = fs.readFileSync('dist/cards/rules/index.html', 'utf8');
 if (!rules.includes('Submarine rules are not written yet') || !rules.includes('rangeband damage table is empty')) fail.push('rules gaps not marked Coming soon');
 if (fs.readFileSync('dist/sitemap-0.xml', 'utf8').includes('/cards/')) fail.push('cards in sitemap');
+// Card faces: every ship, ability and the back has a 744 x 1039 image, and each page uses its own.
+const pngSize = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+const abilities = JSON.parse(fs.readFileSync('src/data/cards/abilities.json', 'utf8'));
+for (const img of [...ships.map((s) => s.id), ...abilities.map((a) => `ability-${a.id}`), 'back']) {
+  const f = `public/images/cards/render/${img}.png`;
+  if (!fs.existsSync(f)) { fail.push(`missing image ${f}`); continue; }
+  if (pngSize(f).join('x') !== '744x1039') fail.push(`wrong size ${f}`);
+}
+for (const s of ships) if (!fs.readFileSync(`dist/cards/${s.id}/index.html`, 'utf8').includes(`/images/cards/render/${s.id}.png`)) fail.push(`${s.id} page lacks its card image`);
+for (const a of abilities) if (!fs.readFileSync(`dist/cards/${a.id}/index.html`, 'utf8').includes(`/images/cards/render/ability-${a.id}.png`)) fail.push(`${a.id} page lacks its card image`);
+// Card text on the site matches the card face.
+const page = (id) => unescape(fs.readFileSync(`dist/cards/${id}/index.html`, 'utf8'));
+if (!page('hms-belfast').includes('6 tubes (3+3)')) fail.push('belfast torpedoes not "6 tubes (3+3)"');
+if (!page('uss-fletcher').includes('10 tubes')) fail.push('fletcher torpedoes not "10 tubes"');
+if (!page('hms-warspite').includes('Queen Elizabeth-class BB') || !page('prinz-eugen').includes('Hipper-class heavy cruiser')) fail.push('short class lines missing');
+if (!/<dt>UH<\/dt>|>UH</.test(fs.readFileSync('dist/cards/glossary/index.html', 'utf8'))) fail.push('glossary has no UH entry');
+if (!fs.readFileSync('dist/cards/print-and-play/index.html', 'utf8').includes('href="/downloads/tin-cans-and-titans-print-and-play-set-01.pdf"')) fail.push('print-and-play does not link the PDF');
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 console.log(`ok: ${Object.keys(backs).length} ship pages, abilities, rules, glossary and print-and-play checked`);

@@ -33,7 +33,7 @@ const { title, description, tab } = Astro.props;
 .cards-tabs{display:flex;gap:6px 18px;flex-wrap:wrap;font-family:var(--font-ui);font-size:.95rem;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:16px}
 .cards-tabs a{color:var(--text-secondary);text-decoration:none}.cards-tabs a.on{color:var(--text-primary);border-bottom:2px solid var(--accent);padding-bottom:9px}
 .cards-main a{color:var(--accent)}.cards-main img{max-width:100%;height:auto}
-.kicker{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--text-muted);margin:0}
+.wordmark{margin:.5rem 0}.wordmark img{display:block;width:100%;max-width:440px;height:auto}.kicker{font-family:var(--font-ui);text-transform:uppercase;letter-spacing:.12em;font-size:.75rem;color:var(--text-muted);margin:0}
 .lead{color:var(--text-secondary);font-size:1.1rem}
 .card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .card-tile{display:block;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:8px;text-decoration:none;color:var(--text-primary)!important}.card-tile[hidden]{display:none}
@@ -53,7 +53,7 @@ const { title, description, tab } = Astro.props;
 .scroll{overflow-x:auto}.dmg{border-collapse:collapse;font-family:var(--font-ui)}.dmg th,.dmg td{border:1px solid var(--border);padding:6px 10px;text-align:center}
 .cards-main details{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin:8px 0}.cards-main summary{cursor:pointer;font:500 1rem var(--font-ui)}
 .cards-note{margin-top:40px;font:.8rem var(--font-ui);color:var(--text-muted)}
-.ability-face{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;aspect-ratio:744/1039;background:var(--bg-surface);border:1px solid var(--border);border-radius:6px;padding:12px;text-align:center}.ability-face img{width:45%}.ability-face em{font:500 .8rem var(--font-ui);font-style:normal;color:var(--text-secondary)}.ability-face.big{max-width:340px;margin:0 auto;width:100%}.ability-face.big em{font-size:1rem}
+
 .soon{background:var(--bg-surface);border-left:3px solid var(--accent);padding:10px 14px;border-radius:6px;margin:12px 0;font:.95rem var(--font-ui);color:var(--text-secondary)}
 .rules-body h3{font-family:var(--font-display);font-size:1.3rem;margin-top:1.8rem}.rules-body table{border-collapse:collapse;font-family:var(--font-ui);font-size:.9rem;margin:8px 0}.rules-body th,.rules-body td{border:1px solid var(--border);padding:6px 10px;text-align:center}
 .tabbar{display:flex;gap:8px;margin:16px 0}.tabbar button{font:500 1rem var(--font-ui);padding:10px 18px;min-height:44px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer}.tabbar button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}

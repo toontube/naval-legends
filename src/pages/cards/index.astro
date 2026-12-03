@@ -5,7 +5,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
 <CardsLayout title="Card database" description="Every ship in TIN CANS &amp; TITANS set 01, a WW2 naval card game made with Drachinifel." tab="cards">
   <p class="kicker">Working title</p>
-  <h1>TIN CANS &amp; TITANS</h1>
+  <h1 class="wordmark"><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></h1>
   <p class="lead">A card game of WW2 warships. Build a fleet, close the range and sink the enemy line. Every card is a real ship, with stats taken from the ship and a true story behind it.</p>
 
   <div class="card-filters">
@@ -24,8 +24,8 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       </a>
     ))}
     {ABILITIES.map((a) => (
-      <a class="card-tile ability-tile" href={`/cards/${a.id}/`} data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
-        <span class="ability-face"><img src={`/images/cards/icons/${a.icon}.svg`} alt="" width="96" height="96" /><em>{a.short}</em></span>
+      <a class="card-tile" href={`/cards/${a.id}/`} data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
+        <img src={`/images/cards/render/ability-${a.id}.png`} alt={`${a.name} ability card`} width="744" height="1039" loading="lazy" />
         <b>{a.name}</b><small>Ability card</small>
       </a>
     ))}

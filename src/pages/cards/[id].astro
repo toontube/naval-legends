@@ -48,7 +48,7 @@ const flav = ship && flavourLine(ship.id);
   <CardsLayout title={ability.name} description={`${ability.name}: ability card rules and the ships that carry it.`}>
     <p class="count"><a href="/cards/">All cards</a></p>
     <article class="ship">
-      <div class="render ability-face big"><img src={`/images/cards/icons/${ability.icon}.svg`} alt="" width="160" height="160" /><em>{ability.short}</em></div>
+      <div class="render"><a href={`/images/cards/render/ability-${ability.id}.png`}><img src={`/images/cards/render/ability-${ability.id}.png`} alt={`${ability.name} ability card front`} width="744" height="1039" /></a></div>
       <div>
         <p class="kicker">Ability card</p>
         <h1>{ability.name}</h1>
