@@ -13,6 +13,7 @@ export interface ShipHistory {
   laidDown?: string; launched?: string; commissioned?: string; // omitted where sources disagree
   fate: { date: string; how: string };
   story: string; facts: string[];
+  teaser: string; // grid card back, <= 12 words, drawn from the facts above
   sources: { label: string; url: string }[];
   storySlug?: string;
 }
