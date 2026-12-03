@@ -10,7 +10,7 @@ const rows = (history ? [['Laid down', history.laidDown], ['Launched', history.l
 const backLabel = history ? 'Service record' : 'Show the back';
 ---
 <div class="cv" data-record={history ? "1" : undefined}>
-  <div class="t-tilt"><div class="cv-card t-tilt-card" data-flipped="false">
+  <div class="t-tilt"><span class="lift-shadow" aria-hidden="true"></span><div class="cv-card t-tilt-card" data-flipped="false">
     <div class="cv-face cv-front"><CardImg img={img} alt={`${name} card front`} sizes="(max-width: 720px) 100vw, 480px" /></div>
     {history ? (
       <section class="cv-face cv-back rec" aria-hidden="true" inert aria-label={`${name} service record`}>
@@ -39,6 +39,7 @@ const backLabel = history ? 'Service record' : 'Show the back';
 </div>
 <script>
   import { initTilt } from '../scripts/tilt';
+  import { liftCard } from '../scripts/card-motion';
   initTilt();
   for (const cv of document.querySelectorAll<HTMLElement>('.cv')) {
     const card = cv.querySelector<HTMLElement>('.cv-card')!, flip = cv.querySelector<HTMLButtonElement>('.cv-flip')!;
@@ -52,7 +53,7 @@ const backLabel = history ? 'Service record' : 'Show the back';
       back.setAttribute('aria-hidden', String(!on));
       front.inert = on; back.inert = !on;
     };
-    flip.addEventListener('click', () => setFlipped(card.dataset.flipped !== 'true'));
+    flip.addEventListener('click', () => { liftCard(card.parentElement!); setFlipped(card.dataset.flipped !== 'true'); });
     // Grid teasers link here with ?record=1: open on the service record, without playing the flip.
     if (cv.dataset.record && new URLSearchParams(location.search).get('record') === '1') {
       card.classList.add('no-anim');

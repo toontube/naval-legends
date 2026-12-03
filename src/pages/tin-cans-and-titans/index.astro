@@ -58,6 +58,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
       // Ship tiles flip to a one-line fate teaser. The flip button and the links are siblings, never nested.
       <div class="card-tile ship-tile" data-flipped="false" data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
         <div class="t-tilt tile-art">
+          <span class="lift-shadow" aria-hidden="true"></span>
           <div class="t-tilt-card">
             <div class="tile-flipper">
               <a class="tile-face tile-front" href={`/tin-cans-and-titans/${s.id}/`} tabindex="-1" aria-hidden="true"><CardImg img={s.id} alt="" lazy /></a>
@@ -108,13 +109,16 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 
   <script>
     import { initTilt } from '../../scripts/tilt';
+    import { initReveal, liftCard } from '../../scripts/card-motion';
     initTilt();
+    initReveal(document.getElementById('grid'));
     // Ship tiles: the button flips the card; the hidden face is inert so focus and clicks never reach it.
     for (const tile of document.querySelectorAll<HTMLElement>('#grid .ship-tile')) {
       const btn = tile.querySelector<HTMLButtonElement>('.tile-flip')!;
       const front = tile.querySelector<HTMLElement>('.tile-front')!, back = tile.querySelector<HTMLElement>('.tile-back')!;
       btn.addEventListener('click', () => {
         const on = tile.dataset.flipped !== 'true';
+        liftCard(tile.querySelector<HTMLElement>('.tile-art')!);
         tile.dataset.flipped = String(on);
         btn.setAttribute('aria-pressed', String(on));
         front.inert = on; back.inert = !on;

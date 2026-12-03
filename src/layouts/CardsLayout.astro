@@ -77,8 +77,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .tile-foot{display:flex;align-items:flex-start;gap:6px}
 .tile-flip{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary);cursor:pointer;transition:color var(--duration-fast) var(--ease-smooth-out),border-color var(--duration-fast) var(--ease-smooth-out)}
 .tile-flip:hover,.tile-flip[aria-pressed=true]{color:var(--text-primary);border-color:var(--text-muted)}.tile-flip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tile-flip svg{width:18px;height:18px;transition:transform var(--duration-very-slow) var(--ease-smooth-out)}.tile-flip[aria-pressed=true] svg{transform:rotate(180deg)}
-.tile-flipper{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform var(--duration-very-slow) var(--ease-smooth-out)}
+.tile-flip svg{width:18px;height:18px;transition:transform var(--duration-flip) var(--ease-flip)}.tile-flip[aria-pressed=true] svg{transform:rotate(180deg)}
+.tile-flipper{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform var(--duration-flip) var(--ease-flip)}
 .ship-tile[data-flipped=true] .tile-flipper{transform:rotateY(180deg)}
 .tile-face{position:absolute;inset:0;display:block;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tile-back{transform:rotateY(180deg);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.8em;padding:12% 10%;font:clamp(.8rem,3.4vw,.95rem)/1.35 var(--font-ui);color:#e9dfc6;background:linear-gradient(180deg,#0f1d33,#0a1424);border:2px solid #b08d4a;box-shadow:inset 0 0 0 4px #0a1424,inset 0 0 0 5px rgba(176,141,74,.55)}
@@ -87,7 +87,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .tile-back a{color:#e8c77a!important;text-underline-offset:3px;font-weight:500}.tile-back a:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
 .cv{max-width:420px;margin:0 auto;width:100%}
 .cv-card{aspect-ratio:744/1039;border-radius:14px;cursor:zoom-in}
-.cv-card[data-flipped=true]{transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(calc(var(--tilt-ry,0deg) + 180deg));transition:transform var(--duration-very-slow) var(--ease-smooth-out)}
+.cv-card[data-flipped=true]{transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(calc(var(--tilt-ry,0deg) + 180deg))}
+.cv-card:not(.is-tilting){transition:transform var(--duration-flip) var(--ease-flip)}
 .cv-card.no-anim,.cv-card.no-anim *{transition:none!important}
 .cv-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
 .cv-face img{display:block;width:100%;height:100%}.cv-back{transform:rotateY(180deg)}
@@ -106,6 +107,21 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .rec ul{margin:0;padding-left:1.1em}.rec li{margin:.1em 0}.rec li::marker{color:#c9a75e}
 .rec footer{margin-top:auto;font-size:.85em;color:#cfc4a8;border-top:1px solid rgba(176,141,74,.4);padding-top:.4em}.rec a{color:#e8c77a!important;text-underline-offset:2px}
 .rec a:focus-visible,.cv-actions button:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
+/* Card motion (src/scripts/card-motion.ts). Transform and opacity only. */
+.lift-shadow{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 22px 36px -14px rgba(0,0,0,.75)}
+.tile-art,.cv .t-tilt{isolation:isolate}.cv .t-tilt{border-radius:14px}
+.js-reveal>.card-tile{opacity:0;transform:translateY(14px);transition:opacity var(--duration-very-slow) var(--ease-smooth-out),transform var(--duration-very-slow) var(--ease-smooth-out)}
+.js-reveal>.card-tile.is-in{opacity:1;transform:none}
+.cv-dialog,.cv-dialog::backdrop{opacity:0;transition:opacity var(--duration-fast) var(--ease-smooth-out),transform var(--duration-fast) var(--ease-smooth-out),overlay var(--duration-fast) allow-discrete,display var(--duration-fast) allow-discrete}
+.cv-dialog{transform:scale(.94)}
+.cv-dialog[open],.cv-dialog[open]::backdrop{opacity:1;transform:none;transition-duration:var(--duration-very-slow)}
+@starting-style{.cv-dialog[open]{opacity:0;transform:scale(.94)}.cv-dialog[open]::backdrop{opacity:0}}
+@keyframes deal{from{opacity:0;transform:translateY(80px) rotate(0deg) translateX(0)}}
+@media(prefers-reduced-motion:reduce){
+  .js-reveal>.card-tile{transform:none;transition:opacity var(--duration-fast) linear}
+  .cv-dialog,.cv-dialog[open]{transform:none}
+}
+@keyframes fade{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){
   .t-tilt-card,.cv-card[data-flipped=true],.tile-flipper,.ship-tile[data-flipped=true] .tile-flipper,.tile-flip svg{transition:none!important;transform:none!important}
   .t-tilt-glare{display:none}
