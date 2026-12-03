@@ -79,6 +79,8 @@ else {
   const sid = (c) => `${c.nation}-${c.name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   for (const c of specials) if (!(h.split(`id="${sid(c)}"`)[1] ?? '').split('</li>')[0].includes(`>x${c.qty}<`)) fail.push(`qty badge wrong: ${c.nation} ${c.name}`);
   for (const c of specials) if (!h.includes(`>${c.text}<`) || !h.includes(`>${c.name}<`)) fail.push(`special text differs: ${c.nation} ${c.name}`);
+  // Typos fixed with Max's OK (CARD-GAME/rules/typo-fixes.md); they must not come back.
+  for (const t of ['cannont', 'Brittania', 'becoms', "it's AA", 'may combined', 'targets ships', 'opponents hand', 'range band', 'Target Ship', 'target Ship']) if (h.includes(t)) fail.push(`special page still has typo "${t}"`);
   for (const n of ['USA', 'UK', 'Germany', 'Japan', 'Universal']) if (!h.includes(`<option value="${n}"`)) fail.push(`special nation filter lacks ${n}`);
 }
 // Quickstart: matched fleets, linked from print-and-play and How it works, PDF present.

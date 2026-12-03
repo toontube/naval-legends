@@ -3,13 +3,13 @@
   "nation": "USA",
   "name": "CXAM Radar",
   "qty": 2,
-  "text": "Target Ship gets +1 to hit / +1 to damage"
+  "text": "Target ship gets +1 to hit / +1 to damage"
  },
  {
   "nation": "USA",
   "name": "SG Radar",
   "qty": 2,
-  "text": "Target Ship gets +2 to hit / +2 to damage"
+  "text": "Target ship gets +2 to hit / +2 to damage"
  },
  {
   "nation": "USA",
@@ -39,7 +39,7 @@
   "nation": "USA",
   "name": "Rosie the Riveter",
   "qty": 1,
-  "text": "Restore targets ships health by 3 points"
+  "text": "Restore target ship's health by 3 points"
  },
  {
   "nation": "USA",
@@ -87,7 +87,7 @@
   "nation": "USA",
   "name": "Radar Equipped Patrol Aircraft",
   "qty": 4,
-  "text": "Look at your opponents hand, return one card to their deck"
+  "text": "Look at your opponent's hand, return one card to their deck"
  },
  {
   "nation": "USA",
@@ -123,23 +123,23 @@
   "nation": "UK",
   "name": "Type 271 Radar",
   "qty": 2,
-  "text": "Target Ship gets +1 to hit / +1 to damage"
+  "text": "Target ship gets +1 to hit / +1 to damage"
  },
  {
   "nation": "UK",
   "name": "Type 274 Radar",
   "qty": 2,
-  "text": "Target Ship gets +2 to hit / +2 to damage"
+  "text": "Target ship gets +2 to hit / +2 to damage"
  },
  {
   "nation": "UK",
   "name": "Ultra Intelligence",
   "qty": 2,
-  "text": "Look at your opponents hand, pick a card, when that card is deployed or attacks for the first time, it causes no damage"
+  "text": "Look at your opponent's hand, pick a card, when that card is deployed or attacks for the first time, it causes no damage"
  },
  {
   "nation": "UK",
-  "name": "Rule Brittania!",
+  "name": "Rule Britannia!",
   "qty": 1,
   "text": "All ships in the foremost rangeband cause 1 additional damage this turn"
  },
@@ -207,7 +207,7 @@
   "nation": "UK",
   "name": "Radar Equipped Patrol Aircraft",
   "qty": 2,
-  "text": "Look at your opponents hand, return one card to their deck"
+  "text": "Look at your opponent's hand, return one card to their deck"
  },
  {
   "nation": "UK",
@@ -243,7 +243,7 @@
   "nation": "Germany",
   "name": "U-Boat Support",
   "qty": 2,
-  "text": "All enemy ships in a chosen range band are attacked 1 torpedo each"
+  "text": "All enemy ships in a chosen rangeband are attacked 1 torpedo each"
  },
  {
   "nation": "Germany",
@@ -261,7 +261,7 @@
   "nation": "Germany",
   "name": "Seetakt Radar",
   "qty": 3,
-  "text": "Target Ship gets +1 to hit / +1 to damage"
+  "text": "Target ship gets +1 to hit / +1 to damage"
  },
  {
   "nation": "Germany",
@@ -273,7 +273,7 @@
   "nation": "Germany",
   "name": "Homing Torpedo",
   "qty": 2,
-  "text": "This torpedo attack cannont be evaded"
+  "text": "This torpedo attack cannot be evaded"
  },
  {
   "nation": "Germany",
@@ -345,7 +345,7 @@
   "nation": "Germany",
   "name": "Anti-Shipping Missiles",
   "qty": 2,
-  "text": "Target opponent ship loses 5 health, minus it's AA value"
+  "text": "Target opponent ship loses 5 health, minus its AA value"
  },
  {
   "nation": "Germany",
@@ -369,13 +369,13 @@
   "nation": "Japan",
   "name": "Kamikaze",
   "qty": 4,
-  "text": "Target opponent ship loses 5 health, minus it's AA value, enemy AA value is reduced by 1"
+  "text": "Target opponent ship loses 5 health, minus its AA value, enemy AA value is reduced by 1"
  },
  {
   "nation": "Japan",
   "name": "Type 22 Radar",
   "qty": 2,
-  "text": "Target Ship gets +1 to hit / +1 to damage"
+  "text": "Target ship gets +1 to hit / +1 to damage"
  },
  {
   "nation": "Japan",
@@ -399,13 +399,13 @@
   "nation": "Japan",
   "name": "Pearl Harbor",
   "qty": 1,
-  "text": "Look at opponents hand, if a battleship is present, discard it"
+  "text": "Look at opponent's hand, if a battleship is present, discard it"
  },
  {
   "nation": "Japan",
   "name": "Kido Butai",
   "qty": 2,
-  "text": "While this card is in play, you may combined aircraft from different carriers into a single attack wave"
+  "text": "While this card is in play, you may combine aircraft from different carriers into a single attack wave"
  },
  {
   "nation": "Japan",
@@ -465,7 +465,7 @@
   "nation": "Japan",
   "name": "Anti-Shipping Missiles",
   "qty": 1,
-  "text": "Target opponent ship loses 5 health, minus it's AA value"
+  "text": "Target opponent ship loses 5 health, minus its AA value"
  },
  {
   "nation": "Japan",
@@ -489,13 +489,13 @@
   "nation": "Universal",
   "name": "Scout Plane",
   "qty": 4,
-  "text": "This turn target Ship gets +1 to hit / +1 to damage"
+  "text": "This turn target ship gets +1 to hit / +1 to damage"
  },
  {
   "nation": "Universal",
   "name": "Disguise",
   "qty": 4,
-  "text": "This ship may not be attacked unless it attacks first or enemy ship or aircraft becoms adjacent"
+  "text": "This ship may not be attacked unless it attacks first or enemy ship or aircraft becomes adjacent"
  },
  {
   "nation": "Universal",
