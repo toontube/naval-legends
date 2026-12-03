@@ -1,0 +1,249 @@
+// TIN CANS & TITANS Basic rules engine. Pure: no DOM, no Math.random. Dice come from the injected rng.
+// One reducer, apply(state, action, rng) -> { state, events }. Illegal actions throw; use legal() to ask first.
+import { RULES } from './rules.config.ts';
+import { PEN_VS_ARM } from './tables.ts';
+import type { Battery, Faction, ShipDef } from './units.ts';
+
+export type Side = 'A' | 'B';
+export type Band = 0 | 1 | 2 | 3; // 0 = A Long, 1 = A Short, 2 = B Short, 3 = B Long
+export type Weapon = 'main' | 'sec';
+export type Unit = { uid: string; id: string; side: Side; band: Band; hp: number; playedTurn: number;
+  active: boolean; moved: boolean; fired: Weapon[]; torpedoed: boolean; mountsUsed: boolean[]; mountTurn: number };
+export type Salvo = { id: string; side: Side; band: number; count: number; travelLeft: number };
+export type State = {
+  defs: Record<string, ShipDef>; fac: Record<Side, Faction>;
+  turn: number; round: number; first: Side; active: Side; resources: number;
+  hand: Record<Side, string[]>; units: Unit[]; salvos: Salvo[];
+  hold: Record<Side, number>; nextId: number; activeUid?: string;
+  winner?: { side: Side; how: 'annihilation' | 'hold-long' };
+};
+export type Action =
+  | { t: 'play'; id: string } | { t: 'activate'; uid: string } | { t: 'move'; uid: string; to: Band }
+  | { t: 'fire'; uid: string; weapon: Weapon; target: string } | { t: 'torp'; uid: string; mount: number } | { t: 'end' };
+export type GameEvent =
+  | { e: 'turn'; side: Side; round: number; resources: number } | { e: 'played'; side: Side; uid: string; id: string }
+  | { e: 'activated'; uid: string } | { e: 'moved'; uid: string; from: Band; to: Band }
+  | { e: 'hit'; uid: string; target: string; weapon: Weapon; dmg: number; base: number; mod: number }
+  | { e: 'miss'; uid: string; target: string; weapon: Weapon; roll: number; need: number } | { e: 'sunk'; uid: string } | { e: 'launched'; uid: string; count: number; salvo: string }
+  | { e: 'evaded'; target: string; roll: number; need: number } | { e: 'torpHit'; target: string; dmg: number }
+  | { e: 'holding'; side: Side; count: number } | { e: 'win'; side: Side; how: 'annihilation' | 'hold-long' };
+export type Rng = () => number;
+
+export const other = (s: Side): Side => (s === 'A' ? 'B' : 'A');
+export const dir = (s: Side) => (s === 'A' ? 1 : -1);
+export const ownLong = (s: Side): Band => (s === 'A' ? 0 : 3);
+export const enemyLong = (s: Side): Band => (s === 'A' ? 3 : 0);
+export const d6 = (rng: Rng) => 1 + Math.floor(rng() * 6);
+export const def = (s: State, u: Unit) => s.defs[u.id];
+const resourcesFor = (turn: number, round: number) => Math.min(RULES.MAX_RESOURCES, RULES.RESOURCE_CLOCK === 'turn' ? turn : round);
+
+export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number } = {}): State {
+  const map = Object.fromEntries(defs.map((d) => [d.id, d]));
+  for (const id of [...fleets.A, ...fleets.B]) if (!map[id]) throw new Error(`unknown ship ${id}`);
+  const first = opts.first ?? 'A';
+  const turn = opts.turn ?? 1; // start later (the tutorial skips the turns with nothing to buy); first player always opens
+  const round = Math.ceil(turn / 2);
+  return { defs: map, fac: { A: map[fleets.A[0]].fac, B: map[fleets.B[0]].fac }, turn, round, first, active: first,
+    resources: resourcesFor(turn, round), hand: { A: [...fleets.A], B: [...fleets.B] }, units: [], salvos: [], hold: { A: 0, B: 0 }, nextId: 1 };
+}
+
+// Damage of one battery on one target: floor(calibre / divisor) + PEN vs ARM, at least MIN_DAMAGE.
+export function damage(b: Battery, target: ShipDef) {
+  const base = Math.floor(b.calibre / RULES.CALIBRE_DIVISOR);
+  const mod = PEN_VS_ARM[b.pen][target.arm];
+  return { base, mod, dmg: Math.max(RULES.MIN_DAMAGE, base + mod) };
+}
+// Can this battery reach that band? Main reaches anything unless Short; secondary only the adjacent band.
+export function reaches(b: Battery | null, weapon: Weapon, from: number, to: number) {
+  if (!b) return false;
+  const d = Math.abs(from - to);
+  return weapon === 'main' && !b.short ? true : d === 1;
+}
+const enemyIn = (s: State, side: Side, band: number) => s.units.some((u) => u.side !== side && u.band === band);
+// Bands a unit may move to now (path may not enter or cross an enemy band).
+export function moveTargets(s: State, u: Unit): Band[] {
+  const out: Band[] = [];
+  const max = RULES.MOVE_BANDS(def(s, u).spd);
+  for (const step of [1, -1]) {
+    for (let k = 1; k <= max; k++) {
+      const b = u.band + step * k;
+      if (b < 0 || b > 3 || enemyIn(s, u.side, b)) break;
+      out.push(b as Band);
+    }
+  }
+  return out;
+}
+export const canActivate = (s: State, u: Unit) =>
+  u.side === s.active && !u.active && u.playedTurn !== s.turn && s.resources >= 1 && !s.winner;
+export const canPlay = (s: State, id: string) =>
+  !s.winner && s.hand[s.active].includes(id) && s.defs[id].cost <= s.resources &&
+  (RULES.DEPLOY_INTO_OCCUPIED_LONG || !enemyIn(s, s.active, ownLong(s.active)));
+const hasFired = (u: Unit) => u.fired.length > 0 || u.torpedoed;
+export const canMove = (s: State, u: Unit) => s.activeUid === u.uid && !u.moved && !hasFired(u);
+export const canFire = (s: State, u: Unit, w: Weapon, t: Unit) => {
+  const b = def(s, u)[w];
+  return s.activeUid === u.uid && !!b && !u.fired.includes(w) && t.side !== u.side && reaches(b, w, u.band, t.band) &&
+    (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
+};
+export const canTorp = (s: State, u: Unit, mount: number) =>
+  s.activeUid === u.uid && mount < def(s, u).mounts.length && !u.mountsUsed[mount] && u.mountTurn !== s.turn &&
+  (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
+
+// Every legal action right now. The UI and the bot both use this; the reducer enforces the same checks.
+export function legal(s: State): Action[] {
+  if (s.winner) return [];
+  const acts: Action[] = [];
+  for (const id of new Set(s.hand[s.active])) if (canPlay(s, id)) acts.push({ t: 'play', id });
+  for (const u of s.units.filter((x) => x.side === s.active)) {
+    if (canActivate(s, u)) acts.push({ t: 'activate', uid: u.uid });
+    if (canMove(s, u)) for (const to of moveTargets(s, u)) acts.push({ t: 'move', uid: u.uid, to });
+    for (const w of ['main', 'sec'] as Weapon[]) for (const t of s.units) if (canFire(s, u, w, t)) acts.push({ t: 'fire', uid: u.uid, weapon: w, target: t.uid });
+    def(s, u).mounts.forEach((_, m) => canTorp(s, u, m) && acts.push({ t: 'torp', uid: u.uid, mount: m }));
+  }
+  acts.push({ t: 'end' });
+  return acts;
+}
+
+const clone = (s: State): State => structuredClone(s);
+const unit = (s: State, uid: string) => {
+  const u = s.units.find((x) => x.uid === uid);
+  if (!u) throw new Error(`no unit ${uid}`);
+  return u;
+};
+function hurt(s: State, target: Unit, dmg: number, ev: GameEvent[]) {
+  target.hp -= dmg;
+  if (target.hp <= 0) {
+    s.units = s.units.filter((x) => x !== target);
+    ev.push({ e: 'sunk', uid: target.uid });
+    checkAnnihilation(s, ev);
+  }
+}
+function checkAnnihilation(s: State, ev: GameEvent[]) {
+  for (const side of ['A', 'B'] as Side[]) {
+    if (!s.winner && s.hand[side].length === 0 && !s.units.some((u) => u.side === side)) {
+      s.winner = { side: other(side), how: 'annihilation' };
+      ev.push({ e: 'win', side: other(side), how: 'annihilation' });
+    }
+  }
+}
+// A salvo moves one band; if it enters a band with enemy ships, each torpedo attacks the most valuable one there.
+function advanceSalvo(s: State, sv: Salvo, rng: Rng, ev: GameEvent[]) {
+  sv.band += dir(sv.side);
+  sv.travelLeft -= 1;
+  let left = sv.count;
+  while (left > 0 && sv.band >= 0 && sv.band <= 3 && !s.winner) {
+    const targets = s.units.filter((u) => u.side !== sv.side && u.band === sv.band).sort((a, b) => def(s, b).cost - def(s, a).cost);
+    if (!targets.length) break;
+    const t = targets[0];
+    const need = RULES.EVADE(def(s, t).spd);
+    const roll = d6(rng);
+    left -= 1;
+    if (roll >= need) { ev.push({ e: 'evaded', target: t.uid, roll, need }); continue; }
+    sv.count -= 1;
+    const dmg = 1 + Math.floor(rng() * RULES.TORPEDO_DAMAGE_DIE);
+    ev.push({ e: 'torpHit', target: t.uid, dmg });
+    hurt(s, t, dmg, ev);
+  }
+  if (sv.travelLeft <= 0 || sv.count <= 0 || sv.band < 0 || sv.band > 3) s.salvos = s.salvos.filter((x) => x !== sv);
+}
+
+export function apply(prev: State, a: Action, rng: Rng): { state: State; events: GameEvent[] } {
+  if (prev.winner) throw new Error('game over');
+  const s = clone(prev);
+  const ev: GameEvent[] = [];
+  const side = s.active;
+  switch (a.t) {
+    case 'play': {
+      if (!canPlay(s, a.id)) throw new Error(`cannot play ${a.id}`);
+      s.hand[side].splice(s.hand[side].indexOf(a.id), 1);
+      s.resources -= s.defs[a.id].cost;
+      const uid = `u${s.nextId++}`;
+      s.units.push({ uid, id: a.id, side, band: ownLong(side), hp: s.defs[a.id].hp, playedTurn: s.turn, active: false, moved: false,
+        fired: [], torpedoed: false, mountsUsed: s.defs[a.id].mounts.map(() => false), mountTurn: 0 });
+      ev.push({ e: 'played', side, uid, id: a.id });
+      break;
+    }
+    case 'activate': {
+      const u = unit(s, a.uid);
+      if (!canActivate(s, u)) throw new Error(`cannot activate ${a.uid}`);
+      s.resources -= 1;
+      u.active = true;
+      s.activeUid = u.uid;
+      ev.push({ e: 'activated', uid: u.uid });
+      break;
+    }
+    case 'move': {
+      const u = unit(s, a.uid);
+      if (!canMove(s, u) || !moveTargets(s, u).includes(a.to)) throw new Error(`cannot move ${a.uid} to ${a.to}`);
+      ev.push({ e: 'moved', uid: u.uid, from: u.band, to: a.to });
+      u.band = a.to;
+      u.moved = true;
+      break;
+    }
+    case 'fire': {
+      const u = unit(s, a.uid);
+      const t = unit(s, a.target);
+      if (!canFire(s, u, a.weapon, t)) throw new Error(`cannot fire ${a.weapon} at ${a.target}`);
+      u.fired.push(a.weapon);
+      if (RULES.GUN_HIT_ON > 1) {
+        const roll = d6(rng);
+        if (roll < RULES.GUN_HIT_ON) { ev.push({ e: 'miss', uid: u.uid, target: t.uid, weapon: a.weapon, roll, need: RULES.GUN_HIT_ON }); break; }
+      }
+      const { dmg, base, mod } = damage(def(s, u)[a.weapon]!, def(s, t));
+      ev.push({ e: 'hit', uid: u.uid, target: t.uid, weapon: a.weapon, dmg, base, mod });
+      hurt(s, t, dmg, ev);
+      break;
+    }
+    case 'torp': {
+      const u = unit(s, a.uid);
+      if (!canTorp(s, u, a.mount)) throw new Error(`cannot launch mount ${a.mount}`);
+      u.mountsUsed[a.mount] = true;
+      u.mountTurn = s.turn;
+      u.torpedoed = true;
+      const count = Math.ceil(def(s, u).mounts[a.mount] / RULES.TUBES_PER_TORPEDO);
+      const sv: Salvo = { id: `t${s.turn}-${u.uid}`, side, band: u.band, count, travelLeft: RULES.TORPEDO_TRAVEL };
+      s.salvos.push(sv);
+      ev.push({ e: 'launched', uid: u.uid, count, salvo: sv.id });
+      advanceSalvo(s, sv, rng, ev);
+      break;
+    }
+    case 'end': {
+      // Hold the enemy Long: counted at the end of the holder's own turn.
+      const holding = s.units.some((u) => u.side === side && u.band === enemyLong(side)) &&
+        !(RULES.HOLD_NEEDS_SOLE_CONTROL && enemyIn(s, side, enemyLong(side)));
+      s.hold[side] = holding ? s.hold[side] + 1 : 0;
+      if (holding) ev.push({ e: 'holding', side, count: s.hold[side] });
+      if (s.hold[side] >= RULES.HOLD_LONG_TURNS) {
+        s.winner = { side, how: 'hold-long' };
+        ev.push({ e: 'win', side, how: 'hold-long' });
+        break;
+      }
+      s.active = other(side);
+      s.turn += 1;
+      if (s.active === s.first) s.round += 1;
+      s.resources = resourcesFor(s.turn, s.round); // unspent resources are discarded
+      s.activeUid = undefined;
+      for (const u of s.units) Object.assign(u, { active: false, moved: false, fired: [], torpedoed: false });
+      ev.push({ e: 'turn', side: s.active, round: s.round, resources: s.resources });
+      for (const sv of s.salvos.filter((x) => x.side === s.active)) advanceSalvo(s, sv, rng, ev);
+      break;
+    }
+  }
+  return { state: s, events: ev };
+}
+
+// Scripted dice for the tutorial and for tests: returns values so that d6 gives the listed faces.
+export const scriptedDice = (faces: number[]): Rng => {
+  let i = 0;
+  return () => {
+    if (i >= faces.length) throw new Error('scripted dice ran out');
+    return (faces[i++] - 1) / 6 + 1e-9;
+  };
+};
+// Small seeded PRNG (mulberry32) for the bot simulation and free play.
+export const seeded = (seed: number): Rng => () => {
+  seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
