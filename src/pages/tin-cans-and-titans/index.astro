@@ -1,7 +1,7 @@
 ---
 import CardImg from '../../components/CardImg.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
-import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era } from '../../lib/cards';
+import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era, history } from '../../lib/cards';
 const navies = [...new Set(SHIPS.map(navy))].sort();
 const eras = [...new Set(SHIPS.map(era))].sort();
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
@@ -12,9 +12,9 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <p class="hero-line">A naval card game where every card is a real warship.</p>
     <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
     <div class="hero-fan" aria-hidden="true">
-      <img src="/images/cards/render/sm/hms-warspite.webp" alt="" width="480" height="670" />
-      <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" />
-      <img src="/images/cards/render/sm/uss-fletcher.webp" alt="" width="480" height="670" />
+      {['hms-warspite', 'yamato', 'uss-fletcher'].map((id) => (
+        <span class="t-tilt"><span class="t-tilt-card"><img src={`/images/cards/render/sm/${id}.webp`} alt="" width="480" height="670" /><span class="t-tilt-glare"></span></span></span>
+      ))}
     </div>
     <p class="dl"><a class="btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
   </header>
@@ -55,14 +55,30 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   <p class="count" id="count" aria-live="polite">{SHIPS.length + ABILITIES.length} of {SHIPS.length + ABILITIES.length} cards</p>
   <div class="card-grid" id="grid">
     {SHIPS.map((s) => (
-      <a class="card-tile" href={`/tin-cans-and-titans/${s.id}/`} data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
-        <span class="tilt tile-art"><CardImg img={s.id} alt={`${s.name} card`} lazy /><span class="glare" aria-hidden="true"></span></span>
-        <b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
-      </a>
+      // Ship tiles flip to a one-line fate teaser. The flip button and the links are siblings, never nested.
+      <div class="card-tile ship-tile" data-flipped="false" data-kind="ship" data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-navy={navy(s)} data-era={era(s)} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
+        <div class="t-tilt tile-art">
+          <div class="t-tilt-card">
+            <div class="tile-flipper">
+              <a class="tile-face tile-front" href={`/tin-cans-and-titans/${s.id}/`} tabindex="-1" aria-hidden="true"><CardImg img={s.id} alt="" lazy /></a>
+              <div class="tile-face tile-back" inert aria-hidden="true">
+                <span>Fate</span>
+                <p>{history(s.id)!.teaser}</p>
+                <a href={`/tin-cans-and-titans/${s.id}/?record=1`}>Service record →</a>
+              </div>
+            </div>
+            <span class="t-tilt-glare" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="tile-foot">
+          <a class="tile-name" href={`/tin-cans-and-titans/${s.id}/`}><b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small></a>
+          <button type="button" class="tile-flip" aria-pressed="false" aria-label={`Show ${s.name} fate`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg></button>
+        </div>
+      </div>
     ))}
     {ABILITIES.map((a) => (
       <a class="card-tile" href={`/tin-cans-and-titans/${a.id}/`} data-kind="ability" data-name={`${a.name} ${a.short}`.toLowerCase()}>
-        <span class="tilt tile-art"><CardImg img={`ability-${a.id}`} alt={`${a.name} ability card`} lazy /><span class="glare" aria-hidden="true"></span></span>
+        <span class="t-tilt tile-art"><span class="t-tilt-card"><CardImg img={`ability-${a.id}`} alt={`${a.name} ability card`} lazy /><span class="t-tilt-glare" aria-hidden="true"></span></span></span>
         <b>{a.name}</b><small>Ability card</small>
       </a>
     ))}
@@ -93,6 +109,18 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   <script>
     import { initTilt } from '../../scripts/tilt';
     initTilt();
+    // Ship tiles: the button flips the card; the hidden face is inert so focus and clicks never reach it.
+    for (const tile of document.querySelectorAll<HTMLElement>('#grid .ship-tile')) {
+      const btn = tile.querySelector<HTMLButtonElement>('.tile-flip')!;
+      const front = tile.querySelector<HTMLElement>('.tile-front')!, back = tile.querySelector<HTMLElement>('.tile-back')!;
+      btn.addEventListener('click', () => {
+        const on = tile.dataset.flipped !== 'true';
+        tile.dataset.flipped = String(on);
+        btn.setAttribute('aria-pressed', String(on));
+        front.inert = on; back.inert = !on;
+        back.setAttribute('aria-hidden', String(!on));
+      });
+    }
     const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
     const tiles = [...document.querySelectorAll<HTMLElement>('#grid .card-tile')];
     const apply = () => {
