@@ -1,0 +1,43 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { toShipDef } from '../src/lib/tct/units.ts';
+import { tutorialStart, STEPS } from '../src/lib/tct/tutorial.ts';
+import { parseSave, SAVE_KEY } from '../src/lib/tct/save.ts';
+
+const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
+const good = () => ({ v: 3, mode: 'free', game: tutorialStart(defs), step: 0, dice: 0, level: 'admiral', started: 1, log: ['x'] });
+
+test('a valid save of the current version restores', () => {
+  const s = parseSave(JSON.stringify(good()), defs);
+  assert.equal(s?.mode, 'free');
+  assert.equal(s?.game.turn, 3);
+});
+
+test('the save key is versioned, so saves from the old engine are never read', () => {
+  assert.notEqual(SAVE_KEY, 'tct-play-v2');
+});
+
+test('anything malformed, old or finished falls back to a new game (null), never throws', () => {
+  const bad: unknown[] = [
+    null, '', 'not json{', 'null', '42', '[]',
+    { ...good(), v: 2 },
+    { ...good(), game: { turn: 5 } },                       // old schema: no hand, no units
+    { ...good(), game: { ...tutorialStart(defs), hand: { A: ['no-such-ship'], B: [] } } },
+    { ...good(), game: { ...tutorialStart(defs), winner: { side: 'A', how: 'annihilation' } } },
+    { ...good(), mode: 'menu' },
+    { ...good(), mode: 'tutorial', step: STEPS.length },    // step out of range
+    { ...good(), mode: 'tutorial', step: -1 },
+    { ...good(), level: 'god' },
+    { ...good(), log: 'x' },
+  ];
+  for (const b of bad) {
+    const raw = typeof b === 'string' || b === null ? (b as string | null) : JSON.stringify(b);
+    assert.doesNotThrow(() => parseSave(raw, defs));
+    assert.equal(parseSave(raw, defs), null, `rejects ${String(raw).slice(0, 80)}`);
+  }
+});
+
+test('the tutorial is never resumed: it always starts clean', () => {
+  assert.equal(parseSave(JSON.stringify({ ...good(), mode: 'tutorial', step: 3 }), defs), null);
+});
