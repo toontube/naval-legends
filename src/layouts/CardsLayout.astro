@@ -63,14 +63,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .card-filters input,.card-filters select,.signup input,.signup button{font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}
 .count{font-family:var(--font-ui);font-size:.85rem;color:var(--text-muted)}
 .ship{display:grid;gap:20px}
-.tilt{--rx:0deg;--ry:0deg;--gx:50%;--gy:50%;position:relative;display:block;transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));transition:transform .35s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.tilt.tilting{transition:transform .08s linear}
-.glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.22),transparent 55%);mix-blend-mode:screen}
-.tilting>.glare{opacity:1}
-.tile-art{border-radius:6px;aspect-ratio:744/1039}.tile-art img{width:100%}
+/* Card hover tilt + glare (transitions-dev 19). JS in src/scripts/tilt.ts; mouse only. */
+.t-tilt{display:block;position:relative}
+.t-tilt-card{position:relative;display:block;border-radius:inherit;transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(var(--tilt-ry,0deg));transform-style:preserve-3d;transition:transform var(--tilt-return) var(--tilt-return-ease);will-change:transform}
+.t-tilt-card.is-tilting{transition:transform var(--tilt-follow) var(--tilt-follow-ease)}
+.t-tilt-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;mix-blend-mode:screen;transform:translateZ(1px);transition:opacity var(--tilt-glare-fade) var(--tilt-glare-ease);background:radial-gradient(circle 95px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.48),rgba(255,255,255,.06) 52%,rgba(255,255,255,0) 84%),radial-gradient(circle 200px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.22),rgba(255,255,255,.04) 58%,rgba(255,255,255,0) 78%)}
+.t-tilt.is-hover .t-tilt-glare{opacity:var(--tilt-glare-opacity)}
+/* Grid tiles. Size is fixed by aspect-ratio before images load (no shift). */
+.tile-art{border-radius:6px;aspect-ratio:744/1039}.tile-art .t-tilt-card{height:100%}.tile-art img{width:100%;height:100%}
+.tile-name{display:block;flex:1;min-width:0;text-decoration:none;color:var(--text-primary)!important}
+.tile-foot{display:flex;align-items:flex-start;gap:6px}
+.tile-flip{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-top:4px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-secondary);cursor:pointer;transition:color var(--duration-fast) var(--ease-smooth-out),border-color var(--duration-fast) var(--ease-smooth-out)}
+.tile-flip:hover,.tile-flip[aria-pressed=true]{color:var(--text-primary);border-color:var(--text-muted)}.tile-flip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tile-flip svg{width:18px;height:18px;transition:transform var(--duration-very-slow) var(--ease-smooth-out)}.tile-flip[aria-pressed=true] svg{transform:rotate(180deg)}
+.tile-flipper{position:absolute;inset:0;border-radius:inherit;transform-style:preserve-3d;transition:transform var(--duration-very-slow) var(--ease-smooth-out)}
+.ship-tile[data-flipped=true] .tile-flipper{transform:rotateY(180deg)}
+.tile-face{position:absolute;inset:0;display:block;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tile-back{transform:rotateY(180deg);box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:.8em;padding:12% 10%;font:clamp(.8rem,3.4vw,.95rem)/1.35 var(--font-ui);color:#e9dfc6;background:linear-gradient(180deg,#0f1d33,#0a1424);border:2px solid #b08d4a;box-shadow:inset 0 0 0 4px #0a1424,inset 0 0 0 5px rgba(176,141,74,.55)}
+.tile-back span{font-size:.72em;letter-spacing:.18em;text-transform:uppercase;color:#c9a75e}
+.tile-back p{margin:0;font:600 1.15em/1.3 var(--font-display);color:#f3ead4}
+.tile-back a{color:#e8c77a!important;text-underline-offset:3px;font-weight:500}.tile-back a:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
 .cv{max-width:420px;margin:0 auto;width:100%}
-.cv-card{transform-style:preserve-3d;aspect-ratio:744/1039;border-radius:14px;cursor:zoom-in}.cv-card:not(.tilting){transition:transform .5s cubic-bezier(.2,.7,.2,1)}
-.cv-card[data-flipped=true]{transform:perspective(900px) rotateX(var(--rx)) rotateY(calc(var(--ry) + 180deg));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.cv-card{aspect-ratio:744/1039;border-radius:14px;cursor:zoom-in}
+.cv-card[data-flipped=true]{transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(calc(var(--tilt-ry,0deg) + 180deg));transition:transform var(--duration-very-slow) var(--ease-smooth-out)}
+.cv-card.no-anim,.cv-card.no-anim *{transition:none!important}
 .cv-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
 .cv-face img{display:block;width:100%;height:100%}.cv-back{transform:rotateY(180deg)}
 .cv-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
@@ -89,10 +105,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .rec footer{margin-top:auto;font-size:.85em;color:#cfc4a8;border-top:1px solid rgba(176,141,74,.4);padding-top:.4em}.rec a{color:#e8c77a!important;text-underline-offset:2px}
 .rec a:focus-visible,.cv-actions button:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){
-  .tilt,.cv-card,.cv-card[data-flipped=true]{transition:none;transform:none}
-  .cv-face{backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity .25s linear}
-  .cv-back{transform:none;opacity:0}
-  .cv-card[data-flipped=true] .cv-back{opacity:1}.cv-card[data-flipped=true] .cv-front{opacity:0}
+  .t-tilt-card,.cv-card[data-flipped=true],.tile-flipper,.ship-tile[data-flipped=true] .tile-flipper,.tile-flip svg{transition:none!important;transform:none!important}
+  .t-tilt-glare{display:none}
+  .cv-face,.tile-face{backface-visibility:visible;-webkit-backface-visibility:visible;transition:opacity var(--duration-fast) var(--ease-smooth-out)}
+  .cv-back,.tile-back{transform:none;opacity:0}
+  .cv-card[data-flipped=true] .cv-back,.ship-tile[data-flipped=true] .tile-back{opacity:1}.cv-card[data-flipped=true] .cv-front,.ship-tile[data-flipped=true] .tile-front{opacity:0}
 }
 .stats{width:100%;border-collapse:collapse;font-family:var(--font-ui);font-size:.92rem}.stats th,.stats td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top}.stats th{color:var(--text-muted);font-weight:400;width:42%}
 .story{font-size:1.1rem;line-height:1.7}
@@ -123,8 +140,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .hero-link{font:1rem var(--font-ui);color:#eef1f4!important;text-underline-offset:3px}.hero .wordmark img,[data-theme=light] .hero .wordmark img{background:none;padding:0}
 .hero-fan{display:none}
 @media(min-width:900px){.hero{display:grid;grid-template-columns:1fr 340px;column-gap:24px}.hero>*:not(.hero-fan){grid-column:1}.hero-fan{display:block;grid-column:2;grid-row:1/6;position:relative;align-self:center;height:340px}
-.hero-fan img{position:absolute;top:24px;left:70px;width:160px;height:auto;border-radius:9px;box-shadow:0 16px 30px -12px rgba(0,0,0,.7);transform-origin:50% 120%}
-.hero-fan img:nth-child(1){transform:rotate(-12deg) translateX(-50px)}.hero-fan img:nth-child(3){transform:rotate(12deg) translateX(50px)}}
+.hero-fan .t-tilt{position:absolute;top:24px;left:70px;width:160px;aspect-ratio:480/670;border-radius:9px;transform-origin:50% 120%}
+.hero-fan .t-tilt-card{height:100%;box-shadow:0 16px 30px -12px rgba(0,0,0,.7)}.hero-fan img{display:block;width:100%;height:100%;border-radius:9px}
+.hero-fan .t-tilt:nth-child(1){transform:rotate(-12deg) translateX(-50px)}.hero-fan .t-tilt:nth-child(3){transform:rotate(12deg) translateX(50px)}}
 .hero-line{font:700 1.5rem/1.2 var(--font-display);margin:8px 0 4px}.hero-sub{color:#c3cbd3;max-width:56ch;margin:0 0 8px}
 .hero .btn-quiet{color:#eef1f4!important;border-color:rgba(255,255,255,.3)}
 @media(min-width:720px){.hero{margin:0 0 28px;border:1px solid var(--border);border-radius:14px;padding:36px 36px 30px}.hero-line{font-size:2rem}}
