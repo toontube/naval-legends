@@ -11,6 +11,10 @@
   padding: 0;
   box-sizing: border-box;
 }
+/* The reset above zeroes the UA margin:auto that centres a modal <dialog>; put it back. */
+dialog {
+  margin: auto;
+}
 
 /* Theme variables */
 :root {

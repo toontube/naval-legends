@@ -96,8 +96,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .cv-face img{display:block;width:100%;height:100%}.cv-back{transform:rotateY(180deg)}
 .cv-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .cv-actions button,.cv-dialog form button{font:500 .9rem var(--font-ui);min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer}
-.cv-dialog{border:0;padding:0;background:transparent;max-width:min(744px,94vw);max-height:94vh}.cv-dialog::backdrop{background:rgba(5,8,12,.85)}
-.cv-dialog img{display:block;width:100%;height:auto;max-height:88vh;object-fit:contain;border-radius:14px}.cv-dialog form{text-align:right;margin-bottom:8px}
+.cv-dialog{border:0;padding:0;background:transparent;max-width:min(744px,94vw);max-height:94vh;max-height:94dvh}.cv-dialog::backdrop{background:rgba(5,8,12,.85)}
+.cv-dialog img{display:block;width:100%;height:auto;max-height:88vh;max-height:calc(94dvh - 56px);object-fit:contain;border-radius:14px}.cv-dialog form{text-align:right;margin-bottom:8px}
 .cv-card[data-flipped=true]{cursor:default}
 .rec{box-sizing:border-box;display:flex;flex-direction:column;gap:.55em;padding:6% 7%;overflow-y:auto;font:clamp(.72rem,2.9vw,.86rem)/1.4 var(--font-ui);color:#e9dfc6;background:linear-gradient(180deg,#0f1d33,#0a1424);border:2px solid #b08d4a;box-shadow:inset 0 0 0 5px #0a1424,inset 0 0 0 6px rgba(176,141,74,.55),0 18px 40px -18px rgba(0,0,0,.6);text-align:left}
 .rec header{display:flex;flex-direction:column;border-bottom:1px solid rgba(176,141,74,.6);padding-bottom:.4em}
