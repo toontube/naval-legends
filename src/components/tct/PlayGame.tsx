@@ -7,6 +7,7 @@ import { STEPS, DICE, tutorialStart, sameAction } from '../../lib/tct/tutorial';
 import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
 import { actionLabel, eventText, BAND_NAME } from '../../lib/tct/describe';
 import { track } from '../../lib/tct/track';
+import { popsFrom, reachOf, type Pop } from '../../lib/tct/ui';
 import type { Line } from '../../lib/tct/persona';
 
 type Mode = 'menu' | 'setup' | 'tutorial' | 'free';
@@ -40,6 +41,17 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const gen = useRef(0); // bumped when a game is left, cancels a running Admiral script
   const fromTutorial = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  // What the last action did, straight from the engine's events: pops over the ships and one line in the dock.
+  const [fx, setFx] = useState<{ n: number; pops: Pop[]; text: string[] }>({ n: 0, pops: [], text: [] });
+  const root = useRef<HTMLDivElement>(null);
+  const wantFocus = useRef(false); // set when a screen or step opens; the next render focuses its main control
+  const navigated = useRef(false); // the menu only takes focus when the player came back to it, not on page load
+  useEffect(() => {
+    if (!wantFocus.current || !root.current) return;
+    const el = root.current.querySelector<HTMLElement>('[data-primary]:not(:disabled)')
+      ?? root.current.querySelector<HTMLElement>('.tct-dock button:not(:disabled)');
+    if (el) { wantFocus.current = false; el.focus({ preventScroll: true }); }
+  });
   useEffect(() => { gameRef.current = game; lock.current = false; }, [game]);
 
   // Restore a saved game once, after hydration (localStorage is browser only).
@@ -78,7 +90,9 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
       return null;
     }
     const text = r.events.map((e: GameEvent) => eventText(s, r.state, e, 'A')).filter(Boolean) as string[];
-    if (text.length) setLog((l) => [...text.reverse(), ...l].slice(0, 30));
+    setFx((f) => ({ n: f.n + 1, pops: popsFrom(r.events), text }));
+    if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
+    if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
     if (a.t === 'activate') setSel(a.uid);
     if (a.t === 'end') setSel(null);
     gameRef.current = r.state;
@@ -95,16 +109,32 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
     const y = cur?.you;
     if (y && 'uid' in y) setSel(y.uid);
   }, [cur]);
+  // Keep the selected ship on screen. On a phone the dock covers the bottom of the board, so leave room for it.
+  useEffect(() => {
+    const r = root.current;
+    if (!r || !sel) return;
+    const dock = r.querySelector<HTMLElement>('.tct-dock');
+    r.style.setProperty('--tct-dock-h', dock && getComputedStyle(dock).bottom === '0px' ? `${dock.offsetHeight}px` : '0px');
+    r.querySelector('.tct-unit.sel')?.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+  }, [sel, step, mode]);
 
   function startTutorial() {
     const entry = new URLSearchParams(location.search).get('from') ?? 'direct';
     gen.current++; lock.current = false; setBusy(false); setError(null);
     dice.current = 0; started.current = Date.now(); ended.current = false; fromTutorial.current = true;
-    setGame(tutorialStart(defs)); setStep(0); setLog([]); setSel(null); setMode('tutorial');
+    setGame(tutorialStart(defs)); setStep(0); setLog([]); setSel(null); setMode('tutorial'); setFx({ n: 0, pops: [], text: [] });
+    openBoard();
     track('tct_tutorial_start', { entry: entry.slice(0, 20) });
     track('tct_tutorial_step', { step: 1 });
   }
+  // A new game screen: bring the board under the nav and focus its first control.
+  function openBoard() {
+    navigated.current = true; wantFocus.current = true;
+    requestAnimationFrame(() => root.current?.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }));
+  }
+  function toMenu(m: 'menu' | 'setup') { navigated.current = true; setMode(m); }
   function nextStep() {
+    wantFocus.current = true;
     const n = step + 1;
     if (n >= STEPS.length) {
       track('tct_tutorial_complete', { seconds: Math.round((Date.now() - started.current) / 1000), skipped_steps: 0 });
@@ -121,12 +151,14 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null);
     ended.current = false; started.current = Date.now(); fromTutorial.current = false;
     setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
-    setLog([f === 'A' ? 'You move first. 1 resource.' : 'The Admiral moves first.']); setSel(null); setMode('free');
+    setLog([f === 'A' ? 'You move first. 1 resource.' : 'The Admiral moves first.']); setSel(null); setMode('free'); setFx({ n: 0, pops: [], text: [] });
+    openBoard();
   }
   function onPlayer(a: Action) {
     const g = gameRef.current;
     if (!g || lock.current || g.active !== 'A' || !allowed(a)) return;
     lock.current = true; // released when the new state renders
+    wantFocus.current = true;
     if (doAction(g, a) && mode === 'tutorial') nextStep();
   }
   // Admiral's scripted tutorial turn, one action at a time so the log reads like a turn.
@@ -166,7 +198,7 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   }, [game]);
 
   if (mode === 'menu' || mode === 'setup' || !game) {
-    return <Menu mode={mode} level={level} setLevel={setLevel} onTutorial={startTutorial} onSetup={() => setMode('setup')} onBack={() => setMode('menu')} onFree={startFree} />;
+    return <Menu mode={mode} focus={navigated.current} level={level} setLevel={setLevel} onTutorial={startTutorial} onSetup={() => toMenu('setup')} onBack={() => toMenu('menu')} onFree={startFree} />;
   }
 
   const you = game.units.filter((u) => u.side === 'A');
@@ -175,70 +207,101 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
   const playActs = acts.filter((a) => a.t === 'play');
   const line = cur ? lines[cur.line] : undefined;
   const yourTurn = game.active === 'A' && !game.winner;
+  const tut = mode === 'tutorial';
+  // Where the selected ship may go and what it may hit (in the tutorial: only what this step asks for).
+  const reach = reachOf(acts.filter(allowed), sel);
+  const canAct = (uid: string) => acts.some((a) => 'uid' in a && a.uid === uid && allowed(a));
+  // The one control a keyboard or gamepad player lands on when this screen or turn opens.
+  const firstShip = you.find((u) => u.uid !== sel && canAct(u.uid));
+  const firstCard = playActs.find(allowed);
+  const primary = tut ? 'step'
+    : unitActs.some(allowed) ? 'act'
+    : firstShip ? `ship:${firstShip.uid}`
+    : firstCard && firstCard.t === 'play' ? `card:${firstCard.id}` : 'end';
+  const leave = (m: 'menu' | 'setup') => { gen.current++; setBusy(false); try { localStorage.removeItem(KEY); } catch { /* ignore */ } setError(null); setGame(null); toMenu(m); };
+  const onKey = (e: React.KeyboardEvent) => { if (e.key === 'Escape' && sel && !tut) { setSel(null); wantFocus.current = true; } };
 
   return (
-    <div className="tct" data-mode={mode}>
-      {error && <p className="tct-error" role="alert">{error} <button className="tct-btn" onClick={() => { gen.current++; try { localStorage.removeItem(KEY); } catch { /* ignore */ } setError(null); setMode('menu'); setGame(null); }}>Back to the menu</button></p>}
-      <div className="tct-status" role="status">
+    <div className="tct" data-mode={mode} ref={root} onKeyDown={onKey}>
+      {error && <p className="tct-error" role="alert">{error} <button className="tct-btn" data-primary onClick={() => leave('menu')}>Back to the menu</button></p>}
+      <div className="tct-status">
         <span><b>{yourTurn ? 'Your turn' : game.winner ? 'Battle over' : "Admiral's turn"}</b></span>
         <span>Turn {game.turn}</span>
-        <span aria-label={`${yourTurn ? game.resources : 0} resources left`}>Resources <b>{yourTurn ? game.resources : '-'}</b></span>
-        {game.hold.A > 0 && <span className="tct-warn">You hold the enemy Long {game.hold.A}/2</span>}
-        {game.hold.B > 0 && <span className="tct-warn">The Admiral holds your Long {game.hold.B}/2</span>}
+        <span>Resources <b>{yourTurn ? game.resources : '-'}</b></span>
+        {game.hold.A > 0 && <span className="tct-warn"><span aria-hidden="true">⚑ </span>You hold the enemy Long {game.hold.A}/2</span>}
+        {game.hold.B > 0 && <span className="tct-warn"><span aria-hidden="true">⚠ </span>The Admiral holds your Long {game.hold.B}/2</span>}
       </div>
 
-      {line && (
-        <section className="tct-speech" aria-live="polite" aria-label={`${line.speaker} says`}>
-          <div className="tct-avatar" aria-hidden="true">{line.speaker === 'Drach' ? 'D' : 'A'}</div>
-          <div>
-            <p className="tct-speaker">{line.speaker} {line.pending && <span className="tct-pending">Pending Drach approval</span>}</p>
-            <p>{line.text}</p>
-            <div className="tct-row">
-              {cur?.admiral && <button className="tct-btn primary" onClick={runAdmiralScript} disabled={busy}>{busy ? 'The Admiral is playing...' : 'Continue'}</button>}
-              {!cur?.admiral && !cur?.you && <button className="tct-btn primary" onClick={nextStep}>{step === STEPS.length - 1 ? 'Play on' : 'Continue'}</button>}
-              <span className="tct-step">Step {step + 1} of {STEPS.length}</span>
-              <button className="tct-btn ghost" onClick={() => { gen.current++; setBusy(false); setMode('setup'); setGame(null); }}>Skip tutorial</button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <div className="tct-board" aria-label="Rangebands">
-        {([3, 2, 1, 0] as const).map((b) => (
-          <section key={b} className={`tct-band ${b >= 2 ? 'enemy' : 'own'}`} aria-label={BAND_NAME[b]}>
-            <h3>{BAND_NAME[b]}</h3>
-            <div className="tct-units">
-              {game.units.filter((u) => u.band === b).map((u) => (
-                <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} onSelect={() => setSel(u.uid)}
-                  target={acts.find((a) => a.t === 'fire' && a.target === u.uid && a.uid === sel && allowed(a))} onFire={onPlayer} />
-              ))}
-              {game.salvos.filter((v) => v.band === b).map((v) => (
-                <span key={v.id} className={`tct-salvo ${v.side === 'A' ? 'own' : 'enemy'}`}>{v.side === 'A' ? 'Your' : 'Enemy'} torpedoes x{v.count}</span>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
-
-      {game.winner ? (
-        <WinPanel won={game.winner.side === 'A'} how={game.winner.how} turns={Math.ceil(game.turn / 2)} ksUrl={ksUrl}
-          onRematch={() => setMode('setup')} onTutorial={startTutorial} />
-      ) : (
-        <div className="tct-controls">
-          <section aria-label="Selected ship" className="tct-panel">
-            {selUnit ? (
-              <>
-                <h3>{game.defs[selUnit.id].name} <small>{selUnit.side === 'A' ? 'yours' : 'enemy'}, {selUnit.hp}/{game.defs[selUnit.id].hp} health, SPD {game.defs[selUnit.id].spd}</small></h3>
-                {selUnit.side === 'A' && unitActs.length === 0 && <p className="tct-hint">{selUnit.playedTurn === game.turn ? 'Arrived this turn: it can act next turn.' : selUnit.active ? 'Done for this turn.' : yourTurn ? 'Not enough resources to activate.' : 'Wait for your turn.'}</p>}
-                <div className="tct-row wrap">
-                  {unitActs.map((a) => (
-                    <button key={JSON.stringify(a)} className={`tct-btn ${mode === 'tutorial' && allowed(a) ? 'primary pulse' : ''}`} disabled={!allowed(a)} onClick={() => onPlayer(a)}>{actionLabel(game, a)}</button>
+      <div className="tct-main">
+        <div className="tct-board" role="group" aria-label="Rangebands, enemy side at the top">
+          {([3, 2, 1, 0] as const).map((b) => {
+            const canMove = reach.bands.includes(b);
+            return (
+              <section key={b} className={`tct-band ${b >= 2 ? 'enemy' : 'own'} ${canMove ? 'reach' : ''}`} aria-label={`${BAND_NAME[b]}${canMove ? ', the selected ship can move here' : ''}`}>
+                <h3>{BAND_NAME[b]}{canMove && <span className="tct-reach-tag"> · can move here</span>}</h3>
+                <div className="tct-units">
+                  {game.units.filter((u) => u.band === b).map((u) => (
+                    <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} pops={fx.pops} popKey={fx.n}
+                      ready={u.side === 'A' && yourTurn && canAct(u.uid)} primary={primary === `ship:${u.uid}`}
+                      onSelect={() => { setSel(u.uid); if (u.side === 'A') wantFocus.current = true; }}
+                      target={reach.targets.includes(u.uid) ? acts.find((a) => a.t === 'fire' && a.target === u.uid && a.uid === sel && allowed(a)) : undefined} onFire={onPlayer} />
+                  ))}
+                  {game.salvos.filter((v) => v.band === b).map((v) => (
+                    <span key={v.id} className={`tct-salvo ${v.side === 'A' ? 'own' : 'enemy'}`}>{v.side === 'A' ? 'Your' : 'Enemy'} torpedoes x{v.count}</span>
                   ))}
                 </div>
-              </>
-            ) : <p className="tct-hint">{you.length ? 'Select one of your ships to act with it.' : 'Play a ship from your hand.'}</p>}
-          </section>
-          <section aria-label="Your hand" className="tct-panel">
+              </section>
+            );
+          })}
+        </div>
+
+        {!game.winner && (
+          <aside className="tct-dock" aria-label="Orders">
+            <p className="tct-result" aria-live="polite">{fx.text.join(' ')}</p>
+            {line && (
+              <section className="tct-speech" aria-label={`${line.speaker} says`}>
+                <div className="tct-avatar" aria-hidden="true">{line.speaker === 'Drach' ? 'D' : 'A'}</div>
+                <div>
+                  <p className="tct-speaker">{line.speaker} {line.pending && <span className="tct-pending">Pending Drach approval</span>} <span className="tct-step">Step {step + 1} of {STEPS.length}</span>
+                    <button className="tct-btn ghost tct-skip" onClick={() => leave('setup')}>Skip tutorial</button></p>
+                  <p aria-live="polite">{line.text}</p>
+                  <div className="tct-row wrap">
+                    {cur?.you && <button className="tct-btn primary" data-primary disabled={busy || !yourTurn} onClick={() => onPlayer(cur.you!)}>{actionLabel(game, cur.you)}</button>}
+                    {cur?.admiral && <button className="tct-btn primary" data-primary onClick={runAdmiralScript} disabled={busy}>{busy ? 'The Admiral is playing...' : 'Continue'}</button>}
+                    {!cur?.admiral && !cur?.you && <button className="tct-btn primary" data-primary onClick={nextStep}>{step === STEPS.length - 1 ? 'Play on' : 'Continue'}</button>}
+                  </div>
+                </div>
+              </section>
+            )}
+            {!tut && (
+              <section aria-label="Selected ship" className="tct-command">
+                {selUnit ? (
+                  <>
+                    <h3>{game.defs[selUnit.id].name} <small>{selUnit.side === 'A' ? 'yours' : 'enemy'}, {selUnit.hp}/{game.defs[selUnit.id].hp} health, SPD {game.defs[selUnit.id].spd}</small></h3>
+                    {selUnit.side === 'A' && unitActs.length === 0 && <p className="tct-hint">{selUnit.playedTurn === game.turn ? 'Arrived this turn: it can act next turn.' : selUnit.active ? 'Done for this turn.' : yourTurn ? 'Not enough resources to activate.' : 'Wait for your turn.'}</p>}
+                    {unitActs.length > 0 && <div className="tct-row wrap">
+                      {unitActs.map((a, i) => (
+                        <button key={JSON.stringify(a)} className={`tct-btn ${i === 0 ? 'primary' : ''}`} data-primary={primary === 'act' && i === 0 ? '' : undefined} onClick={() => onPlayer(a)}>{actionLabel(game, a)}</button>
+                      ))}
+                    </div>}
+                  </>
+                ) : <p className="tct-hint">{you.length ? 'Select one of your ships to act with it.' : 'Play a ship from your hand.'}</p>}
+                <div className="tct-row wrap">
+                  <button className="tct-btn" data-primary={primary === 'end' ? '' : undefined} disabled={!yourTurn || busy} onClick={() => onPlayer({ t: 'end' })}>End turn</button>
+                  <button className="tct-btn ghost" onClick={() => { if (confirm('Leave this battle?')) leave('menu'); }}>New battle</button>
+                </div>
+              </section>
+            )}
+          </aside>
+        )}
+
+        {game.winner && (
+          <WinPanel won={game.winner.side === 'A'} how={game.winner.how} turns={Math.ceil(game.turn / 2)} ksUrl={ksUrl}
+            onRematch={() => leave('setup')} onTutorial={startTutorial} />
+        )}
+
+        {!game.winner && (
+          <section aria-label="Your hand" className="tct-panel tct-handbox">
             <h3>Your hand</h3>
             <div className="tct-hand">
               {game.hand.A.length === 0 && <p className="tct-hint">Empty: your whole fleet is at sea.</p>}
@@ -246,54 +309,64 @@ export default function PlayGame({ defs, lines, ksUrl = null }: Props) {
                 const a = playActs.find((p) => p.t === 'play' && p.id === id);
                 const ok = !!a && allowed(a);
                 return (
-                  <button key={id} className={`tct-card ${ok && mode === 'tutorial' ? 'pulse' : ''}`} disabled={!ok} onClick={() => a && onPlayer(a)}
-                    aria-label={`Play ${game.defs[id].name}, cost ${game.defs[id].cost}`}>
+                  <button key={id} className={`tct-card ${ok && tut ? 'pulse' : ''}`} disabled={!ok} onClick={() => a && onPlayer(a)}
+                    data-primary={primary === `card:${id}` ? '' : undefined} aria-label={`Play ${game.defs[id].name}, cost ${game.defs[id].cost}`}>
                     <img src={img(id)} alt="" width={96} height={134} loading="lazy" />
                     <span>{game.defs[id].name}<br /><small>Cost {game.defs[id].cost}</small></span>
                   </button>
                 );
               })}
             </div>
-            <div className="tct-row">
-              <button className={`tct-btn ${mode === 'tutorial' && cur?.you?.t === 'end' ? 'primary pulse' : ''}`} disabled={!yourTurn || busy || !allowed({ t: 'end' })} onClick={() => onPlayer({ t: 'end' })}>End turn</button>
-              {mode === 'free' && <button className="tct-btn ghost" onClick={() => { if (confirm('Leave this battle?')) { try { localStorage.removeItem(KEY); } catch { /* ignore */ } setMode('menu'); setGame(null); } }}>New battle</button>}
-            </div>
           </section>
-        </div>
-      )}
+        )}
 
-      <section className="tct-log" aria-label="Battle log">
-        <h3>Battle log</h3>
-        <ol aria-live="polite">{log.slice(0, 8).map((l, i) => <li key={`${log.length}-${i}`}>{l}</li>)}</ol>
-      </section>
+        <section className="tct-log" aria-label="Battle log">
+          <h3>Battle log</h3>
+          <ol>{log.slice(0, 8).map((l, i) => <li key={`${log.length}-${i}`}>{l}</li>)}</ol>
+        </section>
+      </div>
     </div>
   );
 }
 
-function UnitToken({ s, u, selected, onSelect, target, onFire }: { s: State; u: Unit; selected: boolean; onSelect: () => void; target?: Action; onFire: (a: Action) => void }) {
+function UnitToken({ s, u, selected, ready, primary, pops, popKey, onSelect, target, onFire }: {
+  s: State; u: Unit; selected: boolean; ready: boolean; primary: boolean; pops: Pop[]; popKey: number; onSelect: () => void; target?: Action; onFire: (a: Action) => void;
+}) {
   const d = s.defs[u.id];
   const pct = Math.max(0, (u.hp / d.hp) * 100);
+  const mine = pops.filter((p) => p.uid === u.uid);
+  const own = u.side === 'A';
   return (
-    <div className={`tct-unit ${u.side === 'A' ? 'own' : 'enemy'} ${selected ? 'sel' : ''}`}>
-      <button className="tct-unit-btn" onClick={onSelect} aria-pressed={selected} aria-label={`${d.name}, ${u.side === 'A' ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}`}>
+    <div className={`tct-unit ${own ? 'own' : 'enemy'} ${selected ? 'sel' : ''} ${target ? 'tgt' : ''}`}>
+      <button className="tct-unit-btn" onClick={onSelect} aria-pressed={selected} data-primary={primary ? '' : undefined}
+        aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${target ? ', in range' : ''}`}>
+        <span className="tct-side" aria-hidden="true">{selected ? '▶ Selected' : own ? 'Yours' : 'Enemy'}</span>
         <img src={img(u.id)} alt="" width={72} height={100} />
         <span className="tct-name">{d.name}</span>
         <span className="tct-hp" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
-        <span className="tct-hpnum">{u.hp}/{d.hp}{u.active ? ' · active' : ''}</span>
+        <span className="tct-hpnum" aria-hidden="true">{u.hp}/{d.hp}{u.active ? ' · active' : ready ? ' · ready' : ''}</span>
+        {mine.length > 0 && <span key={popKey} className={`tct-pop ${mine[mine.length - 1].kind}`} aria-hidden="true">{mine.map((p) => p.text).join(' ')}</span>}
       </button>
-      {target && <button className="tct-btn fire" onClick={() => onFire(target)}>Fire {target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main'}</button>}
+      {target && <button className="tct-btn fire" onClick={() => onFire(target)}><span aria-hidden="true">⌖ </span>Fire {target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main'}</button>}
     </div>
   );
 }
 
-function Menu({ mode, level, setLevel, onTutorial, onSetup, onBack, onFree }: {
-  mode: Mode; level: Level; setLevel: (l: Level) => void; onTutorial: () => void; onSetup: () => void; onBack: () => void; onFree: (f: Faction, first: 'A' | 'B' | 'random') => void;
+function Menu({ mode, focus, level, setLevel, onTutorial, onSetup, onBack, onFree }: {
+  mode: Mode; focus: boolean; level: Level; setLevel: (l: Level) => void; onTutorial: () => void; onSetup: () => void; onBack: () => void; onFree: (f: Faction, first: 'A' | 'B' | 'random') => void;
 }) {
   const [fac, setFac] = useState<Faction>('Allied');
   const [first, setFirst] = useState<'A' | 'B' | 'random'>('random');
+  const box = useRef<HTMLDivElement & HTMLFormElement>(null);
+  // Each menu screen focuses its first control when the player arrives (not on page load, which would steal focus).
+  useEffect(() => {
+    if (!focus) return;
+    box.current?.querySelector<HTMLElement>('input:checked, button')?.focus({ preventScroll: true });
+    box.current?.scrollIntoView({ block: 'nearest' });
+  }, [mode, focus]);
   if (mode !== 'setup') {
     return (
-      <div className="tct tct-menu">
+      <div className="tct tct-menu" ref={box}>
         <div className="tct-row wrap">
           <button className="tct-btn primary big" onClick={onTutorial}>Start the tutorial <small>about 5 minutes</small></button>
           <button className="tct-btn big" onClick={onSetup}>Free battle vs the Admiral</button>
@@ -303,7 +376,7 @@ function Menu({ mode, level, setLevel, onTutorial, onSetup, onBack, onFree }: {
     );
   }
   return (
-    <form className="tct tct-menu" onSubmit={(e) => { e.preventDefault(); onFree(fac, first); }}>
+    <form className="tct tct-menu" ref={box} onSubmit={(e) => { e.preventDefault(); onFree(fac, first); }} onKeyDown={(e) => { if (e.key === 'Escape') onBack(); }}>
       <fieldset><legend>Your fleet</legend>
         {(['Allied', 'Axis'] as Faction[]).map((f) => <label key={f}><input type="radio" name="fac" checked={fac === f} onChange={() => setFac(f)} /> {f} <small>({QUICKSTART[f].length} ships)</small></label>)}
       </fieldset>
@@ -322,8 +395,8 @@ function Menu({ mode, level, setLevel, onTutorial, onSetup, onBack, onFree }: {
 function WinPanel({ won, how, turns, ksUrl, onRematch, onTutorial }: { won: boolean; how: string; turns: number; ksUrl: string | null; onRematch: () => void; onTutorial: () => void }) {
   const [email, setEmail] = useState('');
   const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle');
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
+  const ref = useRef<HTMLButtonElement>(null);
+  useEffect(() => ref.current?.focus({ preventScroll: true }), []); // the end screen opens on its main choice
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setState('sending');
@@ -336,10 +409,10 @@ function WinPanel({ won, how, turns, ksUrl, onRematch, onTutorial }: { won: bool
   }
   return (
     <section className="tct-win" aria-labelledby="tct-win-h">
-      <h2 id="tct-win-h" ref={ref} tabIndex={-1}>{won ? 'You beat the Admiral.' : 'The Admiral wins this time.'}</h2>
-      <p>{how === 'hold-long' ? (won ? 'You held the enemy Long band' : 'The Admiral held your Long band') : (won ? 'You sank the whole enemy fleet' : 'The Admiral sank your whole fleet')} after {turns} turns each.</p>
+      <h2 id="tct-win-h">{won ? 'You beat the Admiral.' : 'The Admiral wins this time.'}</h2>
+      <p id="tct-win-p">{how === 'hold-long' ? (won ? 'You held the enemy Long band' : 'The Admiral held your Long band') : (won ? 'You sank the whole enemy fleet' : 'The Admiral sank your whole fleet')} after {turns} turns each.</p>
       <div className="tct-row wrap">
-        <button className="tct-btn primary" onClick={onRematch}>{won ? 'Play again' : 'Rematch'}</button>
+        <button className="tct-btn primary" ref={ref} aria-describedby="tct-win-h tct-win-p" onClick={onRematch}>{won ? 'Play again' : 'Rematch'}</button>
         <button className="tct-btn ghost" onClick={onTutorial}>Replay the tutorial</button>
         {ksUrl && <a className="tct-btn" href={ksUrl} onClick={() => track('tct_ks_click', { context: won ? 'win' : 'loss' })}>Follow on Kickstarter</a>}
       </div>
