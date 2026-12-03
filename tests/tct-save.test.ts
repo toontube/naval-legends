@@ -11,7 +11,7 @@ const good = () => ({ v: 3, mode: 'free', game: tutorialStart(defs), step: 0, di
 test('a valid save of the current version restores', () => {
   const s = parseSave(JSON.stringify(good()), defs);
   assert.equal(s?.mode, 'free');
-  assert.equal(s?.game.turn, 3);
+  assert.equal(s?.game.turn, tutorialStart(defs).turn);
 });
 
 test('the save key is versioned, so saves from the old engine are never read', () => {

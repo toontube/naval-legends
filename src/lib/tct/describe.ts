@@ -1,5 +1,5 @@
 // Plain-language text for actions and events, shared by the UI log and the action buttons.
-import type { Action, GameEvent, State } from './engine.ts';
+import { legal, type Action, type GameEvent, type State } from './engine.ts';
 export const BAND_NAME = ['your Long', 'your Short', 'enemy Short', 'enemy Long'] as const;
 const nm = (s: State, uid: string) => {
   const u = s.units.find((x) => x.uid === uid);
@@ -36,4 +36,12 @@ export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 
     case 'win': return e.side === you ? 'You win!' : 'The Admiral wins.';
     default: return null;
   }
+}
+
+// What to do next when no ship is selected. Built from the legal actions, so it never asks for an impossible move.
+export function turnHint(s: State): { text: string; endTurn: boolean } {
+  const acts = legal(s);
+  if (acts.some((a) => a.t === 'activate')) return { text: 'Select one of your ships to act with it.', endTurn: false };
+  if (acts.some((a) => a.t === 'play')) return { text: 'Play a ship from your hand.', endTurn: false };
+  return { text: 'Not enough resources. End your turn to gain more.', endTurn: true };
 }
