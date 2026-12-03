@@ -1,0 +1,328 @@
+[
+ {
+  "id": "uss-iowa",
+  "name": "USS IOWA",
+  "fac": "Allied",
+  "flag": "us",
+  "cls": "Iowa-class battleship",
+  "fit": "1943",
+  "kn": 33,
+  "fl_t": 58460,
+  "belt": 307,
+  "tds": "H",
+  "aa": 4,
+  "main": [
+   9,
+   16,
+   "U"
+  ],
+  "sec": [
+   20,
+   5,
+   "S"
+  ],
+  "torp": "",
+  "ab": [
+   "Advanced Radar",
+   "Spotter Aircraft"
+  ],
+  "art": "iowa",
+  "spd": 6,
+  "hp": 15,
+  "arm": "VH",
+  "cost": 8,
+  "ac": "VL",
+  "main_txt": [
+   "U",
+   "9 x 16\" (VH)"
+  ],
+  "sec_txt": [
+   "S",
+   "20 x 5\" (L)"
+  ]
+ },
+ {
+  "id": "hms-warspite",
+  "name": "HMS WARSPITE",
+  "fac": "Allied",
+  "flag": "uk",
+  "cls": "Queen Elizabeth-class battleship",
+  "fit": "1937 refit",
+  "kn": 23,
+  "fl_t": 33790,
+  "belt": 330,
+  "tds": "M",
+  "aa": 2,
+  "main": [
+   8,
+   15,
+   "VL"
+  ],
+  "sec": [
+   8,
+   6,
+   "M"
+  ],
+  "torp": "",
+  "ab": [
+   "Spotter Aircraft"
+  ],
+  "art": "warspite",
+  "spd": 4,
+  "hp": 12,
+  "arm": "VH",
+  "cost": 7,
+  "ac": "M",
+  "main_txt": [
+   "VL",
+   "8 x 15\" (VH)"
+  ],
+  "sec_txt": [
+   "M",
+   "8 x 6\" (M)"
+  ]
+ },
+ {
+  "id": "hms-belfast",
+  "name": "HMS BELFAST",
+  "fac": "Allied",
+  "flag": "uk",
+  "cls": "Town-class light cruiser",
+  "fit": "1942 refit",
+  "kn": 32,
+  "fl_t": 14900,
+  "belt": 114,
+  "tds": "L",
+  "aa": 3,
+  "main": [
+   12,
+   6,
+   "L"
+  ],
+  "sec": [
+   12,
+   4,
+   "S"
+  ],
+  "torp": "3P, 3S",
+  "ab": [
+   "Radar"
+  ],
+  "art": "belfast",
+  "spd": 6,
+  "hp": 8,
+  "arm": "M",
+  "cost": 5,
+  "ac": "M",
+  "main_txt": [
+   "L",
+   "12 x 6\" (M)"
+  ],
+  "sec_txt": [
+   "S",
+   "12 x 4\" (VL)"
+  ]
+ },
+ {
+  "id": "uss-fletcher",
+  "name": "USS FLETCHER",
+  "fac": "Allied",
+  "flag": "us",
+  "cls": "Fletcher-class destroyer",
+  "fit": "1942",
+  "kn": 36,
+  "fl_t": 2971,
+  "belt": 0,
+  "tds": "-",
+  "aa": 2,
+  "main": [
+   5,
+   5,
+   "M"
+  ],
+  "sec": null,
+  "torp": "10",
+  "ab": [
+   "Radar",
+   "Smokescreen",
+   "Sonar"
+  ],
+  "art": "fletcher",
+  "spd": 7,
+  "hp": 3,
+  "arm": "VL",
+  "cost": 3,
+  "ac": "S",
+  "main_txt": [
+   "M",
+   "5 x 5\" (L)"
+  ],
+  "sec_txt": [
+   "",
+   "None"
+  ]
+ },
+ {
+  "id": "bismarck",
+  "name": "BISMARCK",
+  "fac": "Axis",
+  "flag": "de",
+  "cls": "Bismarck-class battleship",
+  "fit": "1941",
+  "kn": 30,
+  "fl_t": 50300,
+  "belt": 320,
+  "tds": "H",
+  "aa": 2,
+  "main": [
+   8,
+   15,
+   "VL"
+  ],
+  "sec": [
+   12,
+   5.9,
+   "M"
+  ],
+  "torp": "",
+  "ab": [
+   "Radar",
+   "Spotter Aircraft"
+  ],
+  "art": "bismarck",
+  "spd": 6,
+  "hp": 14,
+  "arm": "VH",
+  "cost": 8,
+  "ac": "L",
+  "main_txt": [
+   "VL",
+   "8 x 15\" (VH)"
+  ],
+  "sec_txt": [
+   "M",
+   "12 x 5.9\" (M)"
+  ]
+ },
+ {
+  "id": "yamato",
+  "name": "YAMATO",
+  "fac": "Axis",
+  "flag": "jp",
+  "cls": "Yamato-class battleship",
+  "fit": "1941 as built",
+  "kn": 27,
+  "fl_t": 71659,
+  "belt": 410,
+  "tds": "H",
+  "aa": 1,
+  "main": [
+   9,
+   18.1,
+   "U"
+  ],
+  "sec": [
+   12,
+   6.1,
+   "M"
+  ],
+  "torp": "",
+  "ab": [
+   "Spotter Aircraft"
+  ],
+  "art": "yamato",
+  "spd": 5,
+  "hp": 17,
+  "arm": "UH",
+  "cost": 9,
+  "ac": "L",
+  "main_txt": [
+   "U",
+   "9 x 18.1\" (UH)"
+  ],
+  "sec_txt": [
+   "M",
+   "12 x 6.1\" (M)"
+  ]
+ },
+ {
+  "id": "prinz-eugen",
+  "name": "PRINZ EUGEN",
+  "fac": "Axis",
+  "flag": "de",
+  "cls": "Admiral Hipper-class heavy cruiser",
+  "fit": "1941",
+  "kn": 32,
+  "fl_t": 19050,
+  "belt": 80,
+  "tds": "L",
+  "aa": 2,
+  "main": [
+   8,
+   8,
+   "L"
+  ],
+  "sec": [
+   12,
+   4.1,
+   "S"
+  ],
+  "torp": "6P, 6S",
+  "ab": [
+   "Radar",
+   "Spotter Aircraft"
+  ],
+  "art": "prinz-eugen",
+  "spd": 6,
+  "hp": 9,
+  "arm": "M",
+  "cost": 5,
+  "ac": "M",
+  "main_txt": [
+   "L",
+   "8 x 8\" (H)"
+  ],
+  "sec_txt": [
+   "S",
+   "12 x 4.1\" (VL)"
+  ]
+ },
+ {
+  "id": "yukikaze",
+  "name": "YUKIKAZE",
+  "fac": "Axis",
+  "flag": "jp",
+  "cls": "Kagero-class destroyer",
+  "fit": "1943 refit",
+  "kn": 35.5,
+  "fl_t": 2530,
+  "belt": 0,
+  "tds": "-",
+  "aa": 1,
+  "main": [
+   6,
+   5,
+   "M"
+  ],
+  "sec": null,
+  "torp": "8",
+  "ab": [
+   "Night-Fighting",
+   "Radar"
+  ],
+  "art": "yukikaze",
+  "spd": 7,
+  "hp": 3,
+  "arm": "VL",
+  "cost": 3,
+  "ac": "S",
+  "main_txt": [
+   "M",
+   "6 x 5\" (L)"
+  ],
+  "sec_txt": [
+   "",
+   "None"
+  ]
+ }
+]

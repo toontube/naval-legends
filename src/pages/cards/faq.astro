@@ -1,0 +1,15 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+const faq = [
+  ['Is the game out?', 'Not yet. This is an early preview. Sign up on the cards page to hear when it launches.'],
+  ['Are the stats real?', 'They come from the real ship: gun calibre, armour belt, top speed and displacement, turned into game values.'],
+  ['Are the stories true?', 'Yes. Each story was checked against its sources before it went on a card.'],
+  ['Where are the photos from?', 'Public domain photos on Wikimedia Commons. Each ship page names the source and licence.'],
+  ["What is Drachinifel's role?", 'Drachinifel is our partner on the game. Each ship page has a spot reserved for his video.'],
+  ['Is there a print and play version?', 'Not yet. It is planned once the rules are final.'],
+];
+---
+<CardsLayout title="FAQ" description="Questions about NAVAL DUEL." tab="faq">
+  <h1>FAQ</h1>
+  {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+</CardsLayout>

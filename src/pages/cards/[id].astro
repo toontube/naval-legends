@@ -1,0 +1,32 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { SHIPS, story, photo, statRows, type Ship } from '../../lib/cards';
+export function getStaticPaths() {
+  return SHIPS.map((ship) => {
+    if (!story(ship.id) || !photo(ship.art)) throw new Error(`missing story or photo credit for ${ship.id}`);
+    return { params: { id: ship.id }, props: { ship } };
+  });
+}
+const { ship } = Astro.props as { ship: Ship };
+const p = photo(ship.art);
+---
+<CardsLayout title={ship.name} description={`${ship.name}, ${ship.cls}: card stats and history.`}>
+  <p class="count"><a href="/cards/">All cards</a></p>
+  <article class="ship">
+    <div class="render"><a href={`/images/cards/render/${ship.id}.png`}><img src={`/images/cards/render/${ship.id}.png`} alt={`${ship.name} card front`} width="744" height="1039" /></a></div>
+    <div>
+      <p class="kicker">{ship.fac} · {ship.cls}</p>
+      <h1>{ship.name}</h1>
+      <table class="stats">{statRows(ship).map(([k, v]) => <tr><th>{k}</th><td>{v}</td></tr>)}</table>
+    </div>
+  </article>
+  <h2>The story</h2>
+  <p class="story">{story(ship.id)}</p>
+  <h2>Video</h2>
+  <div class="video-slot">Drachinifel video coming soon</div>
+  <h2>Photo</h2>
+  <figure class="photo">
+    <img src={`/images/cards/photo/${ship.art}.jpg`} alt={p.desc} loading="lazy" />
+    <figcaption>{p.desc}<br />Author: {p.author}. Licence: {p.licence}. <a href={p.page}>Source on Wikimedia Commons</a>.</figcaption>
+  </figure>
+</CardsLayout>

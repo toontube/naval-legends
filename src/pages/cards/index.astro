@@ -1,0 +1,53 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+import { SHIPS, shipType, TYPE_NAME } from '../../lib/cards';
+const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
+---
+<CardsLayout title="Card database" description="Every ship in NAVAL DUEL set 01, a WW2 naval card game made with Drachinifel." tab="cards">
+  <p class="kicker">Working title</p>
+  <h1>NAVAL DUEL</h1>
+  <p class="lead">A card game of WW2 warships. Build a fleet, close the range and sink the enemy line. Every card is a real ship, with stats taken from the ship and a true story behind it.</p>
+
+  <div class="card-filters">
+    <input id="q" type="search" placeholder="Search ships" aria-label="Search ships" />
+    <select id="fac" aria-label="Faction"><option value="">All factions</option><option>Allied</option><option>Axis</option></select>
+    <select id="type" aria-label="Type"><option value="">All types</option>{Object.entries(TYPE_NAME).map(([k, v]) => <option value={k}>{v} ({k})</option>)}</select>
+    <select id="cost" aria-label="Cost"><option value="">Any cost</option>{costs.map((c) => <option>{c}</option>)}</select>
+  </div>
+  <p class="count" id="count" aria-live="polite">{SHIPS.length} of {SHIPS.length} ships</p>
+  <div class="card-grid" id="grid">
+    {SHIPS.map((s) => (
+      <a class="card-tile" href={`/cards/${s.id}/`} data-fac={s.fac} data-type={shipType(s.cls)} data-cost={s.cost} data-name={`${s.name} ${s.cls}`.toLowerCase()}>
+        <img src={`/images/cards/render/${s.id}.png`} alt={`${s.name} card`} width="744" height="1039" loading="lazy" />
+        <b>{s.name}</b><small>{s.fac} · {shipType(s.cls)} · cost {s.cost}</small>
+      </a>
+    ))}
+  </div>
+
+  <section class="panel drach">
+    <img src="/images/cards/drach-logo.png" alt="Drachinifel logo" width="96" />
+    <div><h2>Made with Drachinifel</h2><p>We are building the game with naval historian Drachinifel. Each ship page has a spot reserved for his video on that ship.</p></div>
+  </section>
+
+  <form class="panel signup" id="signup">
+    <label for="email">Get news when the game launches</label>
+    <div><input id="email" type="email" required placeholder="you@example.com" /><button>Notify me</button></div>
+    <p id="signup-msg" hidden>Thanks. Sign-up is not live yet, so nothing was saved.</p>
+  </form>
+
+  <script>
+    const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
+    const tiles = [...document.querySelectorAll<HTMLElement>('#grid .card-tile')];
+    const apply = () => {
+      const q = $('q').value.toLowerCase(), fac = $('fac').value, type = $('type').value, cost = $('cost').value;
+      let n = 0;
+      for (const t of tiles) {
+        const ok = (!q || t.dataset.name!.includes(q)) && (!fac || t.dataset.fac === fac) && (!type || t.dataset.type === type) && (!cost || t.dataset.cost === cost);
+        t.hidden = !ok; if (ok) n++;
+      }
+      $('count').textContent = `${n} of ${tiles.length} ships`;
+    };
+    document.querySelectorAll('.card-filters input, .card-filters select').forEach((e) => e.addEventListener('input', apply));
+    document.getElementById('signup')!.addEventListener('submit', (e) => { e.preventDefault(); document.getElementById('signup-msg')!.hidden = false; });
+  </script>
+</CardsLayout>

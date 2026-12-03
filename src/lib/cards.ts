@@ -1,0 +1,41 @@
+// Card game set 01 data. Copied read-only from MOZUMA/CARD-GAME/set-01 (ships.json, backs.json, art/SOURCES.md).
+import ships from '../data/cards/ships.json';
+import backs from '../data/cards/backs.json';
+import photos from '../data/cards/photos.json';
+
+export type Ship = (typeof ships)[number];
+export const SHIPS: Ship[] = ships;
+export const story = (id: string): string => (backs as Record<string, string>)[id];
+export const photo = (art: string) => (photos as Record<string, { page: string; licence: string; author: string; desc: string }>)[art];
+
+export type ShipType = 'BB' | 'CA' | 'DD';
+export const shipType = (cls: string): ShipType =>
+  /battleship/i.test(cls) ? 'BB' : /cruiser/i.test(cls) ? 'CA' : 'DD';
+export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CA: 'Cruiser', DD: 'Destroyer' };
+const RANGE: Record<string, string> = { U: 'Ultra Long (6 bands)', VL: 'Very Long (5 bands)', L: 'Long (4 bands)', M: 'Medium (3 bands)', S: 'Short (2 bands)' };
+const WEIGHT: Record<string, string> = { UH: 'Ultra Heavy', VH: 'Very Heavy', H: 'Heavy', M: 'Medium', L: 'Light', VL: 'Very Light' };
+const TDS: Record<string, string> = { H: 'Heavy', M: 'Medium', L: 'Light' };
+const NATION: Record<string, string> = { us: 'United States', uk: 'United Kingdom', de: 'Germany', jp: 'Japan' };
+
+const battery = ([r, txt]: string[]) =>
+  !r ? 'None' : `${txt.replace(/\s*\((\w+)\)$/, (_m, w) => ` (${WEIGHT[w] ?? w} guns)`)}, range ${RANGE[r] ?? r}`;
+const torpedoes = (t: string) => (t ? t.replace(/(\d+)P/, '$1 port').replace(/(\d+)S/, '$1 starboard') : 'None');
+
+export const statRows = (s: Ship): [string, string][] => [
+  ['Faction', `${s.fac} (${NATION[s.flag]})`],
+  ['Class', s.cls],
+  ['Type', `${TYPE_NAME[shipType(s.cls)]} (${shipType(s.cls)})`],
+  ['As fitted', s.fit],
+  ['Cost', `${s.cost} resources`],
+  ['Health', String(s.hp)],
+  ['Speed (SPD)', `${s.spd} (top speed ${s.kn} knots)`],
+  ['Armour (ARM)', `${WEIGHT[s.arm]} (${s.arm}), belt ${s.belt ? `${s.belt} mm` : 'none'}`],
+  ['Anti-aircraft (AA)', String(s.aa)],
+  ['Torpedo defence (TDS)', TDS[s.tds] ?? 'None'],
+  ['Accuracy range (AC)', RANGE[s.ac] ?? s.ac],
+  ['Main battery', battery(s.main_txt)],
+  ['Secondary battery', battery(s.sec_txt)],
+  ['Torpedoes', torpedoes(s.torp)],
+  ['Abilities', s.ab.join(', ') || 'None'],
+  ['Full load displacement', `${s.fl_t.toLocaleString('en-GB')} t`],
+];

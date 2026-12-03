@@ -1,0 +1,27 @@
+---
+import CardsLayout from '../../layouts/CardsLayout.astro';
+const ARM = ['UH', 'VH', 'H', 'M', 'L', 'VL'];
+const fmt = (v: number) => (v > 0 ? `+${v}` : String(v));
+---
+<CardsLayout title="How to play" description="The NAVAL DUEL basic rules in short." tab="how">
+  <h1>How to play</h1>
+  <p class="lead">The basic rules in short. Advanced rules come later.</p>
+  <h2>The board</h2><p>Four range bands in a row: your Long, your Short, the enemy Short, the enemy Long. Mark them out on the table if you have no mat.</p>
+  <h2>Your deck</h2><p>40 cards: 26 to 30 ship cards and 10 to 14 other cards.</p>
+  <h2>Resources</h2><p>You start with 1 resource. At the end of each turn, unspent resources are lost. At the start of each turn you gain resources equal to the turn number, up to 12.</p>
+  <h2>Your turn</h2><ol><li>Play a card from your hand by paying the cost in its top right corner. New ships start in your Long band.</li><li>Activate a ship already in play for 1 resource. A ship cannot activate on the turn it was played.</li><li>An activated ship may move, then fire.</li></ol>
+  <h2>Move</h2><p>Speed 1 to 3 moves one band. Speed 4 to 6 moves up to two bands. You cannot move into a band that holds an enemy ship.</p>
+  <h2>Fire</h2><ul>
+    <li><b>Main battery</b> can hit any enemy ship, unless it is short range (S): then only the next band.</li>
+    <li><b>Secondary battery</b> only hits ships in the next band.</li>
+    <li>Damage starts at the gun calibre. Compare gun weight with the target's armour on the table below and adjust.</li>
+    <li><b>Torpedoes</b> are single use. They move one band a turn for two turns. The target may evade: 6+ at speed 1 to 3, 5+ at speed 4 to 6, 4+ at speed 7 or more. A hit from a ship deals 1D6, from aircraft 1D3. Port (P) and starboard (S) torpedoes cannot both fire in one turn.</li>
+  </ul>
+  <div class="scroll"><table class="dmg">
+    <tr><th>Gun / Armour</th>{ARM.map((a) => <th>{a}</th>)}</tr>
+    {ARM.map((g, gi) => <tr><th>{g}</th>{ARM.map((_a, ai) => <td>{fmt(ai - gi - 1)}</td>)}</tr>)}
+  </table></div>
+  <h2>Aircraft</h2><p>Aircraft move any number of bands. Fighters cancel each other one for one. Each surviving aircraft attacks once and leaves. The target's AA, and each friendly fighter in that band, reduce the damage.</p>
+  <h2>Winning</h2><p>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</p>
+  <h2>Abilities</h2><p>Smokescreen, Radar, Advanced Radar, Sonar, Advanced Sonar, Night-Fighting and Spotter Aircraft. Their rules are still being written.</p>
+</CardsLayout>
