@@ -58,3 +58,19 @@ export type Ability = (typeof abilities)[number];
 export const ABILITIES: Ability[] = abilities;
 export const flavourLine = (id: string): string | undefined => (flavour as Record<string, string>)[id];
 export const shipsWith = (a: Ability): Ship[] => SHIPS.filter((s) => s.ab.includes(a.name));
+
+// Navy and era for gallery filters. Era is the decade of the fit shown on the card.
+export const navy = (s: Ship) => NATION[s.flag];
+export const era = (s: Ship) => `${s.fit.match(/\d{3}/)![0]}0s`;
+
+// Special and upgrade cards played from hand. Drachinifel's designs, copied verbatim from CARD-GAME/rules/special-cards.json.
+import specials from '../data/cards/special-cards.json';
+import { FLAG_NATION, SHIP_COPIES, specialId, type Entry } from './fleet';
+export type Special = (typeof specials)[number] & { id: string };
+export const SPECIALS: Special[] = specials.map((c) => ({ ...c, id: specialId(c.nation, c.name) }));
+export const SPECIAL_GROUPS = ['USA', 'UK', 'Germany', 'Japan', 'Universal'] as const;
+export const specialCount = (nation: string) => SPECIALS.filter((c) => c.nation === nation).reduce((t, c) => t + c.qty, 0);
+export const CATALOG: Entry[] = [
+  ...SHIPS.map((s) => ({ id: s.id, kind: 'ship' as const, name: s.name, nation: FLAG_NATION[s.flag], cost: s.cost, max: SHIP_COPIES, text: `${s.cls}, HP ${s.hp}, SPD ${s.spd}` })),
+  ...SPECIALS.map((c) => ({ id: c.id, kind: 'special' as const, name: c.name, nation: c.nation as Entry['nation'], cost: null, max: c.qty, text: c.text })),
+];
