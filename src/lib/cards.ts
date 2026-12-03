@@ -2,10 +2,21 @@
 import ships from '../data/cards/ships.json';
 import backs from '../data/cards/backs.json';
 import photos from '../data/cards/photos.json';
+import shipHistory from '../data/cards/ship-history.json';
 
 export type Ship = (typeof ships)[number];
 export const SHIPS: Ship[] = ships;
 export const story = (id: string): string => (backs as Record<string, string>)[id];
+// Service record on the back of each ship card. Kept apart from ships.json (whose source of truth is set-01).
+// Every date and claim was read on the pages in `sources`; tests/ship-history.test.ts checks the shape.
+export interface ShipHistory {
+  laidDown?: string; launched?: string; commissioned?: string; // omitted where sources disagree
+  fate: { date: string; how: string };
+  story: string; facts: string[];
+  sources: { label: string; url: string }[];
+  storySlug?: string;
+}
+export const history = (id: string): ShipHistory | undefined => (shipHistory as Record<string, ShipHistory>)[id];
 export const photo = (art: string) => (photos as Record<string, { page: string; licence: string; author: string; desc: string }>)[art];
 
 export type ShipType = 'BB' | 'CA' | 'DD';
