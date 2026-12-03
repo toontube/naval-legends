@@ -3,14 +3,59 @@
 Status: plan only, no code. Owner: Ezra. Date: 2026-12-03.
 Page it lives under: https://brvzulu.com/tin-cans-and-titans/ (repo `naval-legends`, Astro 6 + React islands, Vercel).
 
-## Hard constraint: no Drachinifel voice, likeness or lines without written OK
+## The opponent is "Drach", behind one switch
 
-Until Drachinifel gives written approval (email is enough, filed in the partner folder):
+Max decided (2026-12-03): the bot is **Drach**, and the build is written for Drach from day one. Production shows the neutral **"Admiral"** until Drachinifel approves in writing (email is enough, filed in the partner folder). After that, switching takes about a minute and no code change.
 
-- No use of his voice, face, avatar, logo, name as the opponent, or any line attributed to him.
-- The opponent is called **"the Admiral"**. All tutorial lines are neutral placeholder text written by us.
-- The feature ships behind the existing card-section rules: `noindex`, out of the sitemap, not in the main nav.
-- The Drach version is a content swap (name, avatar, lines file, audio files), not a code change. Lines live in one file (`src/data/cards/play-lines.json`) with an `approvedBy` field per line; the build refuses to ship any line marked `speaker: "drach"` unless `approvedBy` is set.
+**The switch: one setting, `DRACH_PERSONA`.**
+
+- A Vercel environment variable, read once at build time in `src/lib/tct/persona.ts`. Values: `drach` or `admiral`.
+- Fails closed: missing, misspelt or anything other than exactly `drach` means `admiral`.
+- **Production: `admiral`** until the written OK. **Preview: may be `drach`**, so Max and Drachinifel can review the real thing on a preview URL before approving (preview URLs stay unlisted, and the whole card section is `noindex`, out of the sitemap and not in the main nav).
+- `persona.ts` is the only place that knows the persona. It exports `{ id, name, shortName, avatar, linesKey }`; every component reads from it, so no "Drach" or "Admiral" string is hard-coded anywhere else (one test greps the island source for both words).
+
+| | `admiral` (production default) | `drach` (after written OK) |
+|---|---|---|
+| Opponent name | the Admiral | Drach |
+| Avatar | neutral brass anchor badge (ours) | Drachinifel logo/avatar he supplies or approves |
+| Tutorial and bot lines | neutral lines written by us | lines in his voice (see below) |
+| Menu entry under "Get it" | Play vs the Admiral | Play vs Drach |
+| Win screen | You beat the Admiral. | You beat Drach. |
+| Card page button | Play vs Drach (coming soon), not a link | Play vs Drach, links to the game |
+
+The card page button text "Play vs Drach (coming soon)" is already approved by Max for the card page as a teaser; it stays a non-link until the switch flips.
+
+**Lines.** One file, `src/data/cards/play-lines.json`. Each line id has both versions:
+
+```json
+{
+  "fire-first-time": {
+    "admiral": "Your ship fired. Main guns reach farther than secondaries.",
+    "drach": { "text": "Right, main battery. Note the range: secondaries will not reach that far.", "status": "pending Drach approval", "approvedBy": null }
+  }
+}
+```
+
+First draft lines (placeholders, all **pending Drach approval**, ours not his):
+
+| Line id | Admiral (neutral) | Drach draft, pending Drach approval |
+|---|---|---|
+| `welcome` | Welcome aboard. Three ships a side, four rangebands. | Right then. Three ships each, four rangebands. Let's see how you handle a battleship. |
+| `no-activate-on-play` | A ship cannot act the turn you play it. | She's only just joined the fleet. No activating her until next turn. |
+| `pen-vs-arm` | Compare the gun's PEN with the target's ARM to find the damage. | This is where armour matters. Heavy shells against light plating: that will hurt. |
+| `torpedo-dodge` | Fast ships can dodge torpedoes. Roll against SPD. | Destroyer speed is your friend here. Roll for it. |
+| `win` | You beat the Admiral. | Well fought. That one goes in the after-action report. |
+
+- Draft Drach lines are written by us as placeholders, each with `"status": "pending Drach approval"`. He can rewrite any of them; his edits replace ours word for word.
+- Build guard: when `DRACH_PERSONA=drach` **and** the build is production (`VERCEL_ENV=production`), the build fails if any Drach line used by the game has no `approvedBy` (his email date). On preview builds pending lines show, with a small "Draft lines, pending Drach approval" bar at the top of the game.
+- Audio: none at launch. If he records lines, recordings are used verbatim, never edited or synthesised, and only for lines he approved.
+
+**Switching to Drach (the one-minute step, after his written OK):**
+1. File his email in the partner folder; set `approvedBy` on the approved lines (one commit, or done in the same PR that adds his final text).
+2. In Vercel, Project Settings, Environment Variables: set `DRACH_PERSONA=drach` for Production.
+3. Redeploy the latest production build. The build guard confirms every line is approved or the deploy fails and production stays on Admiral.
+
+Rolling back is the same in reverse: set `admiral`, redeploy.
 
 This follows the standing rule: no public partner page before the agreement is signed and the partner approves the page in writing.
 
@@ -25,7 +70,7 @@ Riskiest assumption: **visitors will start and finish a 5 to 8 minute tutorial o
 | Phase | What ships | Effort (Ezra days) | Gate to start next phase |
 |---|---|---|---|
 | 0 | Rules engine + tests, no UI. Open rules questions answered by Max/Drach. | 3 | Answers to the blocking questions below |
-| 1 | Scripted tutorial: Quickstart fleets, fixed hands, Admiral lines teach each rule as it fires | 4 | Tutorial completion >= 20% of starts |
+| 1 | Scripted tutorial: Quickstart fleets, fixed hands, opponent lines (Drach or Admiral per `DRACH_PERSONA`) teach each rule as it fires | 4 | Tutorial completion >= 20% of starts |
 | 2 | Free play vs rules-based bot (if/then, no LLM), choose side | 3 | People play more than one game |
 | 3 | Win screen: email capture + Follow-on-Kickstarter button | 1 | KS prelaunch URL exists |
 | 4 (later) | 2-player online | 6 to 8 | Phase 2 shows repeat play |
@@ -34,7 +79,7 @@ Total for 0 to 3: about 11 working days. Phase 3 is small enough to ship with Ph
 
 ## Stack and placement
 
-- **Route:** `/tin-cans-and-titans/play/` (Astro page using `CardsLayout`, new menu entry under "Get it": "Play vs the Admiral").
+- **Route:** `/tin-cans-and-titans/play/` (Astro page using `CardsLayout`, new menu entry under "Get it", label from `persona.ts`: "Play vs the Admiral" in production until the switch, "Play vs Drach" after).
 - **UI:** one React island (`client:visible`). React is already a dependency (`@astrojs/react`). No new framework, no game engine, no canvas: cards are the existing `CardImg` renders in the DOM, bands are four CSS columns (rows on mobile).
 - **Engine:** pure TypeScript in `src/lib/tct/` with no DOM and no randomness inside (dice come from an injected `rng`). Tested with the repo's existing runner: `node --test 'tests/*.test.ts'`.
 - **State:** client only for Phases 1 to 3 (no backend, no accounts, nothing written to a database). Save in `localStorage` so a refresh does not lose a game.
@@ -99,7 +144,7 @@ Checked in exactly one function, `winner(state)`, with a test per condition.
 
 ### Randomness
 
-Engine takes `rng: () => number`. Tests use a seeded generator; the tutorial uses a **scripted dice list** so every player sees the same story (the Admiral can say "Fletcher dodges the torpedo" and it always happens).
+Engine takes `rng: () => number`. Tests use a seeded generator; the tutorial uses a **scripted dice list** so every player sees the same story (the opponent can say "Fletcher dodges the torpedo" and it always happens).
 
 ### Tests (written before the engine)
 
@@ -107,11 +152,11 @@ Behaviour tests through `apply()` only: resource gain and cap, cannot activate o
 
 ## Phase 1: scripted tutorial
 
-- Fixed fleets and hands from the Quickstart. Human is Allied (Iowa, Belfast, Fletcher), the Admiral is Axis.
+- Fixed fleets and hands from the Quickstart. Human is Allied (Iowa, Belfast, Fletcher), the opponent (Drach or the Admiral) is Axis.
 - A script is a list of steps: `{ waitFor: EventMatcher | ActionMatcher, say: lineId, allow: ActionMatcher[] }`. During the tutorial only the allowed actions are clickable; everything else is dimmed. Same engine as free play, so the tutorial cannot teach a rule the engine does not enforce.
 - Lines teach each rule the first time it happens: resources, playing a ship into your Long, "cannot activate the turn you play it", activation cost, move then fire, speed bands, blocked bands, main vs secondary reach, PEN vs ARM damage, torpedo launch and dodge, a ship sinking, the hold-Long threat, the win.
 - About 14 steps, target 5 to 8 minutes. Skip button always visible.
-- Lines are placeholder "Admiral" text (neutral, short, no em dashes). If Drach later approves, we swap `play-lines.json` and add his recorded audio files; recorded lines are only used verbatim, never edited or synthesised.
+- Every step has both line versions in `play-lines.json` (neutral Admiral text and draft Drach text marked "pending Drach approval"). Short, no em dashes. Which one shows is decided only by `DRACH_PERSONA`.
 
 ## Phase 2: free play vs the rules-based bot
 
@@ -127,11 +172,11 @@ Per turn:
 7. **Torpedoes:** launch when an enemy ship is in the band the torpedoes will enter next turn and the bot's ship is a destroyer or cruiser; keep them otherwise.
 8. **End turn.**
 
-Difficulty later is one knob: "Cadet" skips rules 2 and 6 (random target), "Admiral" uses all of them. Each rule gets one test with a hand-built state.
+Difficulty later is one knob: "Cadet" skips rules 2 and 6 (random target), "Full" uses all of them. (Not called "Admiral", to keep that word for the persona.) Each rule gets one test with a hand-built state.
 
 ## Phase 3: win screen
 
-- On a win: "You beat the Admiral." with the turn count, a share line, and two buttons:
+- On a win: "You beat {persona name}." (the Admiral or Drach) with the turn count, a share line, and two buttons:
   - **Email capture:** the existing `/api/subscribe` endpoint (same as the card page form), `source: 'tct-play'`. No new backend, no new list. Unsubscribe and consent stay as they are on that endpoint.
   - **Follow on Kickstarter:** links to the TIN CANS & TITANS Kickstarter prelaunch page with `?ref=bz-play`. **Hidden until that URL exists**; no placeholder link to an unrelated campaign.
 - On a loss: "Rematch" plus the same email box (secondary).
@@ -181,5 +226,6 @@ Until we have answers, the engine keeps each of these as a named setting in one 
 ## What this plan does not include
 
 - No code, no route, no menu link yet.
-- No Drach content of any kind (see the constraint at the top).
+- Phase 0 adds `persona.ts`, the build guard and its tests (about half a day, inside the Phase 0 estimate).
+- No Drach content in production until his written OK: production stays `DRACH_PERSONA=admiral`, and the build guard blocks unapproved Drach lines (see the top).
 - No new email list, backend or database before Phase 4.
