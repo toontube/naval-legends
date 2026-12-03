@@ -8,7 +8,7 @@
 body.cards-section{
   --bg-primary:#08101c;--bg-secondary:#0c1626;--bg-card:#101b2d;--bg-surface:#14223a;
   --text-primary:#eef1f4;--text-secondary:#b4bfcc;--text-muted:#8e9aab;
-  --accent:#d9a441;--accent-dim:#3a2d14;--border:#22324a;
+  --accent:#d9a441;--accent-dim:#3a2d14;--on-accent:#1a1205;--border:#22324a;
   --steel-hi:#c9d1da;--steel-lo:#5c6878;--rivet:radial-gradient(circle at 35% 35%,#e3e8ee,#7d8896 45%,#2b3442 75%);
   --font-cond:'Anton','Anton Fallback',Impact,'Arial Narrow',sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
