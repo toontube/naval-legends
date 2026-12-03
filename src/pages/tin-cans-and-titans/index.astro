@@ -12,9 +12,9 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <p class="hero-line">A naval card game where every card is a real warship.</p>
     <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
     <div class="hero-fan" aria-hidden="true">
-      <img src="/images/cards/render/sm/hms-warspite.webp" alt="" width="480" height="670" />
-      <img src="/images/cards/render/sm/yamato.webp" alt="" width="480" height="670" />
-      <img src="/images/cards/render/sm/uss-fletcher.webp" alt="" width="480" height="670" />
+      {['hms-warspite', 'bismarck', 'uss-iowa', 'yamato', 'uss-fletcher'].map((id) => (
+        <span class="fan-card"><img src={`/images/cards/render/sm/${id}.webp`} alt="" width="480" height="670" /></span>
+      ))}
     </div>
     <p class="dl"><a class="btn" href="#signup">Get launch news</a> <a class="hero-link" href="/tin-cans-and-titans/print-and-play/">or print and play the prototype</a></p>
   </header>

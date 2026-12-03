@@ -3,6 +3,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import '../styles/ttt.css';
 interface Props { title: string; description: string; tab?: 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string }
 const { title, description, tab, image = '/images/cards/render/uss-iowa.png' } = Astro.props;
 // Shares show the card itself (744 x 1039 PNG). Absolute URL as the og spec wants.
@@ -14,6 +15,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <title>{title} | TIN CANS &amp; TITANS | Bravo Zulu</title>
     <meta name="description" content={description} />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={`${title} | TIN CANS & TITANS`} />
     <meta property="og:description" content={description} />
     <link rel="canonical" href={canonical} />
