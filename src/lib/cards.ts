@@ -18,7 +18,7 @@ const TDS: Record<string, string> = { H: 'Heavy', M: 'Medium', L: 'Light' };
 const NATION: Record<string, string> = { us: 'United States', uk: 'United Kingdom', de: 'Germany', jp: 'Japan' };
 
 const battery = ([r, txt]: string[]) =>
-  !r ? 'None' : `${txt.replace(/\s*\((\w+)\)$/, (_m, w) => ` (${WEIGHT[w] ?? w} guns)`)}, range ${RANGE[r] ?? r}`;
+  !r ? 'None' : `${txt.replace(/\s*\((\w+)\)$/, (_m, w) => ` (PEN ${w}, ${WEIGHT[w] ?? w})`)}, range ${RANGE[r] ?? r}`;
 const torpedoes = (t: string) => (t ? t.replace(/(\d+)P/, '$1 port').replace(/(\d+)S/, '$1 starboard') : 'None');
 
 export const statRows = (s: Ship): [string, string][] => [

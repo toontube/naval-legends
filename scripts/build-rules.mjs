@@ -13,12 +13,19 @@ if (!basicDocx || !advancedDocx) throw new Error('pass the Basic and Advanced .d
 const TITLES = ['Board', 'Building a Deck', 'Resources', 'Gameplay', 'Torpedoes', 'Submarines', 'Aircraft', 'Winning', 'Special Abilities', 'Critical Hits', 'Rangeband table'];
 const ABILITIES = { Smokescreen: 'smokescreen', Radar: 'radar', 'Advanced Radar': 'advanced-radar', Sonar: 'sonar', 'Advanced Sonar': 'advanced-sonar', 'Night-Fighting': 'night-fighting', 'Spotter Aircraft': 'spotter-aircraft' };
 const TYPOS = [['damange', 'damage'], ['woth the followong', 'with the following'], ['reduceD', 'reduced'], ['shoot at it suffer', 'shooting at it suffer'], ['Compared the weight', 'Compare the weight'], ['and Allied deck', 'an Allied deck'], ['shoot down you aircraft', 'shoot down your aircraft'], ['in engaging at below it’s the range', 'is engaging below the range']];
+// Card wording that changed after the docs were written (approved by Max): gun weight is printed as PEN, cost sits top left.
+const CARD_NOTES = [
+  ['weight of the guns from the value adjacent to them', 'weight of the guns (shown on cards as PEN) from the value adjacent to them'],
+  ['letter in brackets after the guns calibre', 'letter in brackets after the guns calibre (the gun weight, shown on cards as PEN)'],
+  ['<th>Gun Weight / Armour</th>', '<th>Gun Weight (PEN) / Armour (ARM)</th>'],
+  ['top right of the card', 'top right of the card (top left on set 01 cards)'],
+];
 const soon = (what) => `<div class="soon"><b>Coming soon.</b> ${what}</div>`;
 const slug = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-');
 
 function convert(docx, prefix) {
   let html = execFileSync('pandoc', [docx, '-t', 'html', '--wrap=none'], { encoding: 'utf8' });
-  for (const [a, b] of TYPOS) html = html.split(a).join(b);
+  for (const [a, b] of [...TYPOS, ...CARD_NOTES]) html = html.split(a).join(b);
   html = html.replace(/ [–—] /g, ' - ').replace(/[–—]/g, '-');
   let section = '';
   html = html.replace(/<p>(?:<strong>)?([^<]+?)\s*(?:<\/strong>)?<\/p>/g, (m, text) => {
