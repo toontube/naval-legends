@@ -39,8 +39,8 @@
       "permanent": true
     },
     {
-      "source": "/cards/:path*",
-      "destination": "/tin-cans-and-titans/:path*",
+      "source": "/cards/:path(.*)",
+      "destination": "/tin-cans-and-titans/:path",
       "permanent": true
     }
   ]

@@ -131,7 +131,7 @@ for (const f of walk('dist/tin-cans-and-titans')) if (f.endsWith('.html')) {
 if (fs.existsSync('dist/cards')) fail.push('dist/cards still built');
 {
   const r = JSON.parse(fs.readFileSync('vercel.json', 'utf8')).redirects ?? [];
-  if (!r.some((x) => x.source === '/cards/:path*' && x.destination === '/tin-cans-and-titans/:path*' && x.permanent)) fail.push('no permanent /cards/* redirect');
+  if (!r.some((x) => x.source === '/cards/:path(.*)' && x.destination === '/tin-cans-and-titans/:path' && x.permanent)) fail.push('no permanent /cards/* redirect');
 }
 if (fail.length) { console.error(fail.join('\n')); process.exit(1); }
 console.log(`ok: ${Object.keys(backs).length} ship pages, abilities, rules, glossary and print-and-play checked`);
