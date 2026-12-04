@@ -1,0 +1,11 @@
+---
+// Bot trap for forms posting to /api/subscribe. People never see or tab into it; bots that fill
+// every field do, and the API then answers "ok" without storing anything.
+---
+<div class="hp-field" aria-hidden="true">
+  <label>Leave this empty<input type="text" name="hp" tabindex="-1" autocomplete="off" /></label>
+</div>
+
+<style>
+  .hp-field { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+</style>
