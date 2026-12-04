@@ -1,5 +1,5 @@
 ---
-// Play vs the Admiral (Phases 1 to 3 of docs/tct-play-vs-drach-plan.md). Hidden like the rest of the card section:
+// Play vs Drachinifel, or the Admiral when DRACH_PERSONA is off (Phases 1 to 3 of docs/tct-play-vs-drach-plan.md). Hidden like the rest of the card section:
 // CardsLayout sets noindex and the sitemap filter drops /tin-cans-and-titans/. Linked from the card section only (tab bar, landing hero, quickstart, how to play), never from the main site nav.
 // The page is the lobby; once a match starts the island covers the viewport as the battle table.
 import CardsLayout from '../../layouts/CardsLayout.astro';
@@ -11,7 +11,7 @@ import { linesFor, resolvePersona, WHO } from '../../lib/tct/persona';
 import rows from '../../data/cards/play-lines.json';
 import '../../components/tct/play.css';
 
-// DRACH_PERSONA: "Drach" only outside production (dev, Vercel preview). Production is always the Admiral.
+// DRACH_PERSONA: "Drach" shows Drachinifel (approved 2026-12-04) in any env; unset or anything else is the Admiral.
 const persona = resolvePersona(import.meta.env.DRACH_PERSONA ?? process.env.DRACH_PERSONA, process.env.VERCEL_ENV ?? (import.meta.env.PROD ? 'production' : 'development'));
 const lines = linesFor(persona, rows);
 const who = WHO[persona];
@@ -25,5 +25,5 @@ const KS_URL: string | null = null;
   <div id="tct-game" tabindex="-1">
   <PlayGame client:load defs={defs} lines={lines} who={who} ksUrl={KS_URL} />
   </div>
-  <p class="tct-note">Prototype rules. Some numbers (damage scale, roll to hit, torpedo salvos) are provisional until the designer confirms them.{persona !== 'Admiral' && ` ${who.speaker} persona is on: preview only, lines pending approval.`}</p>
+  <p class="tct-note">Prototype rules. Some numbers (damage scale, roll to hit, torpedo salvos) are provisional until the designer confirms them.</p>
 </CardsLayout>
