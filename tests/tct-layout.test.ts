@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tableLayout, fitRow, inspectSide, GAP, CARD_RATIO } from '../src/lib/tct/layout.ts';
+import { tableLayout, fitRow, inspectSide, hoverInspects, GAP, CARD_RATIO } from '../src/lib/tct/layout.ts';
 
 const fits = (vw: number, vh: number) => {
   const t = tableLayout(vw, vh);
@@ -115,4 +115,11 @@ test('inspectSide: hand cards inspect on the right, ships on the far half', () =
   assert.equal(inspectSide('hand', 1300, 1440), 'right');
   assert.equal(inspectSide('ship', 120, 1440), 'right');
   assert.equal(inspectSide('ship', 1100, 1440), 'left');
+});
+
+test('hoverInspects: only a mouse on a device that can hover opens the hover inspect', () => {
+  assert.equal(hoverInspects('mouse', true), true);
+  assert.equal(hoverInspects('mouse', false), false); // emulated or hybrid phone: no pointerleave ever comes, so it would stick
+  assert.equal(hoverInspects('touch', true), false);
+  assert.equal(hoverInspects('pen', false), false);
 });

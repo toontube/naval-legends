@@ -83,3 +83,8 @@ export const tableVars = (t: Table): Record<string, string> => ({
   '--tct-unit-w': `${t.unitW}px`, '--tct-unit-h': `${t.unitH}px`, '--tct-hand-w': `${t.handW}px`,
   '--tct-hand-peek': `${t.handPeek}px`, '--tct-hand-art': `${t.handArtH}px`, '--tct-strip': `${t.stripH}px`, '--tct-strip-w': `${t.stripW}px`, '--tct-inspect-w': `${t.inspectW}px`, '--tct-head': `${t.headH}px`,
 });
+
+/** Hover inspect needs a real hovering pointer: a mouse-type event on a hover:none device never gets a pointerleave, so the inspect would stick. */
+export function hoverInspects(pointerType: string, canHover: boolean): boolean {
+  return pointerType === 'mouse' && canHover;
+}

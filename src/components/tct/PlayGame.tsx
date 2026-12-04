@@ -12,7 +12,7 @@ import { track } from '../../lib/tct/track';
 import { reachOf } from '../../lib/tct/ui';
 import { dropBands, dropPlan, flagships, handCurve, swayDelay, type Drag } from '../../lib/tct/feel';
 import { unitStats } from '../../lib/tct/ui';
-import { fitRow, inspectSide, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
+import { fitRow, hoverInspects, inspectSide, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
 import { Feel } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
 import { Portrait, PlayerBadge } from './PersonaBadge';
@@ -29,6 +29,7 @@ type Bubble = { text: string; mine: boolean; pending: boolean } | null; // mine:
 const live: Rng = () => Math.random();
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+const canHover = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 const img = (id: string) => `/images/cards/render/sm/${id}.webp`;
 const bigImg = (id: string) => `/images/cards/render/${id}.webp`;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -182,6 +183,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
     if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
     if (a.t === 'activate') setSel(a.uid);
+    // A ship whose last order is spent drops its orders panel, so on phones it stops covering the hand.
+    else if ('uid' in a && r.state.active === 'A' && !legal(r.state).some((x) => 'uid' in x && x.uid === a.uid)) setSel((v) => (v === a.uid ? null : v));
     if (a.t === 'end') setSel(null);
     setGoo(null); setKind(null);
     // Free play: a sinking gets a short opponent line (only lines written for this opponent are shown).
@@ -322,7 +325,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const onPointerUp = () => { if (press.current) { clearTimeout(press.current.t); press.current = null; } };
   const hoverT = useRef(0);
   const hoverIn = (id: string, uid?: string) => (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
+    if (!hoverInspects(e.pointerType, canHover())) return;
     clearTimeout(hoverT.current);
     const r = e.currentTarget.getBoundingClientRect();
     const side = inspectSide(uid ? 'ship' : 'hand', r.left + r.width / 2, window.innerWidth);
