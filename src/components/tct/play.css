@@ -326,3 +326,29 @@ svg.tct-avatar{background:none;border-radius:50%}
 .tct-table[data-compact] .tct-crystals{width:auto}.tct-table[data-compact] .tct-crystals small{display:block;font-size:.7rem}
 @media (min-width:700px){.tct-unit-btn .tct-hpgem{display:none}}
 /* ===== end table card size ===== */
+
+/* ===== UX pass 4 (ezra/tct-ux-4, 2026-12-04): readable table cards =====
+   Landscape: the four bands sit 2x2 (enemy row on top, Long left, Short right) so a card is 200px+ tall at 1440x779.
+   The hand shows each whole card at rest (name, cost, stat row); hover lifts and enlarges it over the board.
+   Band labels are horizontal, in the band's top-left corner. Sizes still come from the viewport only (layout.ts). */
+.tct-board{grid-template-rows:repeat(var(--tct-rows,4),var(--tct-band))}
+.tct-table[data-rows="2"] .tct-board{grid-template-columns:1fr 1fr;max-width:none}
+.tct-table[data-rows="2"] .tct-band[data-band="3"]{grid-area:1/1}
+.tct-table[data-rows="2"] .tct-band[data-band="2"]{grid-area:1/2}
+.tct-table[data-rows="2"] .tct-band[data-band="0"]{grid-area:2/1}
+.tct-table[data-rows="2"] .tct-band[data-band="1"]{grid-area:2/2}
+.tct-table[data-rows="2"] .tct-result{top:calc(var(--tct-band) + 2px)}
+.tct-band,.tct-table[data-compact] .tct-band{padding:5px 8px}
+.tct.tct-table .tct-band h2{position:absolute;display:block;margin:0;left:6px;top:4px;transform:none;writing-mode:horizontal-tb;font:600 13px/1 var(--font-ui);text-transform:uppercase;letter-spacing:.05em;line-height:1;padding:3px 7px;border-radius:5px;background:rgba(5,8,12,.72);color:#dbe4f0;z-index:3}
+.tct.tct-table .tct-band.enemy h2{color:#f3c4c4}
+.tct.tct-table .tct-band h2::after,.tct.tct-table .tct-band h2::before{content:none}
+.tct-table[data-rows="2"] .tct-units{align-items:flex-end}
+/* A crowded half-width band: ships shrink to their card and then overlap (the later ship on top), never spill out. */
+.tct-table[data-rows="2"] .tct-unit{min-width:0}
+.tct-table[data-rows="2"] .tct-unit:last-child:not(:first-child) .tct-unit-btn{justify-content:flex-end}
+.tct-hand{margin-top:-18px;padding-top:0;height:calc(var(--tct-bottom) + 18px);z-index:6}
+.tct-card .tct-face{transform-origin:50% 100%}
+@media(hover:hover){
+  .tct-card:hover .tct-face,.tct-card:focus-visible .tct-face{transform:translateY(-14px) scale(1.6)}
+}
+/* ===== end UX pass 4 ===== */

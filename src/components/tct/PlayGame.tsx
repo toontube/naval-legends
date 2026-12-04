@@ -381,7 +381,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
 
   return (
     <div className="tct tct-table" data-mode={mode} data-tut={mid ?? undefined} ref={root} onKeyDown={onKey}
-      style={tableVars(table) as React.CSSProperties} data-compact={table.compact ? '' : undefined}
+      style={tableVars(table) as React.CSSProperties} data-compact={table.compact ? '' : undefined} data-rows={table.rows}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       role="region" aria-label={`${who.title}: battle table`}>
       <header className="tct-top" inert={modal}>
@@ -389,7 +389,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
           <span aria-hidden="true">☰</span><span className="tct-exit-t">{mid ? 'Skip' : 'Menu'}</span>
         </button>
         <div className="tct-opp">
-          <Portrait who={who} size={table.compact ? 40 : 56} />
+          <Portrait who={who} size={table.compact ? 40 : 46} />
           <span className="tct-opp-name">{who.speaker}{game.active === 'B' && !game.winner && <span className="tct-thinking" aria-hidden="true"> ...</span>}</span>
         </div>
         <div className={`tct-say ${shown?.mine ? 'mine' : 'hint'}`} aria-live="polite">

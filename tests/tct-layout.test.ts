@@ -4,8 +4,9 @@ import { tableLayout, fitRow, GAP, CARD_RATIO } from '../src/lib/tct/layout.ts';
 
 const fits = (vw: number, vh: number) => {
   const t = tableLayout(vw, vh);
-  return t.topH + t.bottomH + 4 * t.bandH + 3 * GAP + 2 * GAP <= vh;
+  return t.topH + t.bottomH + t.rows * t.bandH + (t.rows - 1) * GAP + 2 * GAP <= vh;
 };
+const handH = (t: ReturnType<typeof tableLayout>) => Math.round(t.handW * CARD_RATIO);
 
 test('phone 390x664: one screen, no scroll, cards enlarge to about 70% of the width', () => {
   const t = tableLayout(390, 664);
@@ -16,12 +17,30 @@ test('phone 390x664: one screen, no scroll, cards enlarge to about 70% of the wi
   assert.equal(t.inspectW, 273);
 });
 
-test('desktop 1440x779: hand cards at least 140 wide, board cards 110 to 130 wide, bands fixed', () => {
+// UX pass 4 (Max, 2026-12-04: "cards are too small you can't see the stat"). Four stacked bands cannot give a 200px
+// card at 779px tall, so a landscape table lays the bands out 2x2 (enemy row on top, close bands in the right column).
+test('desktop 1440x779: bands 2x2, a table card is at least 200px tall, one screen', () => {
   const t = tableLayout(1440, 779);
   assert.equal(t.compact, false);
+  assert.equal(t.rows, 2);
   assert.ok(fits(1440, 779));
-  assert.ok(t.handW >= 140, `hand ${t.handW}`);
+  assert.ok(t.unitH >= 200, `board card ${t.unitW}x${t.unitH}`);
 });
+
+test('portrait tablet keeps four stacked bands (2x2 would leave one narrow card per band)', () => {
+  assert.equal(tableLayout(768, 1024).rows, 4);
+  assert.equal(tableLayout(390, 844).rows, 4);
+});
+
+// Every hand card shows the whole printed card at rest (name, cost AND the stat row at its foot), never cut by the
+// screen edge: the bottom bar is at least one full hand card tall.
+for (const [w, h] of [[390, 664], [390, 844], [1440, 779], [1920, 1080]]) {
+  test(`hand ${w}x${h}: the whole hand card is visible at rest`, () => {
+    const t = tableLayout(w, h);
+    assert.ok(t.bottomH >= handH(t), `hand card ${t.handW}x${handH(t)} in bar ${t.bottomH}`);
+    assert.ok(t.handW >= (t.compact ? 80 : 110), `hand ${t.handW}`);
+  });
+}
 
 // Table card size (Max, 2026-12-04): the card IS the UI. A board card is the whole printed card (no crop) at 85-90% of
 // its band's height, so the band is used instead of left empty; the real-text stat strip carries the numbers.
