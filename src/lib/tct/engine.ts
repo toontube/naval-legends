@@ -23,9 +23,9 @@ export type Action =
 export type GameEvent =
   | { e: 'turn'; side: Side; round: number; resources: number } | { e: 'played'; side: Side; uid: string; id: string }
   | { e: 'activated'; uid: string } | { e: 'moved'; uid: string; from: Band; to: Band }
-  | { e: 'hit'; uid: string; target: string; weapon: Weapon; dmg: number; base: number; mod: number }
+  | { e: 'hit'; uid: string; target: string; weapon: Weapon; dmg: number; base: number; mod: number; roll?: number }
   | { e: 'miss'; uid: string; target: string; weapon: Weapon; roll: number; need: number } | { e: 'sunk'; uid: string } | { e: 'launched'; uid: string; count: number; salvo: string }
-  | { e: 'evaded'; target: string; roll: number; need: number } | { e: 'torpHit'; target: string; dmg: number }
+  | { e: 'evaded'; target: string; roll: number; need: number } | { e: 'torpHit'; target: string; dmg: number; roll?: number; need?: number }
   | { e: 'holding'; side: Side; count: number } | { e: 'win'; side: Side; how: 'annihilation' | 'hold-long' };
 export type Rng = () => number;
 
@@ -143,7 +143,7 @@ function advanceSalvo(s: State, sv: Salvo, rng: Rng, ev: GameEvent[]) {
     if (roll >= need) { ev.push({ e: 'evaded', target: t.uid, roll, need }); continue; }
     sv.count -= 1;
     const dmg = 1 + Math.floor(rng() * RULES.TORPEDO_DAMAGE_DIE);
-    ev.push({ e: 'torpHit', target: t.uid, dmg });
+    ev.push({ e: 'torpHit', target: t.uid, dmg, roll, need });
     hurt(s, t, dmg, ev);
   }
   if (sv.travelLeft <= 0 || sv.count <= 0 || sv.band < 0 || sv.band > 3) s.salvos = s.salvos.filter((x) => x !== sv);
@@ -187,12 +187,13 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       const t = unit(s, a.target);
       if (!canFire(s, u, a.weapon, t)) throw new Error(`cannot fire ${a.weapon} at ${a.target}`);
       u.fired.push(a.weapon);
+      let roll: number | undefined;
       if (RULES.GUN_HIT_ON > 1) {
-        const roll = d6(rng);
+        roll = d6(rng);
         if (roll < RULES.GUN_HIT_ON) { ev.push({ e: 'miss', uid: u.uid, target: t.uid, weapon: a.weapon, roll, need: RULES.GUN_HIT_ON }); break; }
       }
       const { dmg, base, mod } = damage(def(s, u)[a.weapon]!, def(s, t));
-      ev.push({ e: 'hit', uid: u.uid, target: t.uid, weapon: a.weapon, dmg, base, mod });
+      ev.push({ e: 'hit', uid: u.uid, target: t.uid, weapon: a.weapon, dmg, base, mod, ...(roll === undefined ? {} : { roll }) });
       hurt(s, t, dmg, ev);
       break;
     }

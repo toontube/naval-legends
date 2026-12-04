@@ -1,13 +1,15 @@
 // "Play vs the Admiral": one React island. All rules live in src/lib/tct; this file only renders state,
 // offers the legal actions as buttons and drives the tutorial script and the bot.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { apply, legal, newGame, type Action, type GameEvent, type Rng, type State, type Unit } from '../../lib/tct/engine';
 import { botAction, type Level } from '../../lib/tct/bot';
 import { STEPS, DICE, tutorialStart, sameAction } from '../../lib/tct/tutorial';
 import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
 import { actionLabel, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
 import { track } from '../../lib/tct/track';
-import { popsFrom, reachOf, type Pop } from '../../lib/tct/ui';
+import { reachOf } from '../../lib/tct/ui';
+import { dropBands, dropPlan, flagships, handCurve, swayDelay, type Drag } from '../../lib/tct/feel';
+import { Feel } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
 import PersonaBadge from './PersonaBadge';
 import { parseSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
@@ -17,6 +19,11 @@ type Props = { defs: ShipDef[]; lines: Record<string, Line>; who: Who; ksUrl?: s
 const live: Rng = () => Math.random();
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const img = (id: string) => `/images/cards/render/sm/${id}.webp`;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+type Speed = 'normal' | 'fast';
+const SPEED_KEY = 'tct-speed';
+// Pause between the Admiral's actions, after the previous action's animation has played.
+const botPause = (speed: Speed) => (reduced() ? 120 : speed === 'fast' ? 140 : 420);
 
 export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const [mode, setMode] = useState<Mode>('menu');
@@ -34,9 +41,43 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const gen = useRef(0); // bumped when a game is left, cancels a running Admiral script
   const fromTutorial = useRef(false);
   const [error, setError] = useState<string | null>(null);
-  // What the last action did, straight from the engine's events: pops over the ships and one line in the dock.
-  const [fx, setFx] = useState<{ n: number; pops: Pop[]; text: string[]; side?: 'A' | 'B' }>({ n: 0, pops: [], text: [] });
+  // What the last action did, straight from the engine's events: one line in the dock (the board animates it).
+  const [fx, setFx] = useState<{ text: string[]; side?: 'A' | 'B' }>({ text: [] });
   const root = useRef<HTMLDivElement>(null);
+  const fxLayer = useRef<HTMLDivElement>(null);
+  const feel = useRef<Feel | null>(null);
+  const [dragBandsOn, setDragBandsOn] = useState<number[] | null>(null);
+  const [speed, setSpeedState] = useState<Speed>('normal');
+  const [endShown, setEndShown] = useState(false);
+  // The drag hooks live on a long-lived Feel instance; they read the latest render through these refs.
+  const allowRef = useRef<(a: Action) => boolean>(() => false);
+  const planRef = useRef<(plan: Action[]) => void>(() => {});
+  useEffect(() => { try { if (localStorage.getItem(SPEED_KEY) === 'fast') setSpeedState('fast'); } catch { /* ignore */ } }, []);
+  const setSpeed = (s: Speed) => { setSpeedState(s); try { localStorage.setItem(SPEED_KEY, s); } catch { /* ignore */ } };
+  // One Feel per board element: created when the board mounts, measured after every commit.
+  useLayoutEffect(() => {
+    const r = root.current, l = fxLayer.current;
+    if (!r || !l) { feel.current?.destroy(); feel.current = null; return; }
+    if (feel.current?.root !== r) {
+      feel.current?.destroy();
+      feel.current = new Feel(r, l, {
+        bands: (d: Drag) => {
+          const g = gameRef.current;
+          return g && g.active === 'A' && !lock.current ? dropBands(g, d, allowRef.current) : [];
+        },
+        drop: (d: Drag, b) => {
+          const g = gameRef.current;
+          const plan = g && !lock.current ? dropPlan(g, d, b, allowRef.current) : null;
+          if (plan) planRef.current(plan);
+          return !!plan;
+        },
+        highlight: (b) => setDragBandsOn(b),
+      });
+    }
+    feel.current.fast = speed === 'fast';
+    feel.current.sync();
+  });
+  useEffect(() => () => { feel.current?.destroy(); feel.current = null; }, []);
   const wantFocus = useRef(false); // set when a screen or step opens; the next render focuses its main control
   const navigated = useRef(false); // the menu only takes focus when the player came back to it, not on page load
   useEffect(() => {
@@ -79,8 +120,9 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       return null;
     }
     const text = r.events.map((e: GameEvent) => eventText(s, r.state, e, 'A', who.Name)).filter(Boolean) as string[];
+    feel.current?.capture(r.events); // snapshot positions before the new state renders; the beats play after it
     // One side's actions build up in the dock (the Admiral's whole turn stays readable); a new side starts afresh.
-    setFx((f) => ({ n: f.n + 1, pops: popsFrom(r.events), side: s.active,
+    setFx((f) => ({ side: s.active,
       text: f.side === s.active ? [...f.text, ...text].slice(-3) : text.length ? text : f.text }));
     if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
     if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
@@ -114,7 +156,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null);
     dice.current = 0; started.current = Date.now(); ended.current = false; fromTutorial.current = true;
     try { localStorage.removeItem(KEY); } catch { /* ignore */ } // a reload mid tutorial returns to the menu, not an old battle
-    setGame(tutorialStart(defs)); setStep(0); setLog([]); setSel(null); setMode('tutorial'); setFx({ n: 0, pops: [], text: [] });
+    setGame(tutorialStart(defs)); setStep(0); setLog([]); setSel(null); setMode('tutorial'); setFx({ text: [] });
     openBoard();
     track('tct_tutorial_start', { entry: entry.slice(0, 20) });
     track('tct_tutorial_step', { step: 1 });
@@ -143,16 +185,21 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null);
     ended.current = false; started.current = Date.now(); fromTutorial.current = false;
     setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
-    setLog([f === 'A' ? 'You move first. 1 resource.' : `${who.Name} moves first.`]); setSel(null); setMode('free'); setFx({ n: 0, pops: [], text: [] });
+    setLog([f === 'A' ? 'You move first. 1 resource.' : `${who.Name} moves first.`]); setSel(null); setMode('free'); setFx({ text: [] });
     openBoard();
   }
-  function onPlayer(a: Action) {
+  // One player order: a button press is one action; a drag can be two (activate, then move).
+  function runPlan(plan: Action[]) {
     const g = gameRef.current;
-    if (!g || lock.current || g.active !== 'A' || !allowed(a)) return;
+    if (!g || lock.current || g.active !== 'A' || !plan.length || !plan.every(allowed)) return;
     lock.current = true; // released when the new state renders
     wantFocus.current = true;
-    if (doAction(g, a) && mode === 'tutorial') nextStep();
+    let s: State | null = g;
+    for (const a of plan) s = s && doAction(s, a);
+    if (s && mode === 'tutorial') nextStep();
   }
+  const onPlayer = (a: Action) => runPlan([a]);
+  planRef.current = runPlan;
   // Admiral's scripted tutorial turn, one action at a time so the log reads like a turn.
   async function runAdmiralScript() {
     const g = gameRef.current;
@@ -165,7 +212,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       if (gen.current !== mine || !s) return; // skipped or restarted mid-script
       s = doAction(s, a);
       lock.current = true;
-      await new Promise((r) => setTimeout(r, reduced() ? 120 : 450));
+      await feel.current?.idle();
+      await sleep(botPause(speed));
     }
     if (gen.current !== mine || !s) return;
     setBusy(false);
@@ -175,12 +223,24 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
 
   useEffect(() => () => { gen.current++; }, []);
 
-  // Free play: the bot takes its turn one action at a time.
+  // Free play: the bot takes its turn one action at a time, each after the last one's animation has played.
   useEffect(() => {
     if (mode !== 'free' || !game || game.winner || game.active !== 'B' || error) return;
-    const t = setTimeout(() => doAction(game, botAction(game, level)), reduced() ? 120 : 420);
-    return () => clearTimeout(t);
-  }, [mode, game, level, doAction, error]);
+    let on = true;
+    (async () => {
+      await feel.current?.idle();
+      await sleep(botPause(speed));
+      if (on && gameRef.current === game) doAction(game, botAction(game, level));
+    })();
+    return () => { on = false; };
+  }, [mode, game, level, doAction, error, speed]);
+  // The end screen waits for the last shot and sinking to play out.
+  useEffect(() => {
+    if (!game?.winner) { setEndShown(false); return; }
+    let on = true;
+    (async () => { await feel.current?.idle(); await sleep(reduced() ? 0 : 300); if (on) setEndShown(true); })();
+    return () => { on = false; };
+  }, [game?.winner]);
 
   useEffect(() => {
     if (!game?.winner || ended.current) return;
@@ -204,6 +264,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const hint = yourTurn ? turnHint(game) : { text: `${who.Name} is moving.`, endTurn: false };
   // Where the selected ship may go and what it may hit (in the tutorial: only what this step asks for).
   const reach = reachOf(acts.filter(allowed), sel);
+  allowRef.current = (a: Action) => game.active === 'A' && !game.winner && !busy && allowed(a);
+  const flags = flagships(game);
   const canAct = (uid: string) => acts.some((a) => 'uid' in a && a.uid === uid && allowed(a));
   // The one control a keyboard or gamepad player lands on when this screen or turn opens.
   const firstShip = you.find((u) => u.uid !== sel && canAct(u.uid));
@@ -222,6 +284,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         <span><b>{yourTurn ? 'Your turn' : game.winner ? 'Battle over' : `${who.Name}'s turn`}</b></span>
         <span>Turn {game.turn}</span>
         <span>Resources <b>{yourTurn ? game.resources : '-'}</b></span>
+        <button className="tct-btn ghost tct-speed" aria-pressed={speed === 'fast'} onClick={() => setSpeed(speed === 'fast' ? 'normal' : 'fast')}>Speed: {speed}</button>
         {game.hold.A > 0 && <span className="tct-warn"><span aria-hidden="true">⚑ </span>You hold the enemy Long {game.hold.A}/2</span>}
         {game.hold.B > 0 && <span className="tct-warn"><span aria-hidden="true">⚠ </span>{who.Name} holds your Long {game.hold.B}/2</span>}
       </div>
@@ -230,18 +293,21 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         <div className="tct-board" role="group" aria-label="Rangebands, enemy side at the top">
           {([3, 2, 1, 0] as const).map((b) => {
             const canMove = reach.bands.includes(b);
+            const drop = dragBandsOn?.includes(b);
             return (
-              <section key={b} className={`tct-band ${b >= 2 ? 'enemy' : 'own'} ${canMove ? 'reach' : ''}`} aria-label={`${BAND_NAME[b]}${canMove ? ', the selected ship can move here' : ''}`}>
+              <section key={b} data-band={b} className={`tct-band ${b >= 2 ? 'enemy' : 'own'} ${canMove ? 'reach' : ''} ${drop ? 'drop' : ''}`} aria-label={`${BAND_NAME[b]}${canMove ? ', the selected ship can move here' : ''}`}>
                 <h3>{BAND_NAME[b]}{canMove && <span className="tct-reach-tag"> · can move here</span>}</h3>
                 <div className="tct-units">
                   {game.units.filter((u) => u.band === b).map((u) => (
-                    <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} pops={fx.pops} popKey={fx.n}
+                    <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} flag={flags.has(u.uid)}
                       ready={u.side === 'A' && yourTurn && canAct(u.uid)} primary={primary === `ship:${u.uid}`}
                       onSelect={() => { setSel(u.uid); if (u.side === 'A' && canAct(u.uid)) wantFocus.current = true; }}
                       target={reach.targets.includes(u.uid) ? acts.find((a) => a.t === 'fire' && a.target === u.uid && a.uid === sel && allowed(a)) : undefined} onFire={onPlayer} />
                   ))}
                   {game.salvos.filter((v) => v.band === b).map((v) => (
-                    <span key={v.id} className={`tct-salvo ${v.side === 'A' ? 'own' : 'enemy'}`}>{v.side === 'A' ? 'Your' : 'Enemy'} torpedoes x{v.count}</span>
+                    <span key={v.id} className={`tct-salvo ${v.side === 'A' ? 'own' : 'enemy'}`} data-feel={`salvo:${v.id}`} data-sway="" style={{ '--sway': `${swayDelay(v.id)}s` } as React.CSSProperties}>
+                      <span className="tct-vis"><span className="tct-face"><i className="tct-wake" aria-hidden="true" />{v.side === 'A' ? 'Your' : 'Enemy'} torpedoes x{v.count}</span></span>
+                    </span>
                   ))}
                 </div>
               </section>
@@ -289,24 +355,29 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
           </aside>
         )}
 
-        {game.winner && (
+        {game.winner && endShown && (
           <WinPanel who={who} won={game.winner.side === 'A'} how={game.winner.how} turns={Math.ceil(game.turn / 2)} ksUrl={ksUrl}
             onRematch={() => leave('setup')} onTutorial={startTutorial} />
         )}
 
         {!game.winner && (
           <section aria-label="Your hand" className="tct-panel tct-handbox">
-            <h3>Your hand</h3>
+            <h3>Your hand <small>tap a card, or drag it onto your Long</small></h3>
             <div className="tct-hand">
               {game.hand.A.length === 0 && <p className="tct-hint">Empty: your whole fleet is at sea.</p>}
-              {game.hand.A.map((id) => {
+              {game.hand.A.map((id, i) => {
                 const a = playActs.find((p) => p.t === 'play' && p.id === id);
                 const ok = !!a && allowed(a);
+                const c = handCurve(i, game.hand.A.length);
                 return (
-                  <button key={id} className={`tct-card ${ok && tut ? 'pulse' : ''}`} disabled={!ok} onClick={() => a && onPlayer(a)}
+                  <button key={id} className="tct-card" disabled={!ok} onClick={() => a && onPlayer(a)}
+                    data-feel={`card:${id}`} data-drag={ok ? '' : undefined} data-rot={c.rot} data-y={c.y}
                     data-primary={primary === `card:${id}` ? '' : undefined} aria-label={`Play ${game.defs[id].name}, cost ${game.defs[id].cost}`}>
-                    <img src={img(id)} alt="" width={96} height={134} loading="lazy" />
-                    <span>{game.defs[id].name}<br /><small>Cost {game.defs[id].cost}</small></span>
+                    <span className="tct-vis"><span className={`tct-face ${ok && tut ? 'pulse' : ''}`}>
+                      <span className="tct-foil" aria-hidden="true" />
+                      <img src={img(id)} alt="" width={96} height={134} loading="lazy" draggable={false} />
+                      <span className="tct-card-name">{game.defs[id].name}<small>Cost {game.defs[id].cost}</small></span>
+                    </span></span>
                   </button>
                 );
               })}
@@ -319,27 +390,31 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
           <ol>{log.slice(0, 8).map((l, i) => <li key={`${log.length}-${i}`}>{l}</li>)}</ol>
         </section>
       </div>
+      <div className="tct-fx" ref={fxLayer} aria-hidden="true" />
     </div>
   );
 }
 
-function UnitToken({ s, u, selected, ready, primary, pops, popKey, onSelect, target, onFire }: {
-  s: State; u: Unit; selected: boolean; ready: boolean; primary: boolean; pops: Pop[]; popKey: number; onSelect: () => void; target?: Action; onFire: (a: Action) => void;
+function UnitToken({ s, u, selected, ready, primary, flag, onSelect, target, onFire }: {
+  s: State; u: Unit; selected: boolean; ready: boolean; primary: boolean; flag: boolean; onSelect: () => void; target?: Action; onFire: (a: Action) => void;
 }) {
   const d = s.defs[u.id];
   const pct = Math.max(0, (u.hp / d.hp) * 100);
-  const mine = pops.filter((p) => p.uid === u.uid);
   const own = u.side === 'A';
+  // Tapping an enemy in range fires at it (the Fire button below does the same for keyboard and screen readers).
   return (
     <div className={`tct-unit ${own ? 'own' : 'enemy'} ${selected ? 'sel' : ''} ${target ? 'tgt' : ''}`}>
-      <button className="tct-unit-btn" onClick={onSelect} aria-pressed={selected} data-primary={primary ? '' : undefined}
-        aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${target ? ', in range' : ''}`}>
-        <span className="tct-side" aria-hidden="true">{selected ? '▶ Selected' : own ? 'Yours' : 'Enemy'}</span>
-        <img src={img(u.id)} alt="" width={72} height={100} />
-        <span className="tct-name">{d.name}</span>
-        <span className="tct-hp" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
-        <span className="tct-hpnum" aria-hidden="true">{u.hp}/{d.hp}{u.active ? ' · active' : ready ? ' · ready' : ''}</span>
-        {mine.length > 0 && <span key={popKey} className={`tct-pop ${mine[mine.length - 1].kind}`} aria-hidden="true">{mine.map((p) => p.text).join(' ')}</span>}
+      <button className="tct-unit-btn" onClick={target ? () => onFire(target) : onSelect} aria-pressed={selected} data-primary={primary ? '' : undefined}
+        data-feel={`ship:${u.uid}`} data-sway="" style={{ '--sway': `${swayDelay(u.uid)}s` } as React.CSSProperties} data-foil={flag ? '' : undefined} data-drag={ready ? '' : undefined}
+        aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${flag ? ', flagship' : ''}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${target ? ', in range, press to fire' : ''}`}>
+        <span className="tct-vis"><span className="tct-face">
+          <span className="tct-foil" aria-hidden="true" />
+          <span className="tct-side" aria-hidden="true">{selected ? '▶ Selected' : own ? 'Yours' : 'Enemy'}</span>
+          <img src={img(u.id)} alt="" width={72} height={100} draggable={false} />
+          <span className="tct-name">{d.name}</span>
+          <span className="tct-hp" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+          <span className="tct-hpnum" aria-hidden="true">{u.hp}/{d.hp}{u.active ? ' · active' : ready ? ' · ready' : ''}</span>
+        </span></span>
       </button>
       {target && <button className="tct-btn fire" onClick={() => onFire(target)} aria-label={`Fire ${target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main battery'} at ${d.name}`}><span aria-hidden="true">⌖</span> Fire</button>}
     </div>
@@ -402,7 +477,8 @@ function WinPanel({ who, won, how, turns, ksUrl, onRematch, onTutorial }: { who:
     } catch { setState('err'); }
   }
   return (
-    <section className="tct-win" aria-labelledby="tct-win-h">
+    <section className={`tct-win ${won ? 'won' : 'lost'}`} aria-labelledby="tct-win-h">
+      {won && <span className="tct-flags" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</span>}
       <h2 id="tct-win-h">{won ? `You beat ${who.name}.` : `${who.Name} wins this time.`}</h2>
       <p id="tct-win-p">{how === 'hold-long' ? (won ? 'You held the enemy Long band' : `${who.Name} held your Long band`) : (won ? 'You sank the whole enemy fleet' : `${who.Name} sank your whole fleet`)} after {turns} turns each.</p>
       <div className="tct-row wrap">
