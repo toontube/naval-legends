@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toShipDef, QUICKSTART } from '../src/lib/tct/units.ts';
 import { apply, newGame, legal, scriptedDice, type State, type Action } from '../src/lib/tct/engine.ts';
-import { stepSpring, settled, handCurve, swayDelay, SWAY_SECONDS, leanFromVelocity, dropPlan, dropBands, flagships, fxBeats, shakeAmp, dieTumble, MAX_SHAKE } from '../src/lib/tct/feel.ts';
+import { stepSpring, settled, handCurve, swayDelay, SWAY_SECONDS, leanFromVelocity, dropPlan, dropBands, flagships, fxBeats, shakeAmp, dieTumble, MAX_SHAKE, FAN_DROP } from '../src/lib/tct/feel.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
 const qs = () => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A' });
@@ -41,6 +41,10 @@ test('the hand fans symmetrically: middle card upright and highest, edges tilted
 
 test('a wide hand never tilts a card more than the cap', () => {
   for (let i = 0; i < 9; i++) assert.ok(Math.abs(handCurve(i, 9).rot) <= 8);
+});
+
+test('a wide hand never drops a card more than FAN_DROP (its stat row stays on screen)', () => {
+  for (let i = 0; i < 9; i++) assert.ok(handCurve(i, 9).y <= FAN_DROP, `card ${i}: ${handCurve(i, 9).y}`);
 });
 
 test('idle sway: each ship starts at its own point of the loop, so neighbours are out of step', () => {

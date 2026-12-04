@@ -266,8 +266,10 @@ export class Feel {
   // The targeting arrow: a quadratic curve bowing away from the straight line, with a head, snapped to the target.
   private drawArrow(p: Pending, x: number, y: number, tgt: string | null) {
     const o = this.root.getBoundingClientRect();
-    const a = p.slot.getBoundingClientRect();
-    const t = tgt ? this.slotOf(`ship:${tgt}`)?.getBoundingClientRect() : undefined;
+    // Card face to card face (a ship's button also holds the stat strip beside its card).
+    const face = (el: HTMLElement | null | undefined) => (el?.querySelector<HTMLElement>('.tct-face') ?? el)?.getBoundingClientRect();
+    const a = face(p.slot)!;
+    const t = tgt ? face(this.slotOf(`ship:${tgt}`)) : undefined;
     const x0 = a.left + a.width / 2 - o.left, y0 = a.top + a.height / 2 - o.top;
     const x1 = (t ? t.left + t.width / 2 : x) - o.left, y1 = (t ? t.top + t.height / 2 : y) - o.top;
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = Math.hypot(x1 - x0, y1 - y0) || 1;

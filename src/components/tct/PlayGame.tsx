@@ -381,7 +381,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
 
   return (
     <div className="tct tct-table" data-mode={mode} data-tut={mid ?? undefined} ref={root} onKeyDown={onKey}
-      style={tableVars(table) as React.CSSProperties} data-compact={table.compact ? '' : undefined}
+      style={tableVars(table) as React.CSSProperties} data-compact={table.compact ? '' : undefined} data-layout={table.cols ? 'cols' : 'rows'} data-stats={table.statsBeside ? 'beside' : 'over'}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       role="region" aria-label={`${who.title}: battle table`}>
       <header className="tct-top" inert={modal}>
@@ -389,7 +389,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
           <span aria-hidden="true">☰</span><span className="tct-exit-t">{mid ? 'Skip' : 'Menu'}</span>
         </button>
         <div className="tct-opp">
-          <Portrait who={who} size={table.compact ? 40 : 56} />
+          <Portrait who={who} size={table.compact ? 40 : 46} />
           <span className="tct-opp-name">{who.speaker}{game.active === 'B' && !game.winner && <span className="tct-thinking" aria-hidden="true"> ...</span>}</span>
         </div>
         <div className={`tct-say ${shown?.mine ? 'mine' : 'hint'}`} aria-live="polite">
@@ -413,7 +413,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       {error && <p className="tct-error" role="alert">{error} <button className="tct-btn" data-primary onClick={() => leave('menu')}>Back to the menu</button></p>}
 
       <div className="tct-mid" inert={modal}>
-        <div className="tct-board" role="group" aria-label="Rangebands, enemy side at the top">
+        <div className="tct-board" role="group" aria-label={table.cols ? 'Rangebands, your side on the left' : 'Rangebands, enemy side at the top'}>
           {([3, 2, 1, 0] as const).map((b) => {
             const canMove = reach.bands.includes(b);
             const drop = dragBandsOn?.includes(b);
@@ -490,7 +490,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
                 aria-label={`${ok ? 'Play' : 'Card'} ${d.name}, cost ${d.cost}, health ${d.hp}, speed ${d.spd}${ok ? '' : ', not playable now'}`}>
                 <span className="tct-vis"><span className="tct-face">
                   <span className="tct-foil" aria-hidden="true" />
-                  <img src={img(id)} alt="" width={96} height={134} draggable={false} />
+                  <img src={img(id)} alt="" width={63} height={88} draggable={false} />
                   <span className="tct-cost" aria-hidden="true">{d.cost}</span>
                 </span></span>
               </button>
@@ -554,7 +554,7 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
         aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${flag ? ', flagship' : ''}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${kills ? `, sank ${kills}` : ''}${target ? ', in range, press to fire' : ''}${canMenu ? ', press for orders' : ''}`}>
         <span className="tct-vis"><span className="tct-face">
           <span className="tct-foil" aria-hidden="true" />
-          <img src={img(u.id)} alt="" width={72} height={100} draggable={false} />
+          <img src={img(u.id)} alt="" width={63} height={88} draggable={false} />
           <span className="tct-name" aria-hidden="true">{d.name}</span>
           {status && <span className={`tct-status-chip ${status}`} aria-hidden="true">{status}</span>}
           <span className="tct-hpgem" aria-hidden="true">{u.hp}</span>
@@ -653,9 +653,10 @@ function LeaveConfirm({ onLeave, onStay }: { onLeave: () => void; onStay: () => 
 function gooKind(a: Action): GooKind | null {
   return a.t === 'activate' || a.t === 'move' || a.t === 'fire' || a.t === 'torp' ? a.t : null;
 }
-// Centre of a ship's button, relative to the table root (the menu is drawn there so a band never clips it).
+// Centre of a ship's card, relative to the table root (the menu is drawn there so a band never clips it).
 function anchorOf(root: HTMLElement, uid: string): { x: number; y: number } {
-  const el = root.querySelector<HTMLElement>(`[data-feel="ship:${uid}"]`);
+  // The card face, not the whole button: the button also holds the stat strip beside the card.
+  const el = root.querySelector<HTMLElement>(`[data-feel="ship:${uid}"] .tct-face`) ?? root.querySelector<HTMLElement>(`[data-feel="ship:${uid}"]`);
   const r = el?.getBoundingClientRect(), o = root.getBoundingClientRect();
   return r ? { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top } : { x: o.width / 2, y: o.height / 2 };
 }

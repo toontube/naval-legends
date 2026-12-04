@@ -72,3 +72,12 @@ test('a torpedo kill still counts when the launcher sank before its salvo hit', 
   t = tally(t, [{ e: 'torpHit', target: 'u9', dmg: 9, salvo: 's1' }, { e: 'sunk', uid: 'u9' }] as any, { u9: { id: 'bismarck', side: 'B' } });
   assert.deepEqual(t.kills.u2, ['bismarck']);
 });
+
+// Max, 2026-12-04: a player who skips the feedback step still gets the wishlist step.
+test('end panel steps: feedback, sent or skipped, leads to the wishlist; the wishlist ends it', async () => {
+  const { nextEndStep } = await import('../src/lib/tct/endgame.ts');
+  assert.equal(nextEndStep('feedback', 'sent'), 'wishlist');
+  assert.equal(nextEndStep('feedback', 'skip'), 'wishlist');
+  assert.equal(nextEndStep('wishlist', 'done'), 'done');
+  assert.equal(nextEndStep('done', 'skip'), 'done');
+});

@@ -21,11 +21,13 @@ export const leanFromVelocity = (vx: number, max = 10) => Math.max(-max, Math.mi
 // --- Hand fan: same idea as the hero fan, cards on an arc ---
 const FAN_STEP = 5; // degrees between neighbours
 const FAN_MAX = 8;
+export const FAN_DROP = 18; // px; play.css lifts the hand row by this much (it overlaps the board's foot)
 export function handCurve(i: number, n: number): { rot: number; y: number } {
   if (n <= 1) return { rot: 0, y: 0 };
   const t = i - (n - 1) / 2; // -k..k
   const rot = Math.max(-FAN_MAX, Math.min(FAN_MAX, t * FAN_STEP));
-  return { rot: rot || 0, y: Math.round(t * t * 3 * 10) / 10 }; // outer cards sit lower on the arc
+  // outer cards sit lower on the arc, at most FAN_DROP so the stat row at a card's foot never leaves the screen
+  return { rot: rot || 0, y: Math.min(FAN_DROP, Math.round(t * t * 3 * 10) / 10) };
 }
 
 // --- Idle sway: ships at sea, out of phase. The sway itself is a CSS animation; each ship starts at its own point

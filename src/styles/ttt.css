@@ -59,6 +59,8 @@ body.cards-section{
   background:var(--rivet) 0 0/7px 7px no-repeat,var(--rivet) 100% 0/7px 7px no-repeat,var(--rivet) 0 100%/7px 7px no-repeat,var(--rivet) 100% 100%/7px 7px no-repeat}
 .cards-section .hero .wordmark{margin:0}
 .cards-section .hero .wordmark img{max-width:min(440px,100%);filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+/* Short screens (1440x779 laptop): a smaller wordmark keeps "Play in your browser" above the fold (UX pass 4). */
+@media(max-height:900px){.cards-section .hero .wordmark img{max-width:min(300px,100%)}.cards-section .hero{padding-top:20px}}
 .cards-section .hero-line{font:400 clamp(1.6rem,6.4vw,2.6rem)/1.05 var(--font-cond);text-transform:uppercase;letter-spacing:.01em;margin:14px 0 8px;max-width:18ch}
 .cards-section .hero-sub{color:#c3cbd3;font-size:1.02rem;line-height:1.55;max-width:52ch;margin:0 0 16px}
 .cards-section .hero .dl{gap:10px 16px}
