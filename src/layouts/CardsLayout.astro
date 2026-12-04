@@ -5,6 +5,7 @@
 // and a saved light choice from the rest of the site is ignored on these pages (not overwritten).
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
+import RollText from '../components/RollText.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/ttt.css';
 interface Props { title: string; description: string; tab?: 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string; footerSubscribe?: boolean }
@@ -42,7 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       {groups.map((g) => (
         <div class="tab-grp" role="group" aria-label={g.label}>
           <span class="tab-lbl" aria-hidden="true">{g.label}</span>
-          {g.links.map(([href, text, key]) => <a href={href} class:list={{ on: tab === key }} aria-current={tab === key ? 'page' : undefined}>{text}</a>)}
+          {g.links.map(([href, text, key]) => <a href={href} class:list={{ on: tab === key }} aria-current={tab === key ? 'page' : undefined}><RollText text={text} /></a>)}
         </div>
       ))}
     </nav>
