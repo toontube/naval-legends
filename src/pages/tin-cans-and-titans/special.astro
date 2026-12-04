@@ -4,7 +4,7 @@ import { SPECIALS, SPECIAL_GROUPS, specialCount } from '../../lib/cards';
 ---
 <CardsLayout title="Special cards" description="Drachinifel's special and upgrade cards for TIN CANS &amp; TITANS: radar fits, admirals, convoys and raids. Prototype." tab="special">
   <h1>Special cards</h1>
-  <p class="lead">Cards you play from your hand: radar fits, admirals, convoys, raids. Drachinifel designed all {SPECIALS.length}. The badge shows how many copies are planned in a deck. Rules text is the prototype draft, exactly as written. Card art comes later.</p>
+  <p class="lead">Cards you play from your hand: radar fits, admirals, convoys, raids. Drachinifel designed all {SPECIALS.length}. The badge shows how many copies go in a deck. Rules text is the prototype draft, exactly as written. Card art comes later.</p>
   <div class="card-filters">
     <input id="q" type="search" placeholder="Search special cards" aria-label="Search special cards" />
     <select id="nat" aria-label="Nation"><option value="">All nations</option>{SPECIAL_GROUPS.map((n) => <option value={n}>{n} ({specialCount(n)} cards)</option>)}</select>
@@ -15,7 +15,7 @@ import { SPECIALS, SPECIAL_GROUPS, specialCount } from '../../lib/cards';
       <li class="sc" id={c.id} data-nat={c.nation} data-name={`${c.name} ${c.text}`.toLowerCase()}>
         <span class="nat">{c.nation}</span>
         <h3>{c.name}</h3>
-        <span class="qty" title={`${c.qty} copies planned`}>x{c.qty}</span>
+        <span class="qty" title={`${c.qty} copies in a deck`}>x{c.qty}</span>
         <p>{c.text}</p>
       </li>
     ))}
