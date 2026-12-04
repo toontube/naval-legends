@@ -251,3 +251,27 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 /* Persona badge (PersonaBadge.tsx): next to the h1 and in the dock speech bubble */
 .tct-h1{display:flex;align-items:center;gap:12px}.tct-h1 svg{flex:none}
 svg.tct-avatar{background:none;border-radius:50%}
+
+/* ===== Table card size (ezra/tct-table-card-size, 2026-12-04) =====
+   The card IS the UI: a board card is the whole printed card at 88% of its band (layout.ts), with a real-text stat
+   strip. Desktop: the strip sits beside the card, using the band's empty width. Phone: it overlays the card's foot
+   (where the printed stats are too small to read). Fixed sizes from the viewport only, so ships entering shift nothing. */
+.tct-unit{flex:0 1 calc(var(--tct-unit-w) + 108px);min-width:var(--tct-unit-w)}
+.tct-unit-btn{display:flex;gap:6px;align-items:stretch}
+.tct-unit-btn .tct-vis{flex:0 0 var(--tct-unit-w);width:var(--tct-unit-w)}
+.tct-unit-btn img{object-position:50% 50%}
+.tct-unit-btn .tct-name{display:none}
+.tct-ustats{flex:1 1 auto;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px 8px;border-radius:8px;background:rgba(5,8,12,.78);color:#fff;font:600 14px/1.15 var(--font-ui);font-variant-numeric:tabular-nums}
+.tct-ustat{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+.tct-ustat small{font-size:14px;font-weight:500;color:#b7c3d4;letter-spacing:.03em}
+.tct-ubar{position:relative;display:block;height:16px;border-radius:4px;background:#3a1414;overflow:hidden}
+.tct-ubar i{position:absolute;inset:0 auto 0 0;background:#b91c1c}.tct-unit.own .tct-ubar i{background:#15803d}
+.tct-ubar b{position:relative;display:block;text-align:center;font:700 13px/16px var(--font-ui);text-shadow:0 1px 2px #000}
+.tct-table[data-compact] .tct-unit{flex-basis:var(--tct-unit-w)}
+.tct-table[data-compact] .tct-ustats{position:absolute;left:2px;right:2px;bottom:2px;gap:1px;padding:2px 4px;font-size:12px;pointer-events:none}
+.tct-table[data-compact] .tct-ustat small{font-size:12px}
+.tct-table[data-compact] .tct-ubar{height:14px}.tct-table[data-compact] .tct-ubar b{font-size:12px;line-height:14px}
+.tct-table[data-compact] .tct-unit-btn .tct-hpgem{display:none}
+.tct-table[data-compact] .tct-crystals{width:auto}.tct-table[data-compact] .tct-crystals small{display:block;font-size:.7rem}
+@media (min-width:700px){.tct-unit-btn .tct-hpgem{display:none}}
+/* ===== end table card size ===== */
