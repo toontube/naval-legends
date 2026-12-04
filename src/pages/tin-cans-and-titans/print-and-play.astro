@@ -22,3 +22,7 @@ const refKb = Math.round(fs.statSync(`public${ref}`).size / 1e3);
   </ol>
   <p class="count">These are prototype cards. Stats and ability rules may change before release.</p>
 </CardsLayout>
+<style>
+  /* The file note gets its own row with room for two lines: beside the button it fit on one line or two depending on whether the web font had loaded, which shifted the page (CLS 0.18 on Pixel 7). */
+  .dl small { flex-basis: 100%; min-height: 2lh; }
+</style>

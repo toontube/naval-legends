@@ -12,7 +12,7 @@ import { track } from '../../lib/tct/track';
 import { reachOf } from '../../lib/tct/ui';
 import { dropBands, dropPlan, flagships, handCurve, swayDelay, type Drag } from '../../lib/tct/feel';
 import { unitStats } from '../../lib/tct/ui';
-import { fitRow, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
+import { fitRow, hoverInspects, inspectSide, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
 import { Feel } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
 import { Portrait, PlayerBadge } from './PersonaBadge';
@@ -24,11 +24,12 @@ const TUT_DONE_KEY = 'tct-tutorial-done';
 
 type Mode = 'menu' | 'setup' | 'mission' | 'free';
 type Props = { defs: ShipDef[]; lines: Record<string, Line>; who: Who; ksUrl?: string | null };
-type Inspect = { id: string; uid?: string; play?: Action; hover?: boolean } | null;
+type Inspect = { id: string; uid?: string; play?: Action; hover?: boolean; side?: 'left' | 'right' } | null;
 type Bubble = { text: string; mine: boolean; pending: boolean } | null; // mine: spoken by the opponent (tail to portrait)
 const live: Rng = () => Math.random();
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = () => typeof matchMedia === 'function' && matchMedia('(hover: none)').matches;
+const canHover = () => typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
 const img = (id: string) => `/images/cards/render/sm/${id}.webp`;
 const bigImg = (id: string) => `/images/cards/render/${id}.webp`;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -182,6 +183,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
     if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
     if (a.t === 'activate') setSel(a.uid);
+    // A ship whose last order is spent drops its orders panel, so on phones it stops covering the hand.
+    else if ('uid' in a && r.state.active === 'A' && !legal(r.state).some((x) => 'uid' in x && x.uid === a.uid)) setSel((v) => (v === a.uid ? null : v));
     if (a.t === 'end') setSel(null);
     setGoo(null); setKind(null);
     // Free play: a sinking gets a short opponent line (only lines written for this opponent are shown).
@@ -322,13 +325,18 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const onPointerUp = () => { if (press.current) { clearTimeout(press.current.t); press.current = null; } };
   const hoverT = useRef(0);
   const hoverIn = (id: string, uid?: string) => (e: React.PointerEvent) => {
-    if (e.pointerType !== 'mouse') return;
+    if (!hoverInspects(e.pointerType, canHover())) return;
     clearTimeout(hoverT.current);
-    hoverT.current = window.setTimeout(() => setInspect((i) => (i && !i.hover ? i : { id, uid, hover: true })), INSPECT_HOVER_MS);
+    const r = e.currentTarget.getBoundingClientRect();
+    const side = inspectSide(uid ? 'ship' : 'hand', r.left + r.width / 2, window.innerWidth);
+    hoverT.current = window.setTimeout(() => setInspect((i) => (i && !i.hover ? i : { id, uid, hover: true, side })), INSPECT_HOVER_MS);
   };
   // Keyboard focus shows the same hover inspect (not a mouse click or a tap, which select the ship).
   const focusIn = (id: string, uid?: string) => (e: React.FocusEvent) => {
-    if (e.currentTarget.matches(':focus-visible')) setInspect((i) => (i && !i.hover ? i : { id, uid, hover: true }));
+    if (!e.currentTarget.matches(':focus-visible')) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const side = inspectSide(uid ? 'ship' : 'hand', r.left + r.width / 2, window.innerWidth);
+    setInspect((i) => (i && !i.hover ? i : { id, uid, hover: true, side }));
   };
   const hoverOut = () => { clearTimeout(hoverT.current); setInspect((i) => (i?.hover ? null : i)); };
 
@@ -381,7 +389,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
 
   return (
     <div className="tct tct-table" data-mode={mode} data-tut={mid ?? undefined} ref={root} onKeyDown={onKey}
-      style={tableVars(table) as React.CSSProperties} data-compact={table.compact ? '' : undefined} data-layout={table.cols ? 'cols' : 'rows'} data-stats={table.statsBeside ? 'beside' : 'over'}
+      style={tableVars(table) as React.CSSProperties} data-compact={table.compact ? '' : undefined} data-layout={table.cols ? 'cols' : 'rows'} data-stats={table.stats}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       role="region" aria-label={`${who.title}: battle table`}>
       <header className="tct-top" inert={modal}>
@@ -483,6 +491,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
             const d = game.defs[id];
             return (
               <button key={id} className={`tct-card ${cue === `card:${id}` ? 'cue' : ''}`} aria-disabled={!ok}
+                ref={cue === `card:${id}` ? revealInHand : undefined}
                 onClick={() => { if (coarse()) { setInspect({ id, play: ok ? a : undefined }); return; } if (ok && a) onPlayer(a); }}
                 onPointerEnter={hoverIn(id)} onPointerLeave={hoverOut}
                 data-feel={`card:${id}`} data-drag={ok ? '' : undefined} data-rot={c.rot} data-y={c.y} data-playable={ok ? '' : undefined}
@@ -492,6 +501,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
                   <span className="tct-foil" aria-hidden="true" />
                   <img src={img(id)} alt="" width={63} height={88} draggable={false} />
                   <span className="tct-cost" aria-hidden="true">{d.cost}</span>
+                  {/* Phone hand tile (play.css shows it only on [data-compact]): the name and stats in real text. */}
+                  <span className="tct-tile" aria-hidden="true"><b>{d.name}</b><small><span>HP {d.hp}</span><span>SPD {d.spd}</span></small></span>
                 </span></span>
               </button>
             );
@@ -502,7 +513,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       {goo && allUnitActs.length > 0 && root.current && <GooMenu acts={allUnitActs} anchor={anchorOf(root.current, goo)}
         onPick={(k) => { setGoo(null); pickKind(k); }}
         onClose={() => { const uid = goo; setGoo(null); root.current?.querySelector<HTMLElement>(`[data-feel="ship:${uid}"]`)?.focus({ preventScroll: true }); }} />}
-      {inspect && <InspectView s={game} who={who} i={inspect} onPlay={inspect.play ? () => onPlayer(inspect.play!) : undefined} onClose={() => setInspect(null)} />}
+      {inspect && <InspectView s={game} who={who} i={inspect} onPlay={inspect.play ? () => { const a = inspect.play!; setInspect(null); onPlayer(a); } : undefined} onClose={() => setInspect(null)} />}
       {game.winner && endShown && (celebrate && celebrate < 3 ? (
         <section className="tct-overlay tct-win won" aria-labelledby="tct-cel-h">
           <span className="tct-flags" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</span>
@@ -563,7 +574,7 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
         {/* Table card size (2026-12-04): real-text stats, the printed ones are unreadable at board size. */}
         <span className="tct-ustats" aria-hidden="true">
           <span className="tct-ubar"><i style={{ width: `${Math.max(0, (100 * u.hp) / d.hp)}%` }} /><b>{u.hp}/{d.hp}</b></span>
-          {unitStats(d).map(([k, v]) => <span key={k} className="tct-ustat"><small>{k}</small>{v}</span>)}
+          {unitStats(d).map(([k, v]) => <span key={k} className="tct-ustat" data-k={k}><small data-s={k[0]}>{k}</small>{v}</span>)}
         </span>
       </button>
 
@@ -585,7 +596,7 @@ function InspectView({ s, who, i, onPlay, onClose }: { s: State; who: Who; i: No
       <p className="tct-inspect-stats">{owner}{u ? ` · health ${u.hp}/${d.hp}` : ` · cost ${d.cost} · health ${d.hp}`} · speed {d.spd}</p>
     </div>
   );
-  if (i.hover) return <div className="tct-inspect hover" aria-hidden="true">{body}</div>;
+  if (i.hover) return <div className={`tct-inspect hover ${i.side ?? 'right'}`} aria-hidden="true">{body}</div>;
   return (
     <div className="tct-inspect" role="dialog" aria-modal="true" aria-label={`${d.name} card`} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       {body}
@@ -660,6 +671,14 @@ function anchorOf(root: HTMLElement, uid: string): { x: number; y: number } {
   const r = el?.getBoundingClientRect(), o = root.getBoundingClientRect();
   return r ? { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top } : { x: o.width / 2, y: o.height / 2 };
 }
+// Phone hand is a scroll row: a cued card scrolled out of view slides back in (no page scroll, the table is locked).
+function revealInHand(el: HTMLElement | null) {
+  const row = el?.parentElement;
+  if (!el || !row || row.scrollWidth <= row.clientWidth) return;
+  const l = el.offsetLeft;
+  if (l < row.scrollLeft || l + el.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, l - 8);
+}
+
 function tutorialDone(): boolean {
   try { return localStorage.getItem(TUT_DONE_KEY) === '1'; } catch { return false; }
 }
