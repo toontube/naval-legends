@@ -11,6 +11,7 @@ import { actionLabel, eventText, BAND_NAME, turnHint } from '../../lib/tct/descr
 import { track } from '../../lib/tct/track';
 import { reachOf } from '../../lib/tct/ui';
 import { dropBands, dropPlan, flagships, handCurve, swayDelay, type Drag } from '../../lib/tct/feel';
+import { unitStats } from '../../lib/tct/ui';
 import { fitRow, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
 import { Feel } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
@@ -314,6 +315,10 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     clearTimeout(hoverT.current);
     hoverT.current = window.setTimeout(() => setInspect((i) => (i && !i.hover ? i : { id, uid, hover: true })), INSPECT_HOVER_MS);
   };
+  // Keyboard focus shows the same hover inspect (not a mouse click or a tap, which select the ship).
+  const focusIn = (id: string, uid?: string) => (e: React.FocusEvent) => {
+    if (e.currentTarget.matches(':focus-visible')) setInspect((i) => (i && !i.hover ? i : { id, uid, hover: true }));
+  };
   const hoverOut = () => { clearTimeout(hoverT.current); setInspect((i) => (i?.hover ? null : i)); };
 
   if (!playing || !game) {
@@ -399,7 +404,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
                   {game.units.filter((u) => u.band === b).map((u) => (
                     <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} flag={flags.has(u.uid)} cue={cue === `ship:${u.uid}`}
                       ready={u.side === 'A' && yourTurn && canAct(u.uid)} primary={primary === `ship:${u.uid}`}
-                      onHover={hoverIn(u.id, u.uid)} onHoverOut={hoverOut}
+                      onHover={hoverIn(u.id, u.uid)} onFocusIn={focusIn(u.id, u.uid)} onHoverOut={hoverOut}
                       onSelect={() => { setSel(u.uid); if (u.side === 'A' && canAct(u.uid)) wantFocus.current = true; }}
                       target={reach.targets.includes(u.uid) ? acts.find((a) => a.t === 'fire' && a.target === u.uid && a.uid === sel && allowed(a)) : undefined} onFire={onPlayer} />
                   ))}
@@ -440,7 +445,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         <div className="tct-me">
           <PlayerBadge size={table.compact ? 36 : 52} />
           <div className="tct-crystals" role="img" aria-label={`Resources: ${yourTurn ? game.resources : 0} of ${yourTurn ? total : 0}`}>
-            <b>{yourTurn ? game.resources : '-'}<small>/{yourTurn ? total : '-'}</small></b>
+            <b>{yourTurn ? game.resources : '-'}<small>{yourTurn ? ` of ${total} left` : ''}</small></b>
             <span className="tct-gems" aria-hidden="true">{Array.from({ length: yourTurn ? total : 0 }, (_, i) => <i key={i} className={i < game.resources ? 'on' : ''} />)}</span>
           </div>
         </div>
@@ -502,9 +507,9 @@ function cueOf(a: Action): string {
   }
 }
 
-function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHover, onHoverOut, target, onFire }: {
+function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHover, onFocusIn, onHoverOut, target, onFire }: {
   s: State; u: Unit; selected: boolean; ready: boolean; primary: boolean; flag: boolean; cue: boolean; onSelect: () => void;
-  onHover: (e: React.PointerEvent) => void; onHoverOut: () => void; target?: Action; onFire: (a: Action) => void;
+  onHover: (e: React.PointerEvent) => void; onFocusIn: (e: React.FocusEvent) => void; onHoverOut: () => void; target?: Action; onFire: (a: Action) => void;
 }) {
   const d = s.defs[u.id];
   const own = u.side === 'A';
@@ -512,7 +517,7 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
   return (
     <div className={`tct-unit ${own ? 'own' : 'enemy'} ${selected ? 'sel' : ''} ${target ? 'tgt' : ''} ${cue ? 'cue' : ''}`}>
       <button className="tct-unit-btn" onClick={target ? () => onFire(target) : onSelect} aria-pressed={selected} data-primary={primary ? '' : undefined}
-        onPointerEnter={onHover} onPointerLeave={onHoverOut} data-inspect={`${u.id}|${u.uid}`}
+        onPointerEnter={onHover} onPointerLeave={onHoverOut} onFocus={onFocusIn} onBlur={onHoverOut} data-inspect={`${u.id}|${u.uid}`}
         data-feel={`ship:${u.uid}`} data-sway="" style={{ '--sway': `${swayDelay(u.uid)}s` } as React.CSSProperties} data-foil={flag ? '' : undefined} data-drag={ready ? '' : undefined}
         aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${flag ? ', flagship' : ''}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${target ? ', in range, press to fire' : ''}`}>
         <span className="tct-vis"><span className="tct-face">
@@ -522,6 +527,11 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
           {status && <span className={`tct-status-chip ${status}`} aria-hidden="true">{status}</span>}
           <span className="tct-hpgem" aria-hidden="true">{u.hp}</span>
         </span></span>
+        {/* Table card size (2026-12-04): real-text stats, the printed ones are unreadable at board size. */}
+        <span className="tct-ustats" aria-hidden="true">
+          <span className="tct-ubar"><i style={{ width: `${Math.max(0, (100 * u.hp) / d.hp)}%` }} /><b>{u.hp}/{d.hp}</b></span>
+          {unitStats(d).map(([k, v]) => <span key={k} className="tct-ustat"><small>{k}</small>{v}</span>)}
+        </span>
       </button>
       {target && <button className="tct-btn fire" onClick={() => onFire(target)} aria-label={`Fire ${target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main battery'} at ${d.name}`}><span aria-hidden="true">⌖</span> Fire</button>}
     </div>

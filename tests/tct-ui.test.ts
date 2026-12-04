@@ -41,3 +41,11 @@ test('reachOf lists the bands the selected ship can move to and the ships it can
   s = apply(s, { t: 'move', uid: 'u1', to: 2 }, rng).state;
   assert.deepEqual(reachOf(legal(s), 'u1').targets, ['u2']);
 });
+
+import { unitStats } from '../src/lib/tct/ui.ts';
+test('unitStats: the stat strip shows speed, armour, main guns and torpedo tubes as real text', () => {
+  const d = { id: 'x', name: 'X', fac: 'Allied', kind: 'DD', cost: 3, hp: 4, spd: 36, arm: 'L',
+    main: { guns: 5, calibre: 5, pen: 'L', short: true }, sec: null, mounts: [5, 5] } as const;
+  assert.deepEqual(unitStats(d), [['SPD', '36'], ['ARM', 'L'], ['GUN', '5x5'], ['TRP', '10']]);
+  assert.deepEqual(unitStats({ ...d, main: null, mounts: [] }).slice(2), [['GUN', '-'], ['TRP', '-']]);
+});
