@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toShipDef, QUICKSTART } from '../src/lib/tct/units.ts';
 import { apply, newGame, legal, scriptedDice, type State, type Action } from '../src/lib/tct/engine.ts';
-import { stepSpring, settled, handCurve, sway, leanFromVelocity, dropPlan, dropBands, flagships, fxBeats, shakeAmp, dieTumble, MAX_SHAKE } from '../src/lib/tct/feel.ts';
+import { stepSpring, settled, handCurve, swayDelay, SWAY_SECONDS, leanFromVelocity, dropPlan, dropBands, flagships, fxBeats, shakeAmp, dieTumble, MAX_SHAKE } from '../src/lib/tct/feel.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
 const qs = () => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A' });
@@ -43,12 +43,11 @@ test('a wide hand never tilts a card more than the cap', () => {
   for (let i = 0; i < 9; i++) assert.ok(Math.abs(handCurve(i, 9).rot) <= 8);
 });
 
-test('idle sway is small and two cards with different phases are out of step', () => {
-  for (let t = 0; t < 20; t += 0.37) {
-    const a = sway(t, 0);
-    assert.ok(Math.abs(a.x) <= 2 && Math.abs(a.y) <= 2.5 && Math.abs(a.r) <= 1);
-  }
-  assert.notDeepEqual(sway(1, 0), sway(1, 1.7));
+test('idle sway: each ship starts at its own point of the loop, so neighbours are out of step', () => {
+  const d = ['u1', 'u2', 'u3', 'u4'].map(swayDelay); // ships are numbered in play order
+  for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) assert.ok(Math.abs(d[i] - d[j]) > 0.25, `${d[i]} vs ${d[j]}`);
+  assert.ok(d.every((x) => x <= 0 && x > -SWAY_SECONDS));
+  assert.equal(swayDelay('u1'), swayDelay('u1'), 'stable across renders');
 });
 
 test('a moving card leans toward its direction of travel, capped', () => {

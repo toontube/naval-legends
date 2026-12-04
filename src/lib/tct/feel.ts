@@ -28,11 +28,15 @@ export function handCurve(i: number, n: number): { rot: number; y: number } {
   return { rot: rot || 0, y: Math.round(t * t * 3 * 10) / 10 }; // outer cards sit lower on the arc
 }
 
-// --- Idle sway: ships at sea, out of phase ---
-export function sway(t: number, phase: number) {
-  return { x: Math.sin(t * 0.7 + phase) * 1.6, y: Math.cos(t * 0.9 + phase * 1.3) * 2.2, r: Math.sin(t * 0.55 + phase * 0.7) * 0.8 };
+// --- Idle sway: ships at sea, out of phase. The sway itself is a CSS animation; each ship starts at its own point
+// of the loop (a negative delay derived from its id), so neighbours never bob in step.
+export const SWAY_SECONDS = 7;
+export function swayDelay(key: string) {
+  let h = 2166136261; // FNV-1a, so u1 and u2 land far apart
+  for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; // final mix
+  return -Math.round(((h >>> 0) / 4294967296) * SWAY_SECONDS * 100) / 100;
 }
-export const phaseOf = (key: string) => [...key].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 997, 7) / 997 * Math.PI * 2;
 
 // --- Drag to act: a drop is legal only when legal() says so (optionally narrowed by the tutorial filter) ---
 export type Drag = { kind: 'card'; id: string } | { kind: 'ship'; uid: string };
