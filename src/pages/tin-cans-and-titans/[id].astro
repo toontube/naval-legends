@@ -2,6 +2,7 @@
 import CardImg from '../../components/CardImg.astro';
 import CardViewer from '../../components/CardViewer.astro';
 import CardsLayout from '../../layouts/CardsLayout.astro';
+import PHOTOS from '../../data/card-photos.json';
 import { SHIPS, ABILITIES, story, history, photo, statRows, flavourLine, shipsWith, type Ship, type Ability } from '../../lib/cards';
 export function getStaticPaths() {
   const ships = SHIPS.map((ship) => {
@@ -14,6 +15,12 @@ export function getStaticPaths() {
 const { ship, ability } = Astro.props as { ship?: Ship; ability?: Ability };
 const abilityId = (name: string) => ABILITIES.find((a) => a.name === name)?.id;
 const p = ship && photo(ship.art);
+// Sizes and WebP variants come from scripts/card-photos.mjs. The photo spans the content column (max 1128px).
+const dims = ship && (PHOTOS as Record<string, { width: number; height: number; widths: number[] }>)[ship.art];
+if (ship && !dims) throw new Error(`run node scripts/card-photos.mjs: no variants for ${ship.art}`);
+const photoBase = ship && `/images/cards/photo/${ship.art}`;
+const photoSrcset = dims && [...dims.widths.map((w) => `${photoBase}-${w}.webp ${w}w`), `${photoBase}.webp ${dims.width}w`].join(', ');
+const PHOTO_SIZES = '(min-width: 1192px) 1128px, calc(100vw - 32px)';
 const flav = ship && flavourLine(ship.id);
 ---
 {ship && p && (
@@ -40,7 +47,10 @@ const flav = ship && flavourLine(ship.id);
     {history(ship.id)?.storySlug && <p class="count"><a href={`/stories/${history(ship.id)!.storySlug}/`}>Read the full story on Bravo Zulu</a></p>}
     <h2>Photo</h2>
     <figure class="photo">
-      <img src={`/images/cards/photo/${ship.art}.jpg`} alt={p.desc} loading="lazy" />
+      <picture>
+        <source type="image/webp" srcset={photoSrcset} sizes={PHOTO_SIZES} />
+        <img src={`${photoBase}.jpg`} alt={p.desc} width={dims!.width} height={dims!.height} loading="lazy" decoding="async" />
+      </picture>
       <figcaption>{p.desc}<br />Author: {p.author}. Licence: {p.licence}. <a href={p.page}>Source on Wikimedia Commons</a>.</figcaption>
     </figure>
   </CardsLayout>
