@@ -104,7 +104,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .tile-back>:first-child{margin-top:auto}.tile-back>:last-child{margin-bottom:auto}
 .tile-back span{font-size:.72em;letter-spacing:.18em;text-transform:uppercase;color:#c9a75e}
 .tile-back p{margin:0;font:600 1.15em/1.3 var(--font-display);color:#f3ead4}
-.tile-back a{color:#e8c77a!important;text-underline-offset:3px;font-weight:500}.tile-back a:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
+.tile-back a{color:#e8c77a!important;text-underline-offset:3px;font-weight:500;display:inline-flex;align-items:center;min-height:44px}.tile-back a:focus-visible{outline:2px solid #e8c77a;outline-offset:2px}
 .cv{max-width:420px;margin:0 auto;width:100%}
 .cv-card{aspect-ratio:744/1039;border-radius:14px;cursor:zoom-in}
 .cv-card[data-flipped=true]{transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(calc(var(--tilt-ry,0deg) + 180deg))}
@@ -198,7 +198,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .plot{margin:16px 0;color:var(--text-primary)}.plot svg{display:block;width:100%;max-width:560px;height:auto;aspect-ratio:560/440;margin:0 auto}.plot figcaption{font:.85rem var(--font-ui);color:var(--text-muted);text-align:center;margin-top:4px}
 .plots{display:grid;gap:8px}@media(min-width:720px){.plots{grid-template-columns:1fr 1fr}}
 /* The hero itself is styled in ttt.css; only the link colour lives here (it must beat the gold link rule). */
-.hero-link{color:#eef1f4!important;text-underline-offset:3px}
+.hero-link{color:#eef1f4!important;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
 .cards-main h1,.cards-main h2{letter-spacing:-.01em}.cards-main h2{font-size:1.5rem;margin:2.4rem 0 .8rem}
 .card-tile{transition:border-color .2s cubic-bezier(.22,1,.36,1)}.card-tile:hover{border-color:var(--text-muted)}.card-tile small{font-variant-numeric:tabular-nums}
 .stats td{font-variant-numeric:tabular-nums}
