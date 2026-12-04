@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { apply, legal, newGame, resourcesFor, type Action, type GameEvent, type Rng, type State, type Unit } from '../../lib/tct/engine';
 import { botAction, type Level } from '../../lib/tct/bot';
 import { MISSIONS, mission, sameAction, IDLE_HINT_MS, type MissionId } from '../../lib/tct/tutorial';
-import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
+import { STARTER, type Faction, type ShipDef } from '../../lib/tct/units';
 import { actionLabel, dispatchLine, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
 import type { DispatchLine } from '../../lib/tct/dispatch';
 import { Dispatch, TurnBanner, type DispatchBus } from './Dispatch';
@@ -251,7 +251,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     const f = first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : first;
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
-    setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f, rng: live }));
+    setGame(newGame(defs, { A: STARTER[fac], B: STARTER[enemy] }, { first: f, rng: live }));
     setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); resetDispatch();
     navigated.current = true; wantFocus.current = true;
   }
@@ -647,14 +647,14 @@ function Menu({ who, mode, focus, level, setLevel, onTutorial, onSetup, onBack, 
           <button className="tct-btn primary big" onClick={onTutorial}>Learn to play <small>3 short missions</small></button>
           <button className="tct-btn big" onClick={onSetup}>Free battle {who.vs}</button>
         </div>
-        <p className="tct-hint">Quickstart fleets: USS Iowa, HMS Belfast and USS Fletcher against Bismarck, Prinz Eugen and Yukikaze. Ability cards are not in this version.</p>
+        <p className="tct-hint">Free battle decks: Allied 16 cards (2 Iowa, 2 Warspite, 5 Belfast, 7 Fletcher) against Axis 17 cards (1 Bismarck, 2 Yamato, 5 Prinz Eugen, 9 Yukikaze), shuffled. Ability cards are not in this version.</p>
       </div>
     );
   }
   return (
     <form className="tct tct-menu" ref={box} onSubmit={(e) => { e.preventDefault(); onFree(fac, first); }} onKeyDown={(e) => { if (e.key === 'Escape') onBack(); }}>
       <fieldset><legend>Your fleet</legend>
-        {(['Allied', 'Axis'] as Faction[]).map((f) => <label key={f}><input type="radio" name="fac" checked={fac === f} onChange={() => setFac(f)} /> {f} <small>({QUICKSTART[f].length} ships)</small></label>)}
+        {(['Allied', 'Axis'] as Faction[]).map((f) => <label key={f}><input type="radio" name="fac" checked={fac === f} onChange={() => setFac(f)} /> {f} <small>({STARTER[f].length} cards)</small></label>)}
       </fieldset>
       <fieldset><legend>Who moves first</legend>
         {([['random', 'Toss a coin'], ['A', 'You'], ['B', who.Name]] as const).map(([v, t]) => <label key={v}><input type="radio" name="first" checked={first === v} onChange={() => setFirst(v)} /> {t}</label>)}

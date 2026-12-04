@@ -31,3 +31,10 @@ export const QUICKSTART: Record<Faction, string[]> = {
   Allied: ['uss-iowa', 'hms-belfast', 'uss-fletcher'],
   Axis: ['bismarck', 'prinz-eugen', 'yukikaze'],
 };
+// Free-play decks: the 8 printed ships with repeat copies (Drach: decks use copies). Quickstart stays for the tutorial.
+// Copy counts tuned 2026-12-04 with 200-game bot self-play (scripts/tct-sim.ts); about 59% first-player wins.
+const copies = (c: Record<string, number>) => Object.entries(c).flatMap(([id, n]) => Array<string>(n).fill(id));
+export const STARTER: Record<Faction, string[]> = {
+  Allied: copies({ 'uss-iowa': 2, 'hms-warspite': 2, 'hms-belfast': 5, 'uss-fletcher': 7 }),
+  Axis: copies({ bismarck: 1, yamato: 2, 'prinz-eugen': 5, yukikaze: 9 }),
+};
