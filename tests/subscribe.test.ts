@@ -101,3 +101,11 @@ test('CORS: our origin and previews are echoed, others refused', async () => {
   assert.equal(evil.headers['Access-Control-Allow-Origin'], undefined);
 });
 test('same-origin request without an Origin header still works', async () => assert.equal((await call({ email: 'a@b.co', source: 'footer', ...human })).status, 200));
+test('game end-screen without a timer is still stored (until PlayGame sends elapsed)', async () => {
+  assert.equal((await call({ email: 'a@b.co', source: 'tct-play' })).status, 200);
+  assert.equal(sheetCalls.length, 1);
+});
+test('game end-screen that sends a fast timer is still dropped', async () => {
+  await call({ email: 'a@b.co', source: 'tct-play', elapsed: 500 });
+  assert.equal(sheetCalls.length, 0);
+});
