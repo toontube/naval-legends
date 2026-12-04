@@ -40,8 +40,6 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 .tct-say-tag{position:absolute;left:10px;top:-8px;padding:0 4px;border-radius:3px;background:var(--bg-card);font:700 .62rem var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
 .tct-say-text{flex:1 1 12em;min-width:0}
 .tct-continue{min-height:40px;padding:4px 14px;margin-left:auto}
-.tct-say .tct-pending{position:absolute;right:10px;top:-9px}
-.tct-pending{font-size:.72rem;font-weight:600;background:#78350f;color:#fde68a;border-radius:4px;padding:2px 6px}
 .tct-meta{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;justify-content:flex-end;font-size:.85rem;flex:none;max-width:34%}
 .tct-mission{font-weight:600;color:var(--tct-brass)}
 .tct-speed{min-height:44px;padding:2px 10px;font-size:.8rem}

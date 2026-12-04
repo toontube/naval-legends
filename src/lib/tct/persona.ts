@@ -1,6 +1,6 @@
 // DRACH_PERSONA flag. Drachinifel approved his name for the bot (2026-12-04), so DRACH_PERSONA=Drach turns him on in
 // every env, production included. Any other value (or unset) is "the Admiral": the flag is the kill switch.
-// Lines without drachApprovedBy still carry the pending label.
+// A Drach line is used only once drachApprovedBy is set; until then the neutral line shows, with no label.
 // Every opponent name on the play page comes from WHO below; tests fail on a hard-coded name elsewhere.
 export type Persona = 'Admiral' | 'Drach';
 export type LineRow = { id: string; admiral: string; drach?: string; drachApprovedBy?: string | null };
@@ -21,9 +21,9 @@ export const resolvePersona = (flag: string | undefined, _env?: string | undefin
 
 export function linesFor(p: Persona, rows: LineRow[]): Record<string, Line> {
   return Object.fromEntries(rows.map((r) => {
-    const drach = p === 'Drach' && r.drach;
+    const drach = p === 'Drach' && r.drach && r.drachApprovedBy;
     return [r.id, drach
-      ? { text: r.drach!, speaker: WHO.Drach.speaker, pending: !r.drachApprovedBy }
+      ? { text: r.drach!, speaker: WHO.Drach.speaker, pending: false }
       : { text: r.admiral, speaker: WHO.Admiral.speaker, pending: false }];
   }));
 }

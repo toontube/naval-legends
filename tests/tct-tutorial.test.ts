@@ -91,7 +91,12 @@ test('persona: DRACH_PERSONA=Drach turns Drach on in every env (production inclu
   const admiral = linesFor('Admiral', lines);
   assert.ok(Object.values(admiral).every((l) => !l.pending && l.speaker === 'The Admiral'));
   const drach = linesFor('Drach', lines);
-  assert.equal(drach['m1-intro'].pending, true);
+  // Unapproved Drach lines fall back to the neutral line, with no pending badge.
+  assert.equal(drach['m1-intro'].pending, false);
+  assert.equal(drach['m1-intro'].text, lines.find((l) => l.id === 'm1-intro')!.admiral);
+  const approved = linesFor('Drach', lines.map((l) => l.id === 'm1-intro' ? { ...l, drachApprovedBy: 'Drach' } : l));
+  assert.equal(approved['m1-intro'].speaker, 'Drach');
+  assert.ok(!Object.values(drach).some((l) => l.pending));
   assert.equal(drach['m1-play'].speaker, 'The Admiral'); // no Drach text written: neutral, shown as a hint
 });
 

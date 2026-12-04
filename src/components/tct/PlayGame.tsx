@@ -403,7 +403,6 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         <div className={`tct-say ${shown?.mine ? 'mine' : 'hint'}`} aria-live="polite">
           {shown && <>
             {!shown.mine && <span className="tct-say-tag">Hint</span>}
-            {shown.pending && <span className="tct-pending">Pending {who.speaker} approval</span>}
             <span className="tct-say-text">{shown.text}</span>
             {cur && !cur.you && <button className={`tct-btn primary tct-continue ${cue === 'step' ? 'cue' : ''}`} data-primary={primary === 'step' ? '' : undefined}
               disabled={busy} onClick={cur.admiral ? runAdmiralScript : nextStep}>{busy ? `${who.Name} is playing...` : 'Continue'}</button>}
