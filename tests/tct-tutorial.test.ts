@@ -81,8 +81,11 @@ test('mission lines match the current rules: start at 3, +1 a turn, 3+ to hit, e
   assert.ok(!/skip turns|turn 1 and 2|turns 1 and 2/i.test(all), 'no stale start-at-1 copy');
 });
 
-test('persona: production is always the Admiral; Drach lines show only in dev/preview and carry the pending label', () => {
-  assert.equal(resolvePersona('Drach', 'production'), 'Admiral');
+test('persona: DRACH_PERSONA=Drach turns Drach on in every env (production included); anything else is the Admiral', () => {
+  assert.equal(resolvePersona('Drach', 'production'), 'Drach');
+  assert.equal(resolvePersona(undefined, 'production'), 'Admiral');
+  assert.equal(resolvePersona('Admiral', 'production'), 'Admiral');
+  assert.equal(resolvePersona('drach', 'production'), 'Admiral'); // kill switch: exact value only
   assert.equal(resolvePersona(undefined, 'preview'), 'Admiral');
   assert.equal(resolvePersona('Drach', 'preview'), 'Drach');
   const admiral = linesFor('Admiral', lines);
@@ -92,8 +95,9 @@ test('persona: production is always the Admiral; Drach lines show only in dev/pr
   assert.equal(drach['m1-play'].speaker, 'The Admiral'); // no Drach text written: neutral, shown as a hint
 });
 
-test('Drach logo: only the persona config holds its path, and it never resolves in production', () => {
-  assert.equal(WHO[resolvePersona('Drach', 'production')].logo, null);
+test('Drach logo: only the persona config holds its path, and it shows only in Drach mode', () => {
+  assert.match(WHO[resolvePersona('Drach', 'production')].logo ?? '', /^\/images\/cards\/drach-logo/);
+  assert.equal(WHO[resolvePersona(undefined, 'production')].logo, null);
   assert.equal(WHO[resolvePersona(undefined, 'preview')].logo, null);
   assert.match(WHO[resolvePersona('Drach', 'preview')].logo ?? '', /^\/images\/cards\/drach-logo/);
   const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
@@ -112,10 +116,11 @@ test('opponent names come only from persona.ts: no hard-coded "Admiral" or "Drac
   }
 });
 
-test('persona display strings: production title is the Admiral, preview Drach reads "Play with Drachinifel"', async () => {
+test('persona display strings: Drach mode reads "Play vs Drachinifel", fallback reads "Play vs the Admiral"', async () => {
   const { WHO } = await import('../src/lib/tct/persona.ts');
-  assert.equal(WHO[resolvePersona('Drach', 'production')].title, 'Play vs the Admiral');
-  assert.equal(WHO[resolvePersona('Drach', 'preview')].title, 'Play with Drachinifel');
+  assert.equal(WHO[resolvePersona('Drach', 'production')].title, 'Play vs Drachinifel');
+  assert.equal(WHO[resolvePersona(undefined, 'production')].title, 'Play vs the Admiral');
+  assert.equal(WHO.Drach.vs, 'vs Drach');
   assert.equal(WHO.Drach.speaker, 'Drach');
   assert.equal(WHO.Admiral.speaker, 'The Admiral');
   for (const w of Object.values(WHO)) for (const v of Object.values(w)) assert.ok(!/[—]/.test(String(v)));
