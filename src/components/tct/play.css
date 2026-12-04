@@ -124,7 +124,7 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 .tct-card .tct-face{display:block;border-radius:10px;border:2px solid var(--tct-brass);background:#0f1d33;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:transform .18s var(--ease-smooth-out)}
 .tct-card[data-playable] .tct-face{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.5),0 6px 16px rgba(0,0,0,.5)}
 .tct-card img{width:100%;height:auto;aspect-ratio:96/134;object-fit:cover;border-radius:8px;display:block}
-.tct-cost{position:absolute;left:-4px;top:-4px;width:30px;height:30px;display:grid;place-items:center;font:800 1rem var(--font-ui);color:#fff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8);border:2px solid var(--tct-brass);text-shadow:0 1px 2px #000}
+.tct-cost{position:absolute;left:-4px;top:-4px;width:30px;height:30px;display:grid;place-items:center;font:800 1rem var(--font-ui);color:#fff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#93c5fd,var(--tct-primary));border:2px solid var(--tct-brass);text-shadow:0 1px 2px #000}
 /* Lift a hand card to full view: hover or keyboard focus (desktop). Phones open the inspect view on tap instead. */
 @media(hover:hover){
   .tct-card:hover,.tct-card:focus-visible{z-index:20}
@@ -226,7 +226,7 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 .tct-flags i{position:absolute;width:12px;height:9px;border-radius:1px;opacity:0;
   background:linear-gradient(90deg,#b91c1c 0 50%,#f5efe0 50%);animation:tct-flag 1.1s calc(var(--i) * 30ms) cubic-bezier(.22,1,.36,1) forwards;
   --a:calc(var(--i) * 36deg)}
-.tct-flags i:nth-child(3n){background:linear-gradient(180deg,#1d4ed8 0 50%,#fbbf24 50%)}
+.tct-flags i:nth-child(3n){background:linear-gradient(180deg,var(--tct-primary) 0 50%,#fbbf24 50%)}
 .tct-flags i:nth-child(3n+1){background:#b08d3c}
 @keyframes tct-flag{0%{opacity:1;transform:rotate(var(--a)) translateX(0) rotate(0)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(120px) rotate(200deg)}}
 .tct-speed{min-height:36px;padding:2px 10px;font-size:.85rem;margin-left:auto}
