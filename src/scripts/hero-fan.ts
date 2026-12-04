@@ -1,8 +1,10 @@
 // TIN CANS & TITANS hero fan: foil sheen, cursor parallax, and pausing.
 // The deal-in, the float and the hover lift are CSS (src/styles/ttt.css); this script only
-// adds what CSS cannot: a sheen on a timer, a fan that leans toward the cursor, and stopping
+// adds what CSS cannot: a sheen on a timer, a fan that leans toward the cursor on a spring, and stopping
 // every loop while the hero is off-screen or the tab is hidden. Transform and opacity only.
 // Reduced motion: the script does nothing and the CSS shows a static fan.
+import { SPRINGS, spring, animator } from './spring.ts';
+
 const SHEEN_MIN = 6000; // ms between ambient sweeps
 const SHEEN_MAX = 8000;
 
@@ -57,19 +59,19 @@ export function initHeroFan(fan: HTMLElement | null) {
   // Parallax: mouse and trackpad only. Touch gets no tilt, so scrolling is never touched.
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
   const hero = fan.closest<HTMLElement>('.hero') ?? fan;
-  let frame = 0, pointer: PointerEvent | null = null;
-  const lean = (px: number, py: number) => {
-    stage.style.setProperty('--px', px.toFixed(3));
-    stage.style.setProperty('--py', py.toFixed(3));
-  };
+  // The lean runs on the parallax ticket's tilt spring (220/18); the depth layers read --tilt-ox/--tilt-oy.
+  const px = spring(0, ...SPRINGS.tilt), py = spring(0, ...SPRINGS.tilt);
+  const kick = animator([px, py], () => {
+    stage.style.setProperty('--px', px.x.toFixed(3));
+    stage.style.setProperty('--py', py.x.toFixed(3));
+    stage.style.setProperty('--tilt-ox', px.x.toFixed(3));
+    stage.style.setProperty('--tilt-oy', py.x.toFixed(3));
+  });
   hero.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || !fine.matches) return;
-    pointer = e;
-    frame ||= requestAnimationFrame(() => {
-      frame = 0;
-      const t = tiltFromPointer(pointer!.clientX, pointer!.clientY, fan.getBoundingClientRect());
-      lean(t.px, t.py);
-    });
+    const t = tiltFromPointer(e.clientX, e.clientY, fan.getBoundingClientRect());
+    px.t = t.px; py.t = t.py;
+    kick();
   });
-  hero.addEventListener('pointerleave', () => { cancelAnimationFrame(frame); frame = 0; lean(0, 0); });
+  hero.addEventListener('pointerleave', () => { px.t = py.t = 0; kick(); });
 }

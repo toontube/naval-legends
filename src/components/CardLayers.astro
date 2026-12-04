@@ -1,0 +1,13 @@
+---
+// A ship card face cut into depth layers (art, frame, stat panel) for the parallax tilt.
+// Every layer is the same image (one download), clipped to its band; at rest they rebuild the card exactly,
+// so with no script or with reduced motion it looks like a single picture. Ship cards only: the bands
+// follow the set 01 ship frame (src/lib/card-zones.ts). Abilities keep a single CardImg.
+import CardImg from './CardImg.astro';
+import { LAYERS, inset } from '../lib/card-zones';
+interface Props { img: string; alt: string; lazy?: boolean; sizes?: string }
+const { img, alt, lazy, sizes } = Astro.props;
+---
+<span class="cl">{LAYERS.map((l, i) => (
+  <span class={`cl-layer cl-${l.name}`} style={`clip-path:${inset(l.box)};--d:${l.depth}`} aria-hidden={i > 0 ? 'true' : undefined}><CardImg img={img} alt={i === 0 ? alt : ''} lazy={lazy} sizes={sizes} /></span>
+))}</span>

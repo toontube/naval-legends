@@ -1,0 +1,22 @@
+---
+// "What is on a card": the USS Iowa card with pins A-E and the matching list. Behaviour in src/scripts/anatomy.ts.
+// Pins are buttons named by their letter and zone, described by their list line.
+import CardImg from './CardImg.astro';
+import { ANATOMY } from '../lib/card-zones';
+---
+<div class="how-card anat">
+  <div class="how-art anat-art">
+    <CardImg img="uss-iowa" alt="USS Iowa card with lettered callouts" sizes="(max-width: 720px) 70vw, 300px" />
+    <span class="anat-shade" aria-hidden="true"><span class="anat-dim"></span><span class="anat-ring"><i></i></span></span>
+    {ANATOMY.map((a, i) => (
+      <button type="button" class="anat-pin" style={`left:${a.pin[0]}%;top:${a.pin[1]}%;--i:${i}`} data-zone={a.zone} aria-label={`${a.key}, ${a.label}`} aria-describedby={`anat-${a.key}`} aria-pressed="false">{a.key}</button>
+    ))}
+  </div>
+  <ol class="how-keys anat-keys" type="A">
+    {ANATOMY.map((a) => <li id={`anat-${a.key}`}>{a.text}</li>)}
+  </ol>
+</div>
+<script>
+  import { initAnatomy } from '../scripts/anatomy';
+  initAnatomy(document.querySelector<HTMLElement>('.anat'));
+</script>

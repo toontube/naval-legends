@@ -3,15 +3,17 @@
 // and opens full size in a dialog. Size is fixed by aspect-ratio before images load (no shift).
 // Ships flip to a service record (src/data/cards/ship-history.json); abilities flip to the printed card back.
 import CardImg from './CardImg.astro';
+import CardLayers from './CardLayers.astro';
 import type { ShipHistory } from '../lib/cards';
-interface Props { img: string; name: string; history?: ShipHistory }
-const { img, name, history } = Astro.props;
+// ship: the front is cut into depth layers for the parallax tilt (ship frame only).
+interface Props { img: string; name: string; history?: ShipHistory; ship?: boolean }
+const { img, name, history, ship = false } = Astro.props;
 const rows = (history ? [['Laid down', history.laidDown], ['Launched', history.launched], ['Commissioned', history.commissioned]] : []).filter((r): r is [string, string] => Boolean(r[1]));
 const backLabel = history ? 'Service record' : 'Show the back';
 ---
 <div class="cv" data-record={history ? "1" : undefined}>
   <div class="t-tilt"><span class="lift-shadow" aria-hidden="true"></span><div class="cv-card t-tilt-card" data-flipped="false">
-    <div class="cv-face cv-front"><CardImg img={img} alt={`${name} card front`} sizes="(max-width: 720px) 100vw, 480px" /></div>
+    <div class="cv-face cv-front">{ship ? <CardLayers img={img} alt={`${name} card front`} sizes="(max-width: 720px) 100vw, 480px" /> : <CardImg img={img} alt={`${name} card front`} sizes="(max-width: 720px) 100vw, 480px" />}</div>
     {history ? (
       <section class="cv-face cv-back rec" aria-hidden="true" inert aria-label={`${name} service record`}>
         <header><span>Service record</span><b>{name}</b></header>
@@ -53,7 +55,7 @@ const backLabel = history ? 'Service record' : 'Show the back';
       back.setAttribute('aria-hidden', String(!on));
       front.inert = on; back.inert = !on;
     };
-    flip.addEventListener('click', () => { liftCard(card.parentElement!); setFlipped(card.dataset.flipped !== 'true'); });
+    flip.addEventListener('click', () => { card.dispatchEvent(new Event('tilt-reset')); liftCard(card.parentElement!); setFlipped(card.dataset.flipped !== 'true'); });
     // Grid teasers link here with ?record=1: open on the service record, without playing the flip.
     if (cv.dataset.record && new URLSearchParams(location.search).get('record') === '1') {
       card.classList.add('no-anim');
