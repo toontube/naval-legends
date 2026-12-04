@@ -1,6 +1,6 @@
 ---
 // Play vs the Admiral (Phases 1 to 3 of docs/tct-play-vs-drach-plan.md). Hidden like the rest of the card section:
-// CardsLayout sets noindex and the sitemap filter drops /tin-cans-and-titans/. Not linked from any menu yet.
+// CardsLayout sets noindex and the sitemap filter drops /tin-cans-and-titans/. Linked from the card section only (tab bar, landing hero, quickstart, how to play), never from the main site nav.
 // The page is the lobby; once a match starts the island covers the viewport as the battle table.
 import CardsLayout from '../../layouts/CardsLayout.astro';
 import PlayGame from '../../components/tct/PlayGame.tsx';
@@ -19,7 +19,7 @@ const defs = SHIPS.map(toShipDef);
 // The Kickstarter button stays hidden until the prelaunch URL exists (plan, Phase 3).
 const KS_URL: string | null = null;
 ---
-<CardsLayout title={who.title} description={`Learn TIN CANS & TITANS in your browser: three short missions, then a battle against ${who.name}.`}>
+<CardsLayout tab="play" title={who.title} description={`Learn TIN CANS & TITANS in your browser: three short missions, then a battle against ${who.name}.`}>
   <h1 class="tct-h1"><Portrait who={who} size={48} className="tct-h1-portrait" /> {who.title}</h1>
   <p class="lead">Learn the game in three short missions, no printing needed. Then fight a full Quickstart battle against {who.name}.</p>
   <PlayGame client:load defs={defs} lines={lines} who={who} ksUrl={KS_URL} />
