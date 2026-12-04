@@ -17,34 +17,20 @@ function getTodayStr(): string {
 
 interface DailyCardProps {
   cards: CardData[];
+  /** When the page was built. Server HTML and the first browser render both pick from it, so they agree. */
+  builtAt: string;
 }
 
-// The static HTML is built once, but "today" changes every day. So the server (and the first
-// browser render, which must match it for hydration) shows a date-free frame, and the card is
-// picked from the visitor's clock right after hydration. No stale card is ever shown or swapped.
-export default function DailyCard({ cards }: DailyCardProps) {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
-  if (!now) return <DailyFrame />;
-  return <TodayCard cards={cards} now={now} />;
-}
-
-function DailyFrame() {
-  return (
-    <div className="daily-container">
-      <div className="daily-header">
-        <span className="daily-day">Today&rsquo;s story</span>
-      </div>
-      <div className="daily-card">
-        <div className="daily-card-content">
-          <p className="daily-hook">One true naval history story, every day.</p>
-          <noscript>
-            <a href="/stories/" className="daily-btn daily-btn--primary">Browse all stories</a>
-          </noscript>
-        </div>
-      </div>
-    </div>
-  );
+// The HTML is built with the card for the build day (a daily rebuild keeps it current), and the
+// first browser render uses the same instant, so hydration always matches. If the visitor's UTC day
+// is already past the build day (the rebuild has not run yet), the card moves on right after hydration.
+export default function DailyCard({ cards, builtAt }: DailyCardProps) {
+  const [now, setNow] = useState(() => new Date(builtAt));
+  useEffect(() => {
+    const live = new Date();
+    if (pickDaily(cards, live).number !== pickDaily(cards, now).number) setNow(live);
+  }, []);
+  return <TodayCard key={pickDaily(cards, now).number} cards={cards} now={now} />;
 }
 
 function TodayCard({ cards, now }: { cards: CardData[]; now: Date }) {

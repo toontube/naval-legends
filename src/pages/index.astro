@@ -59,7 +59,7 @@ const ships = [...new Map(
 
   <main id="main" class="home-main">
     <h1 class="sr-only">Bravo Zulu: one true naval history story every day</h1>
-    <DailyCard client:idle cards={sorted} />
+    <DailyCard client:idle cards={sorted} builtAt={new Date().toISOString()} />
 
     <div class="home-sections">
       <section class="home-section" aria-labelledby="start-here">
