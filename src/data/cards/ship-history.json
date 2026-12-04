@@ -1,9 +1,9 @@
 {
   "uss-iowa": {
-    "teaser": "Sank the cruiser Katori off Truk, her only enemy ship sunk.",
+    "teaser": "Finished off the crippled cruiser Katori off Truk in 1944.",
     "laidDown": "June 1940", "launched": "27 August 1942", "commissioned": "22 February 1943",
     "fate": { "date": "26 October 1990", "how": "Decommissioned; museum ship in Los Angeles since 2012" },
-    "story": "During Operation Hailstone in February 1944, Iowa joined a surface sweep around Truk. She opened fire on the crippled training cruiser Katori, straddled her with all eight salvos, and sank her after about 11 minutes. It was Iowa's only sinking of an enemy ship.",
+    "story": "During Operation Hailstone in February 1944, Iowa joined a surface sweep around Truk with New Jersey, two heavy cruisers and two destroyers. Carrier aircraft had already torpedoed the training cruiser Katori. Iowa took her under fire with 16-inch and 5-inch guns, and Katori sank stern first after about 11 minutes. It was Iowa's only sinking of an enemy ship.",
     "facts": ["Lead ship of the Iowa class", "Carried President Roosevelt toward the Tehran conference in 1943", "Reactivated in 1984 under the 600-ship Navy plan", "A No. 2 turret explosion in April 1989 killed 47 sailors"],
     "sources": [{ "label": "Wikipedia", "url": "https://en.wikipedia.org/wiki/USS_Iowa_(BB-61)" }, { "label": "Combinedfleet (Katori)", "url": "http://www.combinedfleet.com/katori_t.htm" }]
   },

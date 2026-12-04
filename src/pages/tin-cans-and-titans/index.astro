@@ -11,11 +11,11 @@ const navies = [...new Set(SHIPS.map(navy))].sort();
 const eras = [...new Set(SHIPS.map(era))].sort();
 const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
 ---
-<CardsLayout title="Card database" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Browse set 01 and print the prototype." tab="cards" footerSubscribe={false}>
+<CardsLayout title="The naval card game by Drachinifel" description="TIN CANS &amp; TITANS is a naval card game with rules by Drachinifel. Every card is a real warship. Play the prototype in your browser or print it at home." tab="cards" footerSubscribe={false}>
   <header class="hero">
     <h1 class="wordmark"><picture><source type="image/webp" srcset="/images/cards/wordmark.webp" /><img src="/images/cards/wordmark.png" alt="TIN CANS &amp; TITANS" width="800" height="462" /></picture></h1>
     <p class="hero-line">A naval card game where every card is a real warship.</p>
-    <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Set 01 is a prototype you can print at home today.</p>
+    <p class="hero-sub">Naval historian Drachinifel designed the rules. Each ship's numbers come from its real guns, armour and speed. Play the prototype in your browser in 5 minutes, or print it at home.</p>
     <div class="hero-fan" aria-hidden="true">
       <div class="fan-stage">
         {/* Paint order: sides first, Yamato last so it lands on top in the centre. */}
@@ -30,7 +30,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
         ))}
       </div>
     </div>
-    <p class="dl"><a class="btn" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
+    <p class="dl"><a class="btn" href="/tin-cans-and-titans/play/">Play in your browser</a> <a class="btn btn-ghost" href="/tin-cans-and-titans/print-and-play/">Print and play Set 01</a> <a class="hero-link" href="#signup">or get launch news</a></p>
   </header>
 
   <section class="how" aria-labelledby="how-h">
