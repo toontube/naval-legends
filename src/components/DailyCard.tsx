@@ -17,34 +17,14 @@ function getTodayStr(): string {
 
 interface DailyCardProps {
   cards: CardData[];
+  /** The moment the server rendered the page. Server HTML and hydration both pick from it, so they always agree. */
+  nowIso: string;
 }
 
-// The static HTML is built once, but "today" changes every day. So the server (and the first
-// browser render, which must match it for hydration) shows a date-free frame, and the card is
-// picked from the visitor's clock right after hydration. No stale card is ever shown or swapped.
-export default function DailyCard({ cards }: DailyCardProps) {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
-  if (!now) return <DailyFrame />;
-  return <TodayCard cards={cards} now={now} />;
-}
-
-function DailyFrame() {
-  return (
-    <div className="daily-container">
-      <div className="daily-header">
-        <span className="daily-day">Today&rsquo;s story</span>
-      </div>
-      <div className="daily-card">
-        <div className="daily-card-content">
-          <p className="daily-hook">One true naval history story, every day.</p>
-          <noscript>
-            <a href="/stories/" className="daily-btn daily-btn--primary">Browse all stories</a>
-          </noscript>
-        </div>
-      </div>
-    </div>
-  );
+// The home page renders per request (edge-cached until 00:00 UTC), so the server picks today's
+// card and passes the same instant to the browser for hydration: no mismatch, no swap after load.
+export default function DailyCard({ cards, nowIso }: DailyCardProps) {
+  return <TodayCard cards={cards} now={new Date(nowIso)} />;
 }
 
 function TodayCard({ cards, now }: { cards: CardData[]; now: Date }) {

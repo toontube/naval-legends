@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import vercel from '@astrojs/vercel';
 import { readdirSync, readFileSync } from 'node:fs';
 
 // lastmod for story URLs, from each story's frontmatter (updated, else date).
@@ -17,6 +18,8 @@ const storyDates = Object.fromEntries(
 export default defineConfig({
   site: 'https://brvzulu.com',
   trailingSlash: 'always',
+  // Static by default; only the home page renders per request so the Daily card is today's (see src/pages/index.astro).
+  adapter: vercel(),
   integrations: [react(), sitemap({
     // Card game pages stay out of the sitemap until Drachinifel approves them.
     filter: (page) => !page.includes('/tin-cans-and-titans/'),
