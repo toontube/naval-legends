@@ -66,7 +66,7 @@ body.cards-section{
 /* Hero fan: Iowa, Yamato, Fletcher. Sizes are fixed by --cw and aspect-ratio, so nothing shifts as images load.
    Motion (one deal-in, a slow float, a foil sheen, cursor parallax) is transform/opacity only; see src/scripts/hero-fan.ts. */
 .cards-section .hero-fan{--cw:min(46vw,210px);--spread:.3;--fan:9deg;position:relative;height:calc(var(--cw)*1.4 + 40px);margin:4px -18px 10px;pointer-events:none;perspective:1100px}
-.cards-section .fan-stage{position:absolute;inset:0;transform:rotateX(calc(var(--py,0)*-5deg)) rotateY(calc(var(--px,0)*7deg));transition:transform .6s var(--ease-smooth-out)}
+.cards-section .fan-stage{position:absolute;inset:0;transform:rotateX(calc(var(--py,0)*-5deg)) rotateY(calc(var(--px,0)*7deg))}
 .cards-section .fan-card{position:absolute;left:50%;top:22px;width:var(--cw);aspect-ratio:744/1039;margin-left:calc(var(--cw)/-2);transform-origin:50% 115%;
   --x:0px;--r:0deg;transform:translate(var(--x),0) rotate(var(--r)) scale(1)}
 .cards-section .fan-card.pos-l{--x:calc(var(--cw)*var(--spread)*-1);--r:calc(var(--fan)*-1)}
@@ -121,7 +121,7 @@ body.cards-section{
 .cards-section .card-filters input,.cards-section .card-filters select,.cards-section .signup input,.cards-section .rt-form input,.cards-section .rt-form select,.cards-section .cmp-pick select{background:#0c1626;border-color:#2a3a52;border-radius:4px}
 
 /* Steps and lists get brass numerals. */
-.cards-section .steps>li::before,.cards-section .how-art span{background:linear-gradient(180deg,#e9b955,#b9832a);color:#1a1205}
+.cards-section .steps>li::before,.cards-section .anat-pin{background:linear-gradient(180deg,#e9b955,#b9832a);color:#1a1205}
 .cards-section .how-steps>li::marker{font:400 1.1rem var(--font-cond);color:var(--accent)}
 .cards-section .anatomy li img{width:32px;height:32px}
 .cards-section .bar.best .fill{background:linear-gradient(90deg,#b9832a,#e9b955)}
