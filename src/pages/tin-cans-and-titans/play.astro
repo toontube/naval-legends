@@ -5,20 +5,22 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
 import PlayGame from '../../components/tct/PlayGame.tsx';
 import { SHIPS } from '../../lib/cards';
 import { toShipDef } from '../../lib/tct/units';
-import { linesFor, resolvePersona } from '../../lib/tct/persona';
+import PersonaBadge from '../../components/tct/PersonaBadge.tsx';
+import { linesFor, resolvePersona, WHO } from '../../lib/tct/persona';
 import rows from '../../data/cards/play-lines.json';
 import '../../components/tct/play.css';
 
 // DRACH_PERSONA: "Drach" only outside production (dev, Vercel preview). Production is always the Admiral.
 const persona = resolvePersona(import.meta.env.DRACH_PERSONA ?? process.env.DRACH_PERSONA, process.env.VERCEL_ENV ?? (import.meta.env.PROD ? 'production' : 'development'));
 const lines = linesFor(persona, rows);
+const who = WHO[persona];
 const defs = SHIPS.map(toShipDef);
 // The Kickstarter button stays hidden until the prelaunch URL exists (plan, Phase 3).
 const KS_URL: string | null = null;
 ---
-<CardsLayout title="Play vs the Admiral" description="Learn TIN CANS & TITANS in your browser: a short tutorial, then a battle against the Admiral.">
-  <h1>Play vs the Admiral</h1>
-  <p class="lead">Learn the game in five minutes, no printing needed. Then fight a full Quickstart battle against the Admiral.</p>
-  <PlayGame client:load defs={defs} lines={lines} ksUrl={KS_URL} />
-  <p class="tct-note">Prototype rules. Some numbers (damage scale, roll to hit, torpedo salvos) are provisional until the designer confirms them.{persona === 'Drach' && ' Drach persona is on: preview only, lines pending approval.'}</p>
+<CardsLayout title={who.title} description={`Learn TIN CANS & TITANS in your browser: a short tutorial, then a battle against ${who.name}.`}>
+  <h1 class="tct-h1"><PersonaBadge persona={persona} label={who.speaker} size={48} /> {who.title}</h1>
+  <p class="lead">Learn the game in five minutes, no printing needed. Then fight a full Quickstart battle against {who.name}.</p>
+  <PlayGame client:load defs={defs} lines={lines} who={who} ksUrl={KS_URL} />
+  <p class="tct-note">Prototype rules. Some numbers (damage scale, roll to hit, torpedo salvos) are provisional until the designer confirms them.{persona !== 'Admiral' && ` ${who.speaker} persona is on: preview only, lines pending approval.`}</p>
 </CardsLayout>

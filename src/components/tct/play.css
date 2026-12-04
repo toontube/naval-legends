@@ -81,3 +81,6 @@
 }
 @media(prefers-reduced-motion:reduce){.pulse{animation:none;box-shadow:0 0 0 3px var(--accent)}.tct-hp i{transition:none}.tct-pop{animation:tct-fade 2.4s linear forwards}}
 @keyframes tct-fade{0%,70%{opacity:1}100%{opacity:0}}
+/* Persona badge (PersonaBadge.tsx): next to the h1 and in the dock speech bubble */
+.tct-h1{display:flex;align-items:center;gap:12px}.tct-h1 svg{flex:none}
+svg.tct-avatar{background:none;border-radius:50%}

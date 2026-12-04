@@ -19,12 +19,13 @@ export function actionLabel(s: State, a: Action): string {
     case 'end': return 'End turn';
   }
 }
-// `before` is the state the event happened in (names of sunk ships are still there), `you` the human side.
-export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 'B'): string | null {
+// `before` is the state the event happened in (names of sunk ships are still there), `you` the human side,
+// `opp` the opponent's name at sentence start (WHO[persona].Name).
+export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 'B', opp: string): string | null {
   const n = (uid: string) => nm(before, uid) !== 'the ship' ? nm(before, uid) : nm(after, uid);
   switch (e.e) {
-    case 'turn': return e.side === you ? `Your turn. ${e.resources} resources.` : `The Admiral's turn. ${e.resources} resources.`;
-    case 'played': return `${e.side === you ? 'You play' : 'The Admiral plays'} ${after.defs[e.id].name}.`;
+    case 'turn': return e.side === you ? `Your turn. ${e.resources} resources.` : `${opp}'s turn. ${e.resources} resources.`;
+    case 'played': return `${e.side === you ? 'You play' : `${opp} plays`} ${after.defs[e.id].name}.`;
     case 'moved': return `${n(e.uid)} moves to ${BAND_NAME[you === 'A' ? e.to : 3 - e.to]}.`;
     case 'hit': return `${n(e.uid)} hits ${n(e.target)} for ${e.dmg} (${e.base} ${e.mod >= 0 ? '+' : '-'} ${Math.abs(e.mod)} PEN vs ARM${e.base + e.mod < e.dmg ? ', minimum 1' : ''}).`;
     case 'miss': return `${n(e.uid)} misses ${n(e.target)} (rolled ${e.roll}, needed ${e.need}).`;
@@ -32,8 +33,8 @@ export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 
     case 'launched': return `${n(e.uid)} launches ${e.count} torpedo${e.count > 1 ? 'es' : ''}.`;
     case 'evaded': return `${n(e.target)} dodges a torpedo (rolled ${e.roll}, needed ${e.need}).`;
     case 'torpHit': return `Torpedo hit on ${n(e.target)} for ${e.dmg}.`;
-    case 'holding': return `${e.side === you ? 'You hold' : 'The Admiral holds'} the enemy Long (${e.count} of 2).`;
-    case 'win': return e.side === you ? 'You win!' : 'The Admiral wins.';
+    case 'holding': return `${e.side === you ? 'You hold' : `${opp} holds`} the enemy Long (${e.count} of 2).`;
+    case 'win': return e.side === you ? 'You win!' : `${opp} wins.`;
     default: return null;
   }
 }
