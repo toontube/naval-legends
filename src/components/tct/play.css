@@ -168,3 +168,6 @@
   .tct-win{animation:tct-fade-in .3s linear both}
 }
 @keyframes tct-fade-in{from{opacity:0}to{opacity:1}}
+/* Persona badge (PersonaBadge.tsx): next to the h1 and in the dock speech bubble */
+.tct-h1{display:flex;align-items:center;gap:12px}.tct-h1 svg{flex:none}
+svg.tct-avatar{background:none;border-radius:50%}

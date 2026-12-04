@@ -1,0 +1,62 @@
+{
+  "belfast": {
+    "width": 800,
+    "height": 608,
+    "widths": []
+  },
+  "bismarck": {
+    "width": 1149,
+    "height": 614,
+    "widths": [
+      800
+    ]
+  },
+  "fletcher": {
+    "width": 1920,
+    "height": 1418,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "iowa": {
+    "width": 1920,
+    "height": 1438,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "prinz-eugen": {
+    "width": 1920,
+    "height": 1425,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "warspite": {
+    "width": 1920,
+    "height": 1366,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "yamato": {
+    "width": 1920,
+    "height": 983,
+    "widths": [
+      800,
+      1280
+    ]
+  },
+  "yukikaze": {
+    "width": 1920,
+    "height": 1331,
+    "widths": [
+      800,
+      1280
+    ]
+  }
+}

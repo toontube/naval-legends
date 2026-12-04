@@ -8,7 +8,7 @@
 body.cards-section{
   --bg-primary:#08101c;--bg-secondary:#0c1626;--bg-card:#101b2d;--bg-surface:#14223a;
   --text-primary:#eef1f4;--text-secondary:#b4bfcc;--text-muted:#8e9aab;
-  --accent:#d9a441;--accent-dim:#3a2d14;--border:#22324a;
+  --accent:#d9a441;--accent-dim:#3a2d14;--on-accent:#1a1205;--border:#22324a;
   --steel-hi:#c9d1da;--steel-lo:#5c6878;--rivet:radial-gradient(circle at 35% 35%,#e3e8ee,#7d8896 45%,#2b3442 75%);
   --font-cond:'Anton','Anton Fallback',Impact,'Arial Narrow',sans-serif;
   --ease:cubic-bezier(.22,1,.36,1);
@@ -127,7 +127,8 @@ body.cards-section{
 .cards-section .bar.best .fill{background:linear-gradient(90deg,#b9832a,#e9b955)}
 .cards-section .sc{border-left:4px solid var(--accent)}
 .cards-section .soon{border-left-color:var(--accent)}
-.cards-section .wordmark img,[data-theme=light] .cards-section .wordmark img{background:none;padding:0}
+.cards-section .wordmark img{background:none;padding:0}
 .cards-section .cards-note{border-top:1px solid var(--border);padding-top:16px}
-@media(max-width:899px){.cards-section .hero{display:flex;flex-direction:column;padding-bottom:22px}.cards-section .hero-line{order:1}.cards-section .hero-fan{order:2}.cards-section .hero .dl{order:3}.cards-section .hero-sub{order:4;margin-top:16px}}
+/* Phones and tablets: logo, line, call to action, then the fan, so the button is in the first screen (390x664 and up) without shrinking the cards. */
+@media(max-width:899px){.cards-section .hero{display:flex;flex-direction:column;padding-bottom:22px}.cards-section .hero-line{order:1}.cards-section .hero .dl{order:2;margin-bottom:0}.cards-section .hero-fan{order:3}.cards-section .hero-sub{order:4;margin-top:16px}}
 .cards-section .cards-main picture>source{display:none}

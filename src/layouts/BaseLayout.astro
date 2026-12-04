@@ -6,13 +6,15 @@ interface Props {
   class?: string;
   /** Site-wide Kickstarter banner. Off for sections it does not apply to. */
   banner?: boolean;
+  /** Pin the page to the dark theme and ignore the visitor's saved choice (the choice itself is kept for the rest of the site). */
+  darkOnly?: boolean;
 }
 
-const { class: className, banner = true } = Astro.props;
+const { class: className, banner = true, darkOnly = false } = Astro.props;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme={darkOnly ? 'dark' : undefined}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -63,10 +65,12 @@ const { class: className, banner = true } = Astro.props;
   {banner && <KSBanner />}
   <slot />
 
-  <script is:inline>
-    // Restore theme preference
-    const theme = localStorage.getItem('nl-theme');
-    if (theme) document.documentElement.setAttribute('data-theme', theme);
-  </script>
+  {!darkOnly && (
+    <script is:inline>
+      // Restore theme preference
+      const theme = localStorage.getItem('nl-theme');
+      if (theme) document.documentElement.setAttribute('data-theme', theme);
+    </script>
+  )}
 </body>
 </html>
