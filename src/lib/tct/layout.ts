@@ -22,8 +22,9 @@ export function tableLayout(vw: number, vh: number): Table {
   const bottomH = compact ? 120 : 150;
   const boardH = Math.max(4 * 64, vh - topH - bottomH - 2 * GAP);
   const bandH = Math.floor((boardH - 3 * GAP) / 4);
-  const unitH = bandH - 10;
-  const unitW = Math.round(clamp(unitH * 0.9, compact ? 56 : 80, compact ? 88 : 140));
+  // A board card is the whole printed card at 88% of the band (Max, 2026-12-04): no crop, ratio from the print.
+  const unitH = Math.round(bandH * 0.88);
+  const unitW = Math.round(unitH / CARD_RATIO);
   const handW = compact ? clamp(Math.round(vw * 0.25), 84, 110) : clamp(Math.round(vh * 0.2), 140, 190);
   const handPeek = bottomH - (compact ? 20 : 26);
   const inspectW = compact ? Math.round(vw * 0.7) : clamp(Math.round(vh * 0.42), 260, 380);

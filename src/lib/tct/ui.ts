@@ -1,6 +1,7 @@
 // Pure helpers for the play screen: what to highlight for the selected ship and what to pop over a ship after an
 // action. Both read engine output only (legal actions, events), so the board shows exactly what the rules allow.
 import type { Action, Band, GameEvent } from './engine.ts';
+import type { ShipDef } from './units.ts';
 
 export type Pop = { uid: string; text: string; kind: 'hit' | 'miss' | 'sunk' };
 export function popsFrom(events: GameEvent[]): Pop[] {
@@ -22,4 +23,10 @@ export function reachOf(acts: Action[], uid: string | null): { bands: Band[]; ta
     if (a.t === 'fire' && a.uid === uid && !targets.includes(a.target)) targets.push(a.target);
   }
   return { bands, targets };
+}
+
+/** The real-text stat strip on a board card: [label, value] pairs. The printed numbers are too small at table size. */
+export function unitStats(d: ShipDef): [string, string][] {
+  const tubes = d.mounts.reduce((a, b) => a + b, 0);
+  return [['SPD', String(d.spd)], ['ARM', d.arm], ['GUN', d.main ? `${d.main.guns}x${d.main.calibre}` : '-'], ['TRP', tubes ? String(tubes) : '-']];
 }
