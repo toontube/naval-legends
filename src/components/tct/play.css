@@ -445,6 +445,8 @@ svg.tct-avatar{background:none;border-radius:50%}
 .tct-log-pop li[data-side=enemy]{border-left-color:#9a3412}
 .tct-log-pop li .tct-dl-icon{width:16px;height:16px}
 .tct-log-pop .tct-btn{margin-top:8px;color:#0f2742}
+/* Narrow phones: the Log button is not at the screen edge, so pin the popover to the viewport instead of the button. */
+@media (max-width:520px){.tct-log-pop{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;top:calc(env(safe-area-inset-top) + var(--tct-top,56px) + 4px)}}
 .tct-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .tct-table[data-compact] .tct-dispatch{height:24px}
 .tct-table[data-compact] .tct-dl-strip{font-size:.66rem}
