@@ -101,9 +101,13 @@ test('CORS: our origin and previews are echoed, others refused', async () => {
   assert.equal(evil.headers['Access-Control-Allow-Origin'], undefined);
 });
 test('same-origin request without an Origin header still works', async () => assert.equal((await call({ email: 'a@b.co', source: 'footer', ...human })).status, 200));
-test('game end-screen without a timer is still stored (until PlayGame sends elapsed)', async () => {
+test('game wishlist without a timer is treated as a bot: answers 200, stores nothing', async () => {
   assert.equal((await call({ email: 'a@b.co', source: 'tct-play' })).status, 200);
-  assert.equal(sheetCalls.length, 1);
+  assert.equal(sheetCalls.length, 0);
+});
+test('game feedback with no email and a human timer is stored with its details', async () => {
+  assert.equal((await call({ source: 'tct-feedback', details: { fun: 4, result: 'win' }, ...human })).status, 200);
+  assert.deepEqual((sheetCalls[0] as any).details, { fun: '4', result: 'win' });
 });
 test('game end-screen that sends a fast timer is still dropped', async () => {
   await call({ email: 'a@b.co', source: 'tct-play', elapsed: 500 });
