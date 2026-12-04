@@ -66,3 +66,7 @@ export function feedbackDetails(f: Feedback, ctx: { side: string; won: boolean; 
   Object.assign(d, { side: ctx.side, result: ctx.won ? 'win' : 'loss', turns: ctx.turns, tutorial: ctx.tutorial });
   return d;
 }
+
+/** The end panel's two optional steps. Skipping feedback still offers the wishlist (Max, 2026-12-04). */
+export type EndStep = 'feedback' | 'wishlist' | 'done';
+export const nextEndStep = (step: EndStep, _ev: 'sent' | 'skip' | 'done'): EndStep => (step === 'feedback' ? 'wishlist' : 'done');

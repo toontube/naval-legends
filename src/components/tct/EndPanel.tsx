@@ -1,9 +1,9 @@
 // End of a battle: a "Bravo Zulu" dispatch on a win, a quiet note on a loss, then two optional steps.
-// Step 1 (feedback) never asks for an email. Step 2 (wishlist) appears only after step 1 was really saved.
+// Step 1 (feedback) never asks for an email. Step 2 (wishlist) follows step 1, saved or skipped (Max, 2026-12-04).
 // Both post through the shared subscribe helper, so the honeypot, the time-to-submit rule and honest errors match
 // every other form on the site.
 import { useEffect, useRef, useState } from 'react';
-import { canSendFeedback, feedbackDetails, NO_FEEDBACK, TEXT_MAX, type Buy, type Confusing, type Feedback, type Summary } from '../../lib/tct/endgame';
+import { canSendFeedback, feedbackDetails, nextEndStep, type EndStep, NO_FEEDBACK, TEXT_MAX, type Buy, type Confusing, type Feedback, type Summary } from '../../lib/tct/endgame';
 import { postSubscribe } from '../../scripts/subscribe-form';
 import { track } from '../../lib/tct/track';
 import type { Who } from '../../lib/tct/persona';
@@ -16,7 +16,7 @@ type Props = {
 
 export function EndPanel({ who, won, how, sum, kills, names, ksUrl, title, context, onRematch, onTutorial }: Props) {
   const ref = useRef<HTMLButtonElement>(null);
-  const [step, setStep] = useState<'feedback' | 'wishlist' | 'done'>('feedback');
+  const [step, setStep] = useState<EndStep>('feedback');
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
   const howText = how === 'hold-long'
     ? (won ? 'You held the enemy Long band' : `${who.Name} held your Long band`)
@@ -45,8 +45,8 @@ export function EndPanel({ who, won, how, sum, kills, names, ksUrl, title, conte
         <button className="tct-btn ghost" onClick={onTutorial}>Replay the tutorial</button>
         {ksUrl && <a className="tct-btn" href={ksUrl} onClick={() => track('tct_ks_click', { context: won ? 'win' : 'loss' })}>Follow on Kickstarter</a>}
       </div>
-      {step === 'feedback' && <FeedbackStep context={context} onSent={() => setStep('wishlist')} onSkip={() => setStep('done')} />}
-      {step === 'wishlist' && <WishlistStep won={won} onDone={() => setStep('done')} />}
+      {step === 'feedback' && <FeedbackStep context={context} onSent={() => setStep(nextEndStep('feedback', 'sent'))} onSkip={() => setStep(nextEndStep('feedback', 'skip'))} />}
+      {step === 'wishlist' && <WishlistStep won={won} onDone={() => setStep(nextEndStep('wishlist', 'done'))} />}
     </section>
   );
 }
