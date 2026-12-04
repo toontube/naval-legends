@@ -123,3 +123,14 @@ test('hoverInspects: only a mouse on a device that can hover opens the hover ins
   assert.equal(hoverInspects('touch', true), false);
   assert.equal(hoverInspects('pen', false), false);
 });
+
+test('cols: two cards and a torpedo chip fit a column without overlapping', () => {
+  for (const [w, h] of [[1440, 779], [1920, 1080], [1280, 720], [1024, 768]]) {
+    const t = tableLayout(w, h);
+    if (!t.cols) continue;
+    assert.ok(t.salvoH >= 26, `${w}x${h} reserves a chip slot`);
+    const room = t.bandH - t.headH - 10; // under the label, minus band padding
+    const need = 2 * (t.unitH + 4) + 4 + 4 + t.salvoH; // two framed cards, two 4px gaps, the chip
+    assert.ok(need <= room, `${w}x${h}: needs ${need}, has ${room}`);
+  }
+});
