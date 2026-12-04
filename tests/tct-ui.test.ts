@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toShipDef } from '../src/lib/tct/units.ts';
 import { apply, legal, scriptedDice, type GameEvent } from '../src/lib/tct/engine.ts';
-import { STEPS, DICE, tutorialStart } from '../src/lib/tct/tutorial.ts';
+import { QUICKSTART } from '../src/lib/tct/units.ts';
+import { newGame, type Action } from '../src/lib/tct/engine.ts';
 import { popsFrom, reachOf } from '../src/lib/tct/ui.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
@@ -27,15 +28,16 @@ test('popsFrom turns hits, misses, dodges and sinkings into a short label on the
 });
 
 test('reachOf lists the bands the selected ship can move to and the ships it can hit, from the legal actions', () => {
-  // Play the tutorial up to the "move" step: Fletcher (u1) is active in your Long, Yukikaze (u2) in the enemy Long.
-  const rng = scriptedDice(DICE);
-  let s = tutorialStart(defs);
-  for (const step of STEPS.slice(0, 5)) for (const a of [...(step.you ? [step.you] : []), ...(step.admiral ?? [])]) s = apply(s, a, rng).state;
+  // Fletcher (u1) is active in your Long, Yukikaze (u2) in the enemy Long.
+  const rng = scriptedDice([]);
+  let s = newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, {});
+  const opening: Action[] = [{ t: 'play', id: 'uss-fletcher' }, { t: 'end' }, { t: 'play', id: 'yukikaze' }, { t: 'end' }, { t: 'activate', uid: 'u1' }];
+  for (const a of opening) s = apply(s, a, rng).state;
   const r = reachOf(legal(s), 'u1');
   assert.ok(r.bands.includes(2), 'can steam into the enemy Short');
   assert.ok(!r.bands.includes(0), 'does not offer the band it is already in');
   assert.deepEqual(reachOf(legal(s), 'nobody'), { bands: [], targets: [] });
   assert.deepEqual(r.targets, ['u2'], 'Yukikaze is already in main-battery range');
-  s = apply(s, STEPS[5].you!, rng).state;
+  s = apply(s, { t: 'move', uid: 'u1', to: 2 }, rng).state;
   assert.deepEqual(reachOf(legal(s), 'u1').targets, ['u2']);
 });

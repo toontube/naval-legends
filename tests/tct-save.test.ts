@@ -2,7 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toShipDef } from '../src/lib/tct/units.ts';
-import { tutorialStart, STEPS } from '../src/lib/tct/tutorial.ts';
+import { MISSIONS } from '../src/lib/tct/tutorial.ts';
+import { newGame } from '../src/lib/tct/engine.ts';
+import { QUICKSTART } from '../src/lib/tct/units.ts';
+const tutorialStart = (d: any) => newGame(d, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, {});
+const STEPS = MISSIONS[0].steps;
 import { parseSave, SAVE_KEY } from '../src/lib/tct/save.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
