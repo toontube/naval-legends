@@ -79,7 +79,7 @@ Every man who was aboard that morning is now gone. The list of 45 is almost cert
 
 Take the boat from the Pearl Harbor visitor center to the USS Arizona Memorial. Stand over the hull and look for the round top of Barbette No. 4 just under the surface. Forty-five survivors are inside it. Watch long enough and a drop of oil will come up from somewhere below them.
 
-<figure><img src="/images/uss-arizona-pearl-harbor.jpg" alt="USS Arizona burning after the Japanese attack on Pearl Harbor, December 7, 1941" /><figcaption>USS Arizona burning after the attack, December 7, 1941. US National Archives photograph 195617, public domain.</figcaption></figure>
+<figure><img src="/images/uss-arizona-pearl-harbor.jpg" alt="USS Arizona burning after the Japanese attack on Pearl Harbor, December 7, 1941" width="1600" height="1266" loading="lazy" decoding="async" /><figcaption>USS Arizona burning after the attack, December 7, 1941. US National Archives photograph 195617, public domain.</figcaption></figure>
 
 ---
 

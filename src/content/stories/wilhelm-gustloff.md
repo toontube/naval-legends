@@ -70,7 +70,7 @@ Who carries the blame for the 9,000? Marinesko pulled the trigger on a lit, arme
 
 The wreck lies about 19 nautical miles off the Polish coast, east of Łeba. It is one of the largest wrecks on the Baltic floor and still draws treasure hunters. On Polish charts it is protected as a war grave, because most of the people who died that night are still inside.
 
-<figure><img src="/images/wilhelm-gustloff.jpg" alt="Wilhelm Gustloff moored in Danzig as a hospital ship, September 1939" /><figcaption>Wilhelm Gustloff as a hospital ship at Danzig, 23 September 1939. Photo: Hans Sönnke, Bundesarchiv Bild 183-H27992, CC BY-SA 3.0 DE.</figcaption></figure>
+<figure><img src="/images/wilhelm-gustloff.jpg" alt="Wilhelm Gustloff moored in Danzig as a hospital ship, September 1939" width="800" height="510" loading="lazy" decoding="async" /><figcaption>Wilhelm Gustloff as a hospital ship at Danzig, 23 September 1939. Photo: Hans Sönnke, Bundesarchiv Bild 183-H27992, CC BY-SA 3.0 DE.</figcaption></figure>
 
 ---
 

@@ -75,7 +75,7 @@ So who was responsible? Halsey went for the bait. Kinkaid assumed a task force e
 
 Johnston is still out there. In March 2021 Victor Vescovo's submersible Limiting Factor surveyed her wreck off Samar at 6,460 meters, then the deepest shipwreck ever found. In June 2022 the same team found Samuel B. Roberts, deeper still.
 
-<figure><img src="/images/battle-of-leyte-gulf.jpg" alt="Escort carrier Gambier Bay and destroyer escorts making smoke off Samar, 25 October 1944" /><figcaption>Gambier Bay and her escorts lay smoke off Samar, 25 October 1944. The nearer destroyer escort is USS Raymond. US Navy photo. Public domain.</figcaption></figure>
+<figure><img src="/images/battle-of-leyte-gulf.jpg" alt="Escort carrier Gambier Bay and destroyer escorts making smoke off Samar, 25 October 1944" width="1600" height="1187" loading="lazy" decoding="async" /><figcaption>Gambier Bay and her escorts lay smoke off Samar, 25 October 1944. The nearer destroyer escort is USS Raymond. US Navy photo. Public domain.</figcaption></figure>
 
 ---
 

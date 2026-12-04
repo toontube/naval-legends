@@ -10,7 +10,7 @@ const year = new Date().getFullYear();
 <footer class="footer">
   <div class="footer-inner">
     {subscribe && <div class="footer-subscribe">
-      <p class="footer-subscribe-text">New stories by email. No spam.</p>
+      <label class="footer-subscribe-text" for="subscribe-email">New stories by email. No spam.</label>
       <form class="footer-subscribe-form" id="subscribe-form">
         <input
           type="email"
@@ -52,13 +52,13 @@ const year = new Date().getFullYear();
         localStorage.setItem('bz-subscribed', email);
         subForm.style.display = 'none';
         subStatus.textContent = 'You\'re in. New stories straight to your inbox.';
-        subStatus.style.color = '#22c55e';
+        subStatus.style.color = 'var(--text-primary)';
       } else {
         throw new Error();
       }
     }).catch(function() {
       subStatus.textContent = 'Something went wrong. Try again.';
-      subStatus.style.color = '#ef4444';
+      subStatus.style.color = 'var(--text-primary)';
       subBtn.disabled = false;
       subBtn.textContent = 'Subscribe';
     });
@@ -93,6 +93,7 @@ const year = new Date().getFullYear();
     font-size: 0.9375rem;
     color: var(--text-secondary);
     margin-bottom: 0.75rem;
+    display: block;
   }
 
   .footer-subscribe-form {
@@ -137,7 +138,7 @@ const year = new Date().getFullYear();
   }
 
   .footer-subscribe-btn:hover {
-    opacity: 0.9;
+    text-decoration: underline;
   }
 
   .footer-subscribe-btn:disabled {

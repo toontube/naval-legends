@@ -86,7 +86,7 @@ A 150mm gun mount was raised in 1997 and restored. Her 27-ton gunnery control st
 Her rangefinder is on display at the National Maritime Museum in Montevideo, a few miles from where she sank. The three Achilles sailors buried ashore lie in the British Cemetery in the same city. The German dead are in the Cementerio del Norte.
 
 <figure>
-  <img src="/images/graf-spee-river-plate.jpg" alt="Admiral Graf Spee burning after being scuttled off Montevideo, December 1939" />
+  <img src="/images/graf-spee-river-plate.jpg" alt="Admiral Graf Spee burning after being scuttled off Montevideo, December 1939" width="1600" height="1119" loading="lazy" decoding="async" />
   <figcaption>Admiral Graf Spee scuttled off Montevideo, December 1939. U.S. National Archives, public domain.</figcaption>
 </figure>
 

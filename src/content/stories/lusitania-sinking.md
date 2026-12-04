@@ -69,7 +69,7 @@ That is a less exciting story than a plot in Whitehall. It is the one the docume
 
 The United States did not declare war in 1915. It took almost two more years. The Lusitania appears on lists of the [worst losses at sea](/stories/worst-naval-disasters/) for her dead, not because she changed policy overnight.
 
-<figure><img src="/images/lusitania-sinking.jpg" alt="RMS Lusitania coming into port, photographed between 1907 and 1913" /><figcaption>Lusitania coming into port, possibly New York, between 1907 and 1913. Photograph by George Grantham Bain. Public domain, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/lusitania-sinking.jpg" alt="RMS Lusitania coming into port, photographed between 1907 and 1913" width="1600" height="1028" loading="lazy" decoding="async" /><figcaption>Lusitania coming into port, possibly New York, between 1907 and 1913. Photograph by George Grantham Bain. Public domain, via Wikimedia Commons.</figcaption></figure>
 
 The wreck lies about 11 nautical miles off the Old Head of Kinsale, at 51°24′45″N 08°32′52″W, in roughly 295 feet of water. The cartridges are still down there, and so is the answer about the second explosion, if there is one to find.
 

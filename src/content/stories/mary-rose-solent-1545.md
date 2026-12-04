@@ -90,4 +90,4 @@ If you stand on Southsea Castle's walls and look out over the Solent, you are ro
 - [Mary Rose (World History Encyclopedia)](https://www.worldhistory.org/Mary_Rose/)
 - [13 facts about the Mary Rose (History UK)](https://www.history.co.uk/articles/facts-about-the-mary-rose)
 
-<figure><img src="/images/mary-rose-solent-1545.jpg" alt="The Mary Rose as drawn in the Anthony Roll, 1546" /><figcaption>The Mary Rose in the Anthony Roll, an inventory of Henry VIII's navy drawn in 1546. Public domain, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/mary-rose-solent-1545.jpg" alt="The Mary Rose as drawn in the Anthony Roll, 1546" width="1600" height="1099" loading="lazy" decoding="async" /><figcaption>The Mary Rose in the Anthony Roll, an inventory of Henry VIII's navy drawn in 1546. Public domain, via Wikimedia Commons.</figcaption></figure>

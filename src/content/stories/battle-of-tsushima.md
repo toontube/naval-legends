@@ -72,7 +72,7 @@ The war ended with the Treaty of Portsmouth later that year. Some of the Russian
 Mikasa had her own bad luck. Shortly after the peace treaty was signed, she blew up in port. She was raised and repaired. Today she is preserved as a museum ship at Yokosuka, south of Tokyo. You can walk her deck and stand where Togo stood when he hoisted the Z flag.
 
 <figure>
-  <img src="/images/battle-of-tsushima.jpg" alt="Japanese battleship Mikasa at anchor, photographed in February 1905" />
+  <img src="/images/battle-of-tsushima.jpg" alt="Japanese battleship Mikasa at anchor, photographed in February 1905" width="1600" height="965" loading="lazy" decoding="async" />
   <figcaption>Mikasa in February 1905, three months before Tsushima. Public domain.</figcaption>
 </figure>
 

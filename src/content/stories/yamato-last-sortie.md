@@ -65,7 +65,7 @@ Yamato lies in the East China Sea at 30-22 N, 128-04 E, southwest of Kyushu.
 
 In Kure, the city whose dock once had a roof over her, the Kure Maritime Museum goes by her name: the Yamato Museum. Her guns are described there at their real size, 46 cm, a number that no longer has to be hidden. For a different kind of Japanese design secret, read about the [Mogami cruisers](/stories/mogami-cardboard-cruiser/), whose weight problem fooled British intelligence the other way.
 
-<figure><img src="/images/yamato-last-sortie.jpg" alt="Battleship Yamato hit by a bomb in the Sibuyan Sea, 24 October 1944" /><figcaption>Yamato is hit by a bomb in the Sibuyan Sea, 24 October 1944, the day before she fired on the escort carriers off Samar. US Navy photo 80-G-325952. Public domain.</figcaption></figure>
+<figure><img src="/images/yamato-last-sortie.jpg" alt="Battleship Yamato hit by a bomb in the Sibuyan Sea, 24 October 1944" width="1600" height="1271" loading="lazy" decoding="async" /><figcaption>Yamato is hit by a bomb in the Sibuyan Sea, 24 October 1944, the day before she fired on the escort carriers off Samar. US Navy photo 80-G-325952. Public domain.</figcaption></figure>
 
 ---
 

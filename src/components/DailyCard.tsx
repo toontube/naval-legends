@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type KeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Card, type CardData } from './Card';
+import { pickDaily } from '../lib/daily';
 
 declare global {
   interface Window { gtag?: (...args: unknown[]) => void; }
@@ -8,14 +9,6 @@ declare global {
 
 function track(event: string, params?: Record<string, unknown>) {
   window.gtag?.('event', event, params);
-}
-
-// Determine today's card based on date
-const START_DATE = new Date('2026-04-19');
-function getDayNumber(): number {
-  const now = new Date();
-  const diff = now.getTime() - START_DATE.getTime();
-  return Math.floor(diff / (1000 * 60 * 60 * 24));
 }
 
 function getTodayStr(): string {
@@ -26,23 +19,43 @@ interface DailyCardProps {
   cards: CardData[];
 }
 
+// The static HTML is built once, but "today" changes every day. So the server (and the first
+// browser render, which must match it for hydration) shows a date-free frame, and the card is
+// picked from the visitor's clock right after hydration. No stale card is ever shown or swapped.
 export default function DailyCard({ cards }: DailyCardProps) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => setNow(new Date()), []);
+  if (!now) return <DailyFrame />;
+  return <TodayCard cards={cards} now={now} />;
+}
+
+function DailyFrame() {
+  return (
+    <div className="daily-container">
+      <div className="daily-header">
+        <span className="daily-day">Today&rsquo;s story</span>
+      </div>
+      <div className="daily-card">
+        <div className="daily-card-content">
+          <p className="daily-hook">One true naval history story, every day.</p>
+          <noscript>
+            <a href="/stories/" className="daily-btn daily-btn--primary">Browse all stories</a>
+          </noscript>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TodayCard({ cards, now }: { cards: CardData[]; now: Date }) {
   const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState(0);
   const [totalSeen, setTotalSeen] = useState(0);
   const [shareText, setShareText] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // Pick today's card
-  const dayNum = getDayNumber();
-  const todayIndex = ((dayNum % cards.length) + cards.length) % cards.length;
-  const todayCard = cards[todayIndex];
-
-  // Pick 3 archive cards (not today's)
-  const archiveCards = cards
-    .filter((_, i) => i !== todayIndex)
-    .sort(() => 0.5 - Math.random())
-    .slice(0, 3);
+  const { number, today: todayCard, archive: archiveCards } = pickDaily(cards, now);
+  const dayNum = number - 1;
 
   // Load streak from localStorage
   useEffect(() => {
@@ -125,7 +138,18 @@ export default function DailyCard({ cards }: DailyCardProps) {
       </div>
 
       {/* Today's card */}
-      <div className="daily-card-wrap" onClick={handleReveal}>
+      <div
+        className="daily-card-wrap"
+        onClick={handleReveal}
+        {...(!revealed && {
+          role: 'button',
+          tabIndex: 0,
+          'aria-label': `Reveal today's story: ${todayCard.hook}`,
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleReveal(); }
+          },
+        })}
+      >
         <div className="daily-card" style={{
           background: todayCard.image
             ? undefined
@@ -200,23 +224,21 @@ export default function DailyCard({ cards }: DailyCardProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
         >
-          <h3 className="daily-archive-title">From the archive</h3>
+          <h2 className="daily-archive-title">From the archive</h2>
           <div className="daily-archive-grid">
-            {archiveCards.map((card) => (
-              <div
-                key={card.order}
-                className="daily-archive-card"
-                onClick={() => {
-                  if (card.linkedStory !== 'placeholder') {
-                    window.location.href = `/stories/${card.linkedStory}/`;
-                  }
-                }}
-              >
-                <span className="daily-archive-year">{card.year}</span>
-                <p className="daily-archive-hook">"{card.hook}"</p>
-                <span className="daily-archive-ship">{card.ship}</span>
-              </div>
-            ))}
+            {archiveCards.map((card) => {
+              const body = (
+                <>
+                  <span className="daily-archive-year">{card.year}</span>
+                  <p className="daily-archive-hook">"{card.hook}"</p>
+                  <span className="daily-archive-ship">{card.ship}</span>
+                </>
+              );
+              // A real link (keyboard and screen reader reachable) when there is a story to open.
+              return card.linkedStory !== 'placeholder'
+                ? <a key={card.order} className="daily-archive-card" href={`/stories/${card.linkedStory}/`}>{body}</a>
+                : <div key={card.order} className="daily-archive-card">{body}</div>;
+            })}
           </div>
           <a href="/stories/" className="daily-browse-all">Browse all stories &rarr;</a>
         </motion.div>

@@ -14,7 +14,7 @@ The cruiser Moskva was built in Ukraine.
 She was laid down in 1976 at the 61 Kommunara shipyard in Mykolaiv, on the Southern Bug river, then part of the Ukrainian Soviet Socialist Republic. She was launched on July 27, 1979, and commissioned on January 30, 1983, under the name Slava, "Glory." Forty-six years after her keel went down in Mykolaiv, she went to the bottom of the Black Sea about 80 nautical miles from Odesa, hit by missiles designed in Kyiv.
 
 <figure>
-  <img src="/images/moskva-sinking-2022.jpg" alt="The Russian cruiser Moskva at sea, photographed from the air in 2012" />
+  <img src="/images/moskva-sinking-2022.jpg" alt="The Russian cruiser Moskva at sea, photographed from the air in 2012" width="1600" height="791" loading="lazy" decoding="async" />
   <figcaption>Moskva at sea, August 2012. Photo: Russian Ministry of Defence, CC BY 4.0, via Wikimedia Commons.</figcaption>
 </figure>
 

@@ -77,4 +77,4 @@ In 2024, workers found a hatch from HMS Campbeltown during maintenance on the do
 - [Workers Find Rare Artifact From WWII's "Greatest Raid" - The Maritime Executive](https://maritime-executive.com/article/workers-find-hatch-from-hms-campbeltown-explosion-wwii-s-greatest-raid)
 - Dorrian, James. *Storming St Nazaire.* Leo Cooper, 1998.
 
-<figure><img src="/images/hms-campbeltown-raid.jpg" alt="Aerial reconnaissance photo showing the remains of HMS Campbeltown in the Normandie Dock after the explosion" /><figcaption>Aerial reconnaissance after the explosion. The remains of Campbeltown lie in the center of the drydock. RAF photograph, Imperial War Museums (C 3317A), Crown Copyright / public domain.</figcaption></figure>
+<figure><img src="/images/hms-campbeltown-raid.jpg" alt="Aerial reconnaissance photo showing the remains of HMS Campbeltown in the Normandie Dock after the explosion" width="800" height="743" loading="lazy" decoding="async" /><figcaption>Aerial reconnaissance after the explosion. The remains of Campbeltown lie in the center of the drydock. RAF photograph, Imperial War Museums (C 3317A), Crown Copyright / public domain.</figcaption></figure>

@@ -10,7 +10,7 @@ readingTime: 6
 ---
 
 <figure>
-  <img src="/images/hms-dreadnought-hoax.jpg" alt="HMS Dreadnought at sea in 1906, with five gun turrets and two funnels" />
+  <img src="/images/hms-dreadnought-hoax.jpg" alt="HMS Dreadnought at sea in 1906, with five gun turrets and two funnels" width="1600" height="1204" loading="lazy" decoding="async" />
   <figcaption>HMS Dreadnought in 1906, the year she entered service. Imperial War Museum photograph. Public domain.</figcaption>
 </figure>
 

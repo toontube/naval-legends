@@ -10,7 +10,7 @@ readingTime: 6
 ---
 
 <figure>
-  <img src="/images/battle-of-jutland.jpg" alt="Composite photograph: HMS Lion under fire on the left, HMS Queen Mary exploding on the right, Jutland 1916" />
+  <img src="/images/battle-of-jutland.jpg" alt="Composite photograph: HMS Lion under fire on the left, HMS Queen Mary exploding on the right, Jutland 1916" width="1600" height="874" loading="lazy" decoding="async" />
   <figcaption>Left, Lion surrounded by shell splashes. Right, Queen Mary blowing up. Two photographs taken from the destroyer HMS Lydiard, 31 May 1916. Public domain.</figcaption>
 </figure>
 

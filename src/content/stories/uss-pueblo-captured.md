@@ -89,7 +89,7 @@ She remains officially commissioned in the United States Navy. She is the second
 Nobody has proposed a plan to get her back.
 
 
-<figure><img src="/images/uss-pueblo.jpg" alt="USS Pueblo (AGER-2) at sea before her capture" /><figcaption>USS Pueblo (AGER-2) before her capture. 895 tons, two frozen machine guns, and 83 men against six warships. US Navy photograph, public domain.</figcaption></figure>
+<figure><img src="/images/uss-pueblo.jpg" alt="USS Pueblo (AGER-2) at sea before her capture" width="1600" height="881" loading="lazy" decoding="async" /><figcaption>USS Pueblo (AGER-2) before her capture. 895 tons, two frozen machine guns, and 83 men against six warships. US Navy photograph, public domain.</figcaption></figure>
 
 ---
 
