@@ -3,36 +3,82 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toShipDef } from '../src/lib/tct/units.ts';
 import { apply, legal, scriptedDice, type GameEvent } from '../src/lib/tct/engine.ts';
-import { STEPS, DICE, tutorialStart, sameAction } from '../src/lib/tct/tutorial.ts';
-import { linesFor, resolvePersona } from '../src/lib/tct/persona.ts';
+import { MISSIONS, mission, sameAction } from '../src/lib/tct/tutorial.ts';
+import { linesFor, resolvePersona, WHO } from '../src/lib/tct/persona.ts';
+import { botAction } from '../src/lib/tct/bot.ts';
+import { seeded } from '../src/lib/tct/engine.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
 const lines = JSON.parse(fs.readFileSync('src/data/cards/play-lines.json', 'utf8'));
+const byId = Object.fromEntries(lines.map((l: any) => [l.id, l]));
 
-test('the tutorial plays start to end through the real engine with its scripted dice', () => {
-  const rng = scriptedDice(DICE);
-  let s = tutorialStart(defs);
+// Replays a scripted mission through the real engine. Before each step, every "N resources" the line claims must
+// equal what the engine gives the player at that moment.
+function replay(id: 1 | 2) {
+  const m = mission(id);
+  const rng = scriptedDice(m.dice);
+  let s = m.start(defs);
   const events: GameEvent[] = [];
-  for (const step of STEPS) {
+  for (const step of m.steps) {
+    for (const [, n] of byId[step.line].admiral.matchAll(/(\d+) resources/g)) assert.equal(Number(n), s.resources, `${step.line}: says ${n} resources`);
     if (step.you) {
-      assert.equal(s.active, 'A', `step ${step.line} is the player's`);
-      assert.ok(legal(s).some((a) => sameAction(a, step.you!)), `step ${step.line} action is legal`);
+      assert.equal(s.active, 'A', `${step.line} is the player's`);
+      assert.ok(legal(s).some((a) => sameAction(a, step.you!)), `${step.line}: action is legal`);
       const r = apply(s, step.you, rng); s = r.state; events.push(...r.events);
     }
     for (const a of step.admiral ?? []) { const r = apply(s, a, rng); s = r.state; events.push(...r.events); }
   }
-  assert.throws(() => rng(), /ran out/); // every scripted die was used, none missing
-  const kinds = events.map((e) => e.e);
-  for (const k of ['played', 'moved', 'hit', 'launched', 'evaded', 'sunk']) assert.ok(kinds.includes(k as any), `teaches ${k}`);
-  assert.equal(s.winner, undefined); // the battle carries on as free play
-  assert.equal(s.active, 'A');
-  assert.deepEqual(s.units.map((u) => `${u.id}:${u.hp}`).sort(), ['bismarck:14', 'hms-belfast:8', 'prinz-eugen:8', 'uss-fletcher:2', 'uss-iowa:15']);
+  assert.throws(() => rng(), /ran out/); // every scripted die was used
+  return { s, kinds: events.map((e) => e.e) };
+}
+
+test('mission 1 (deploy and fire) replays through the engine to a guaranteed win', () => {
+  const { s, kinds } = replay(1);
+  assert.deepEqual(s.winner, { side: 'A', how: 'annihilation' });
+  for (const k of ['played', 'activated', 'hit', 'sunk', 'win']) assert.ok(kinds.includes(k as any), `teaches ${k}`);
 });
 
-test('every tutorial step has a line, written without em dashes', () => {
-  const ids = new Set(lines.map((l: any) => l.id));
-  for (const s of STEPS) assert.ok(ids.has(s.line), s.line);
-  for (const l of lines) assert.ok(!/[—]/.test(l.admiral + (l.drach ?? '')), l.id);
+test('mission 2 (close the range) replays through the engine to a guaranteed win', () => {
+  const { s, kinds } = replay(2);
+  assert.deepEqual(s.winner, { side: 'A', how: 'annihilation' });
+  for (const k of ['activated', 'moved', 'launched', 'torpHit', 'sunk']) assert.ok(kinds.includes(k as any), `teaches ${k}`);
+});
+
+test('mission 3 is the full Quickstart, you move first with 3 resources, and the Cadet bot can finish it', () => {
+  const m = mission(3);
+  let s = m.start(defs);
+  assert.equal(m.free, true);
+  assert.equal(s.resources, 3);
+  assert.equal(s.active, 'A');
+  assert.match(byId[m.intro!].admiral, /hold my Long/);
+  const rng = seeded(7);
+  for (let i = 0; i < 2000 && !s.winner; i++) s = apply(s, botAction(s, 'cadet'), rng).state;
+  assert.ok(s.winner, 'the battle ends');
+});
+
+test('every mission line exists, has at most 12 words and no em dashes; Drach lines are pending until approved', () => {
+  const ids = MISSIONS.flatMap((m) => [...m.steps.map((x) => x.line), m.done, ...(m.intro ? [m.intro] : [])]);
+  for (const id of ids) assert.ok(byId[id], id);
+  for (const l of lines) {
+    for (const t of [l.admiral, l.drach].filter(Boolean)) {
+      assert.ok(t.split(/\s+/).length <= 12, `${l.id}: "${t}" is over 12 words`);
+      assert.ok(!/[\u2014]/.test(t), l.id);
+    }
+    if (l.drach) assert.equal(l.drachApprovedBy, null, `${l.id}: approval is recorded by hand, not by this PR`);
+  }
+});
+
+test('mission lines match the current rules: start at 3, +1 a turn, 3+ to hit, evade on 4+ for speed 7', async () => {
+  const { RULES } = await import('../src/lib/tct/rules.config.ts');
+  assert.equal(RULES.STARTING_RESOURCES, 3);
+  assert.equal(RULES.GUN_HIT_ON, 3);
+  assert.equal(RULES.EVADE(7), 4);
+  assert.match(byId['m1-fire'].admiral, /3 or more hits/);
+  assert.match(byId['m2-torp'].admiral, /4 or more/);
+  assert.equal(RULES.MOVE_BANDS(7), 2);
+  assert.match(byId['m2-move'].admiral, /two bands/);
+  const all = lines.map((l: any) => l.admiral + ' ' + (l.drach ?? '')).join(' ');
+  assert.ok(!/skip turns|turn 1 and 2|turns 1 and 2/i.test(all), 'no stale start-at-1 copy');
 });
 
 test('persona: production is always the Admiral; Drach lines show only in dev/preview and carry the pending label', () => {
@@ -42,8 +88,18 @@ test('persona: production is always the Admiral; Drach lines show only in dev/pr
   const admiral = linesFor('Admiral', lines);
   assert.ok(Object.values(admiral).every((l) => !l.pending && l.speaker === 'The Admiral'));
   const drach = linesFor('Drach', lines);
-  assert.equal(drach.intro.pending, true);
-  assert.equal(drach.resources.speaker, 'The Admiral'); // no Drach text written: falls back to neutral
+  assert.equal(drach['m1-intro'].pending, true);
+  assert.equal(drach['m1-play'].speaker, 'The Admiral'); // no Drach text written: neutral, shown as a hint
+});
+
+test('Drach logo: only the persona config holds its path, and it never resolves in production', () => {
+  assert.equal(WHO[resolvePersona('Drach', 'production')].logo, null);
+  assert.equal(WHO[resolvePersona(undefined, 'preview')].logo, null);
+  assert.match(WHO[resolvePersona('Drach', 'preview')].logo ?? '', /^\/images\/cards\/drach-logo/);
+  const walk = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
+  const files = [...walk('src/components/tct'), ...walk('src/lib/tct'), 'src/pages/tin-cans-and-titans/play.astro'];
+  const holders = files.filter((f) => /drach-logo/.test(fs.readFileSync(f, 'utf8')));
+  assert.deepEqual(holders, ['src/lib/tct/persona.ts']);
 });
 
 test('opponent names come only from persona.ts: no hard-coded "Admiral" or "Drach" in UI text', () => {

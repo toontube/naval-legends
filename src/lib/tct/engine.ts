@@ -36,7 +36,7 @@ export const enemyLong = (s: Side): Band => (s === 'A' ? 3 : 0);
 export const d6 = (rng: Rng) => 1 + Math.floor(rng() * 6);
 export const def = (s: State, u: Unit) => s.defs[u.id];
 // STARTING_RESOURCES on the first turn, +1 per clock tick, capped: 3, 4, 5, ... 12.
-const resourcesFor = (turn: number, round: number) =>
+export const resourcesFor = (turn: number, round: number) =>
   Math.min(RULES.MAX_RESOURCES, RULES.STARTING_RESOURCES - 1 + (RULES.RESOURCE_CLOCK === 'turn' ? turn : round));
 
 export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number } = {}): State {

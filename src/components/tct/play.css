@@ -1,105 +1,184 @@
 /* Play vs the Admiral. Uses the site tokens (global.css); every class is prefixed tct- so nothing leaks.
-   Layout: phone = board, then a dock that sticks to the bottom edge (the Admiral's line, the last result and the
-   allowed orders, always on screen together); 900px and up = board left, dock in a sticky column on the right. */
-.tct{position:relative;--tct-primary:#1d4ed8;--tct-warn:#fbbf24;--tct-enemy:#ef4444;font-family:var(--font-ui);color:var(--text-primary);display:grid;gap:10px;margin:16px 0;scroll-margin-top:calc(var(--nav-height) + var(--banner-offset, 0px) + 8px)}
-[data-theme=light] .tct{--tct-warn:#b45309;--tct-enemy:#b91c1c}
-.tct h3{font:600 .8rem var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:0 0 6px}
+   Lobby (menu) sits in the page. A match is a full-viewport table (tct-table): opponent bar at the top, four rangebands
+   at FIXED heights (layout.ts sets --tct-band etc. from the viewport), your bar and the hand fan at the bottom, END TURN
+   on the right (desktop) or bottom-right (phone). Nothing inside the table changes its outer size. */
+html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
+.tct{position:relative;--tct-primary:#1d4ed8;--tct-warn:#fbbf24;--tct-enemy:#ef4444;--tct-brass:#c9a45c;--tct-brass-d:#7a5c24;font-family:var(--font-ui);color:var(--text-primary)}
+[data-theme=light] .tct{--tct-warn:#b45309;--tct-enemy:#b91c1c;--tct-brass:#8a6a2a}
+.tct h3{font:600 .75rem var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin:0}
 .tct-row{display:flex;gap:8px;align-items:center}.tct-row.wrap{flex-wrap:wrap}
-.tct-btn{font:500 .95rem var(--font-ui);min-height:44px;min-width:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tct-btn{font:500 .95rem var(--font-ui);min-height:44px;min-width:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .tct-btn:hover:not(:disabled){border-color:var(--accent)}
 .tct-btn.primary{background:var(--tct-primary);border-color:var(--tct-primary);color:#fff}
 .tct-btn.ghost{background:transparent}
 .tct-btn.big{min-height:56px;font-size:1.05rem;flex-direction:column;align-items:flex-start;gap:0}.tct-btn.big small{font-weight:400;opacity:.9}
-.tct-btn.fire{min-height:44px;padding:4px 8px;font-size:.85rem;background:#7f1d1d;border-color:#b91c1c;color:#fff;width:100%;justify-content:center}
-.tct-btn:disabled,.tct-card:disabled{opacity:.4;cursor:not-allowed}
+.tct-btn:disabled{opacity:.45;cursor:not-allowed}
 .tct :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.tct-status{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.95rem;padding:8px 12px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px;position:sticky;top:calc(var(--nav-height) + var(--banner-offset, 0px));z-index:4}
 .tct-warn{color:var(--tct-warn);font-weight:600}
-.tct-main{display:grid;gap:10px}
+.tct-hint{color:var(--text-secondary);font-size:.9rem;margin:0}
+.tct-menu{display:grid;gap:10px;margin:16px 0}
+.tct-menu fieldset{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.tct-menu legend{font-weight:600;padding:0 4px}
+.tct-menu label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.tct-menu input[type=radio]{width:20px;height:20px;margin:0}
+.tct-note{font:.85rem var(--font-ui);color:var(--text-muted)}
+.tct-error{position:absolute;left:50%;top:var(--tct-top);transform:translateX(-50%);z-index:20;margin:0;padding:10px 12px;border:1px solid #b91c1c;border-radius:8px;background:#2a0e0e;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tct-h1{display:flex;align-items:center;gap:12px}.tct-h1 .tct-h1-portrait{flex:none;border-radius:50%}
 
-/* Board */
-.tct-board{display:grid;gap:3px;border-radius:10px;overflow:hidden;position:relative;isolation:isolate;background:#0a1a2e}
+/* The table */
+.tct-table{position:fixed;inset:0;z-index:9000;height:100vh;height:100dvh;overflow:hidden;overflow:clip;display:grid;
+  grid-template-rows:var(--tct-top) 1fr var(--tct-bottom);gap:4px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 50% 40%,#16304f 0,#0b1a2c 60%,#060e19 100%)}
+[data-theme=light] .tct-table{background:radial-gradient(ellipse at 50% 40%,#e9f1fa 0,#cfdeec 70%,#b9cde0 100%)}
+.tct-top{display:flex;align-items:center;gap:10px;min-width:0;padding-top:env(safe-area-inset-top)}
+.tct-exit{flex:none;padding:6px 10px}.tct-exit-t{font-size:.85rem}
+.tct-opp{display:flex;align-items:center;gap:8px;flex:none}
+.tct-portrait{display:block;border-radius:50%;box-shadow:0 0 0 2px var(--tct-brass),0 4px 12px rgba(0,0,0,.45);background:#0f1d33;object-fit:cover}
+.tct-opp-name{font:700 .9rem var(--font-ui);white-space:nowrap}
+.tct-thinking{color:var(--text-muted)}
+.tct-say{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px 12px;border-radius:12px;font-size:.95rem;line-height:1.3}
+.tct-say:empty{visibility:hidden}
+.tct-say.mine{background:#f5efe0;color:#0f2742;border:2px solid var(--tct-brass)}
+.tct-say.mine::before{content:'';position:absolute;left:-9px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--tct-brass);border-left:0}
+.tct-say.hint{background:var(--bg-card);border:1px dashed var(--accent)}
+.tct-say-tag{position:absolute;left:10px;top:-8px;padding:0 4px;border-radius:3px;background:var(--bg-card);font:700 .62rem var(--font-ui);text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.tct-say-text{flex:1 1 12em;min-width:0}
+.tct-continue{min-height:40px;padding:4px 14px;margin-left:auto}
+.tct-say .tct-pending{position:absolute;right:10px;top:-9px}
+.tct-pending{font-size:.72rem;font-weight:600;background:#78350f;color:#fde68a;border-radius:4px;padding:2px 6px}
+.tct-meta{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;justify-content:flex-end;font-size:.85rem;flex:none;max-width:34%}
+.tct-mission{font-weight:600;color:var(--tct-brass)}
+.tct-speed{min-height:44px;padding:2px 10px;font-size:.8rem}
+
+.tct-mid{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:10px;min-height:0}
+.tct-board{position:relative;isolation:isolate;overflow:clip;display:grid;grid-template-rows:repeat(4,var(--tct-band));gap:4px;align-content:center;border-radius:12px;overflow:hidden;width:100%;max-width:1240px;justify-self:center;background:#0a1a2e}
 [data-theme=light] .tct-board{background:#c9dcee}
-/* The sea: two layers of faint swell drifting sideways behind the bands. One transform animation, paused off-screen. */
 .tct-board::before{content:'';position:absolute;inset:0 0 0 -96px;z-index:-1;pointer-events:none;opacity:.9;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='28'%3E%3Cpath d='M0 14 Q12 8 24 14 T48 14 T72 14 T96 14' fill='none' stroke='%2393c5fd' stroke-opacity='.22' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/96px 28px,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='28'%3E%3Cpath d='M0 14 Q12 8 24 14 T48 14 T72 14 T96 14' fill='none' stroke='%23e0f2fe' stroke-opacity='.1' stroke-width='1'/%3E%3C/svg%3E") 48px 14px/96px 28px;
   animation:tct-sea 16s linear infinite;will-change:transform}
 [data-theme=light] .tct-board::before{opacity:.6;filter:invert(.6)}
 @keyframes tct-sea{to{transform:translateX(96px)}}
-.tct-band{padding:6px 8px;min-height:52px;background:linear-gradient(180deg,rgba(30,58,95,.35),rgba(30,58,95,.15));border:1px solid var(--border)}
+.tct-band{position:relative;height:var(--tct-band);overflow:hidden;overflow:clip;padding:5px 8px 5px 28px;background:linear-gradient(180deg,rgba(30,58,95,.35),rgba(30,58,95,.15));border:1px solid var(--border);border-radius:6px}
 .tct-band.enemy{background:linear-gradient(180deg,rgba(127,29,29,.22),rgba(127,29,29,.08))}
-.tct-band h3{margin:0 0 4px;font-size:.72rem}
-.tct-band.reach{outline:2px dashed var(--accent);outline-offset:-3px}
+.tct-band h3{position:absolute;left:4px;top:50%;transform:translateY(-50%) rotate(180deg);writing-mode:vertical-rl;font-size:.62rem;white-space:nowrap;pointer-events:none}
+.tct-band.reach,.tct-band.drop{outline:2px dashed var(--accent);outline-offset:-3px}
+.tct-band.cue{box-shadow:inset 0 0 0 3px var(--tct-brass),inset 0 0 28px rgba(201,164,92,.35)}
 .tct-reach-tag{color:var(--text-primary);text-transform:none;letter-spacing:0}
-.tct-units{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start;min-height:44px}
-.tct-unit{width:64px;display:grid;gap:4px;scroll-margin:calc(var(--nav-height) + var(--banner-offset, 0px) + 56px) 0 calc(var(--tct-dock-h, 0px) + 8px)}
-.tct-unit-btn{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:block;width:64px;min-height:44px;border-radius:8px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.tct-unit-btn .tct-face{display:grid;gap:2px;padding:3px;border-radius:8px;border:2px solid transparent;background:var(--bg-card)}
-.tct-unit-btn img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:4px;display:block}
-.tct-unit.sel .tct-face{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tct-units{display:flex;gap:8px;align-items:center;justify-content:center;height:100%}
+.tct-result{position:absolute;left:50%;top:calc(var(--tct-band) * 2 + 2px);transform:translate(-50%,-50%);margin:0;max-width:90%;padding:3px 10px;border-radius:6px;font-size:.82rem;background:rgba(5,8,12,.78);color:#fff;pointer-events:none;z-index:5;text-align:center}
+.tct-result:empty{display:none}
+
+/* A ship on the board: the card art fills the slot; name, status and a health gem sit on top of it */
+.tct-unit{position:relative;flex:0 1 var(--tct-unit-w);min-width:0;height:var(--tct-unit-h)}
+.tct-unit-btn{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:block;width:100%;height:100%;min-height:44px;border-radius:8px;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tct-unit-btn .tct-vis{height:100%}
+.tct-unit-btn .tct-face{display:block;height:100%;border-radius:8px;border:2px solid #3b4a5e;background:#0f1d33;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.tct-unit.own .tct-face{border-color:#3d6aa8}.tct-unit.enemy .tct-face{border-color:#8f2b2b}
+.tct-unit-btn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.tct-name{position:absolute;left:0;right:0;bottom:0;padding:14px 4px 3px;font:700 .64rem/1.1 var(--font-ui);color:#fff;background:linear-gradient(0deg,rgba(5,8,12,.92),rgba(5,8,12,0));text-transform:uppercase;letter-spacing:.02em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-right:30px}
+.tct-hpgem{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;display:grid;place-items:center;font:800 .95rem var(--font-ui);color:#fff;background:radial-gradient(circle at 35% 30%,#ef6b6b,#991b1b);border:2px solid var(--tct-brass);border-radius:50% 50% 50% 8px;text-shadow:0 1px 2px #000}
+.tct-unit.own .tct-hpgem{background:radial-gradient(circle at 35% 30%,#4ade80,#15803d)}
+.tct-status-chip{position:absolute;left:3px;top:3px;font:700 .58rem var(--font-ui);text-transform:uppercase;letter-spacing:.05em;padding:2px 5px;border-radius:4px;background:rgba(5,8,12,.85);color:#fff}
+.tct-status-chip.ready{background:#15803d}.tct-status-chip.active{background:var(--tct-primary)}
+.tct-unit.sel .tct-face{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent),0 6px 16px rgba(0,0,0,.45)}
 .tct-unit.tgt .tct-face{border:2px dashed var(--tct-enemy)}
-.tct-side{font:700 .58rem var(--font-ui);text-transform:uppercase;letter-spacing:.05em;padding:1px 4px;border-radius:3px;justify-self:start;background:var(--accent-dim);color:var(--text-primary)}
-.tct-unit.enemy .tct-side{background:#7f1d1d;color:#fff}
-.tct-unit.sel .tct-side{background:var(--tct-primary);color:#fff}
-.tct-name{font-size:.66rem;font-weight:600;line-height:1.15}
-.tct-hp{height:5px;background:var(--border);border-radius:3px;overflow:hidden}.tct-hp i{display:block;height:100%;background:#22c55e;transition:width .4s}
-.tct-unit.enemy .tct-hp i{background:var(--tct-enemy)}
-.tct-hpnum{font-size:.68rem;color:var(--text-secondary)}
+.tct-unit.cue .tct-face,.tct-card.cue .tct-face{box-shadow:0 0 0 3px var(--tct-brass),0 0 22px 4px rgba(201,164,92,.75);animation:tct-cue 1.4s ease-in-out infinite}
+@keyframes tct-cue{50%{box-shadow:0 0 0 3px var(--tct-brass),0 0 8px 1px rgba(201,164,92,.4)}}
+.tct-btn.fire{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:4;min-height:44px;padding:4px 10px;font-size:.85rem;background:#7f1d1d;border-color:#fca5a5;color:#fff;white-space:nowrap}
+[data-aim]>.tct-vis .tct-face{border:2px dashed var(--tct-brass)}
+[data-aim][data-over]>.tct-vis .tct-face{box-shadow:0 0 0 4px var(--tct-enemy),0 0 24px rgba(239,68,68,.6)}
 .tct-salvo{display:inline-block;align-self:center}
 .tct-salvo .tct-face{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;padding:4px 8px;border-radius:12px;border:1px dashed var(--text-muted);background:var(--bg-card)}.tct-salvo.enemy .tct-face{border-color:var(--tct-enemy)}
-/* Torpedo wake: a short trail with a moving glint (transform only). Your torpedoes run up the board, the enemy's down. */
 .tct-wake{position:relative;display:inline-block;width:8px;height:22px;border-radius:4px;overflow:hidden;background:linear-gradient(180deg,#374151 0 30%,rgba(219,234,254,.75) 31%,rgba(219,234,254,0))}
 .tct-salvo.enemy .tct-wake{transform:rotate(180deg)}
 .tct-wake::after{content:'';position:absolute;left:0;right:0;top:30%;height:6px;background:rgba(255,255,255,.9);animation:tct-wake 1s linear infinite}
 @keyframes tct-wake{from{transform:translateY(-6px);opacity:1}to{transform:translateY(16px);opacity:0}}
+/* Targeting arrow (feel.ts aim mode) */
+.tct-arrow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:8}
+.tct-arrow-line{fill:none;stroke:var(--tct-brass);stroke-width:7;stroke-linecap:round;stroke-dasharray:2 12;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:tct-march .5s linear infinite}
+.tct-arrow-head{fill:var(--tct-brass);stroke:var(--tct-brass-d);stroke-width:1.5;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.tct-arrow[data-lock="1"] .tct-arrow-line{stroke:#f59e0b}
+@keyframes tct-march{to{stroke-dashoffset:-14}}
 
-/* Dock: the Admiral's line, the last result and the orders */
-.tct-dock{position:sticky;bottom:0;z-index:3;display:grid;gap:8px;padding:10px 12px max(10px, env(safe-area-inset-bottom));padding-left:max(12px, env(safe-area-inset-left));padding-right:max(12px, env(safe-area-inset-right));background:var(--bg-card);border:1px solid var(--accent-dim);border-top:3px solid var(--accent);border-radius:12px 12px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.3);max-height:55vh;max-height:55dvh;overflow:auto;overscroll-behavior:contain}
-.tct-result{margin:0;font-size:.85rem;color:var(--text-secondary);line-height:1.4}
-.tct-speech{display:grid;grid-template-columns:36px 1fr;gap:10px}
-.tct-speech p{margin:0 0 8px;line-height:1.45}.tct-speaker{font-weight:600;font-size:.9rem;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}.tct-speech p.tct-speaker{margin:0 0 2px}
-.tct-skip{margin-left:auto;min-height:44px;padding:4px 8px;border:0;font-size:.85rem;color:var(--text-secondary);text-decoration:underline;text-underline-offset:3px}
-.tct-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-dim);display:grid;place-items:center;font:700 1rem var(--font-display)}
-.tct-pending{font-size:.75rem;font-weight:600;background:#78350f;color:#fde68a;border-radius:4px;padding:2px 6px;margin-left:6px}
-.tct-step{font-size:.8rem;font-weight:400;color:var(--text-muted)}
-.tct-command h3 small{text-transform:none;letter-spacing:0;font-weight:400}
-.tct-command .tct-row+.tct-row{margin-top:8px}
-.tct-panel{padding:12px;background:var(--bg-card);border:1px solid var(--border);border-radius:10px}
-.tct-hint{color:var(--text-secondary);font-size:.9rem;margin:0 0 8px}
-.tct-handbox h3 small{text-transform:none;letter-spacing:0;font-weight:400}
-/* The hand fans on an arc (feel.ts sets each card's angle on its visual layer, so the layout never moves). */
-.tct-hand{display:flex;gap:6px;flex-wrap:nowrap;justify-content:center;padding:4px 0 10px}
-.tct-card{all:unset;box-sizing:border-box;position:relative;width:78px;cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.tct-card .tct-face{display:grid;gap:4px;padding:4px;border-radius:8px;border:1px solid var(--border);background:var(--bg-surface);color:var(--text-primary);font:600 .72rem/1.15 var(--font-ui);text-align:center}
-.tct-card img{width:100%;height:auto;aspect-ratio:96/134;object-fit:cover;border-radius:4px;display:block}
-.tct-card-name small{display:block;font-weight:400;color:var(--text-secondary)}
-.pulse{box-shadow:0 0 0 0 rgba(59,130,246,.7);animation:tct-pulse 1.6s infinite}
-@keyframes tct-pulse{70%{box-shadow:0 0 0 10px rgba(59,130,246,0)}100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}}
-.tct-log{font-size:.88rem}.tct-log ol{margin:0;padding-left:1.2em;color:var(--text-secondary)}.tct-log li:first-child{color:var(--text-primary)}
+/* Rail: orders for the selected ship, END TURN */
+.tct-rail{position:relative;min-height:0}
+.tct-orders{position:absolute;left:0;right:0;bottom:calc(50% + 44px);max-height:calc(50% - 52px);overflow:auto;display:grid;gap:6px;padding:10px;border-radius:10px;background:var(--bg-card);border:1px solid var(--border)}
+.tct-orders h3{padding-right:36px}.tct-orders h3 small{text-transform:none;letter-spacing:0;font-weight:400}
+.tct-orders .tct-btn{width:100%;font-size:.85rem;padding:6px 8px}
+.tct-close{position:absolute!important;right:2px;top:2px;width:44px!important;padding:0!important;border:0}
+.tct-endturn{position:absolute;left:0;right:0;top:50%;margin-top:-32px;font:800 1rem/1.1 var(--font-ui);text-transform:uppercase;letter-spacing:.05em;height:64px;overflow:hidden;padding:10px 12px;border-radius:32px;cursor:pointer;color:#0f2742;
+  background:linear-gradient(180deg,#e6c983,#b08d3c);border:2px solid var(--tct-brass-d);box-shadow:0 4px 0 var(--tct-brass-d),0 6px 14px rgba(0,0,0,.4)}
+.tct-endturn:disabled{cursor:not-allowed;filter:grayscale(.7) brightness(.75)}
+.tct-endturn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--tct-brass-d)}
+.tct-endturn.glow{box-shadow:0 4px 0 var(--tct-brass-d),0 0 0 3px #22c55e,0 0 26px 6px rgba(34,197,94,.6);animation:tct-glow 1.6s ease-in-out infinite}
+@keyframes tct-glow{50%{box-shadow:0 4px 0 var(--tct-brass-d),0 0 0 3px #22c55e,0 0 10px 2px rgba(34,197,94,.35)}}
 
-/* Menu, end screen */
-.tct-menu fieldset{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.tct-menu legend{font-weight:600;padding:0 4px}
-.tct-menu label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.tct-menu input[type=radio]{width:20px;height:20px;margin:0}
-.tct-win{padding:16px;background:var(--bg-card);border:1px solid var(--accent);border-radius:10px}.tct-win h2{margin:0 0 6px;font-family:var(--font-display)}
-.tct-signup{margin-top:12px;display:grid;gap:6px}.tct-signup input{flex:1;min-width:0;font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}
-.tct-note{font:.85rem var(--font-ui);color:var(--text-muted)}
-.tct-error{padding:10px 12px;border:1px solid #b91c1c;border-radius:8px;background:rgba(127,29,29,.25);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-
-@media(min-width:900px){
-  .tct-main{grid-template-columns:minmax(0,1fr) 340px;align-items:start}
-  .tct-board{grid-column:1;grid-row:1/span 4}
-  .tct-main>:not(.tct-board){grid-column:2}
-  .tct-dock{top:calc(var(--nav-height) + var(--banner-offset, 0px) + 56px);bottom:auto;border-radius:12px;box-shadow:none;max-height:calc(100vh - var(--nav-height) - var(--banner-offset, 0px) - 72px)}
-  .tct-band{min-height:96px;padding:8px 10px}.tct-band h3{font-size:.8rem}
-  .tct-unit,.tct-unit-btn{width:110px}.tct-card{width:96px}.tct-unit-btn img{aspect-ratio:72/100}.tct-name{font-size:.75rem}.tct-units{gap:8px}
-  .tct-speech{grid-template-columns:44px 1fr}.tct-avatar{width:44px;height:44px}
+/* Bottom: you, your resources, the hand fan */
+.tct-bottom{position:relative;display:flex;align-items:flex-start;gap:12px;min-width:0;padding-bottom:env(safe-area-inset-bottom)}
+.tct-me{display:flex;align-items:center;gap:10px;flex:none;align-self:center}
+.tct-crystals{display:grid;gap:4px;width:124px;font-variant-numeric:tabular-nums}
+.tct-crystals b{font:800 1.3rem var(--font-ui)}.tct-crystals small{font-size:.8rem;color:var(--text-muted)}
+.tct-gems{display:flex;flex-wrap:wrap;gap:3px;max-width:120px}
+.tct-gems i{width:11px;height:13px;clip-path:polygon(50% 0,100% 30%,100% 70%,50% 100%,0 70%,0 30%);background:#33415a}
+.tct-gems i.on{background:linear-gradient(180deg,#93c5fd,#2563eb)}
+.tct-hand{position:relative;flex:1;min-width:0;height:var(--tct-bottom);display:flex;justify-content:center;align-items:flex-start;padding-top:8px}
+.tct-card{all:unset;box-sizing:border-box;position:relative;flex:none;width:var(--tct-hand-w);cursor:pointer;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.tct-card+.tct-card{margin-left:calc(8px - var(--tct-overlap, 0px))}
+.tct-card[aria-disabled=true]{cursor:default}
+.tct-card[aria-disabled=true] .tct-face{filter:saturate(.35) brightness(.7)}
+.tct-card .tct-face{display:block;border-radius:10px;border:2px solid var(--tct-brass);background:#0f1d33;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:transform .18s var(--ease-smooth-out)}
+.tct-card[data-playable] .tct-face{border-color:#22c55e;box-shadow:0 0 0 2px rgba(34,197,94,.5),0 6px 16px rgba(0,0,0,.5)}
+.tct-card img{width:100%;height:auto;aspect-ratio:96/134;object-fit:cover;border-radius:8px;display:block}
+.tct-cost{position:absolute;left:-4px;top:-4px;width:30px;height:30px;display:grid;place-items:center;font:800 1rem var(--font-ui);color:#fff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#93c5fd,#1d4ed8);border:2px solid var(--tct-brass);text-shadow:0 1px 2px #000}
+/* Lift a hand card to full view: hover or keyboard focus (desktop). Phones open the inspect view on tap instead. */
+@media(hover:hover){
+  .tct-card:hover,.tct-card:focus-visible{z-index:20}
+  .tct-card:hover .tct-face,.tct-card:focus-visible .tct-face{transform:translateY(calc(var(--tct-hand-peek) - var(--tct-hand-w) * 1.396 - 24px)) scale(1.18)}
 }
+/* Inspect view */
+.tct-inspect{position:absolute;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(3,7,14,.72)}
+.tct-inspect.hover{background:none;pointer-events:none;inset:auto;left:12px;top:calc(var(--tct-top) + 8px);place-content:start}
+.tct-inspect-card{width:var(--tct-inspect-w);display:grid;gap:6px}
+.tct-inspect-card img{width:100%;height:auto;aspect-ratio:480/670;object-fit:cover;border-radius:14px;border:3px solid var(--tct-brass);box-shadow:0 18px 40px rgba(0,0,0,.6);background:#0f1d33}
+.tct-inspect-stats{margin:0;text-align:center;font-size:.85rem;color:#fff;background:rgba(5,8,12,.85);border-radius:6px;padding:3px 8px}
+/* Overlays (mission complete, end of battle) */
+.tct-table .tct-overlay{position:absolute;inset:0;margin:auto;height:fit-content;z-index:30;width:min(92vw,520px);max-height:90%;overflow:auto}
+.tct-win{padding:16px;background:var(--bg-card);border:1px solid var(--accent);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.6)}.tct-win h2{margin:0 0 6px;font-family:var(--font-display)}
+.tct-win p{margin:0 0 10px}
+.tct-signup{margin-top:12px;display:grid;gap:6px}.tct-signup input{flex:1;min-width:0;font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}
+/* Missions reveal the UI one thing at a time: the speed toggle and status extras stay out of the way */
+.tct-table[data-tut="1"] .tct-gems{display:none}
+
+/* Phone: the same table stacked. END TURN moves into the bottom bar; orders float over the bottom band. */
+.tct-table[data-compact]{gap:3px;padding:0 max(4px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left))}
+.tct-table[data-compact] .tct-mid{grid-template-columns:1fr;position:relative}
+.tct-table[data-compact] .tct-rail{position:fixed;left:max(4px,env(safe-area-inset-left));right:100px;bottom:max(4px,env(safe-area-inset-bottom));height:calc(var(--tct-bottom) - 8px);pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;z-index:12}
+.tct-table[data-compact] .tct-rail>*{pointer-events:auto}
+.tct-table[data-compact] .tct-orders{position:relative;left:auto;right:auto;bottom:auto;max-height:100%;height:100%;margin:0;align-content:start;padding:6px 8px;box-shadow:0 -4px 16px rgba(0,0,0,.45)}
+.tct-table[data-compact] .tct-orders .tct-row{flex-wrap:nowrap;overflow-x:auto}
+.tct-table[data-compact] .tct-orders .tct-btn{width:auto;flex:none}
+.tct-table[data-compact] .tct-endturn{position:fixed;left:auto;top:auto;margin:0;right:max(6px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));height:52px;width:88px;padding:6px;font-size:.78rem;z-index:15}
+.tct-table[data-compact] .tct-hand{justify-content:flex-start;padding-right:92px}
+.tct-table[data-compact] .tct-me{flex-direction:column;gap:2px;width:44px}
+.tct-table[data-compact] .tct-crystals{width:44px;text-align:center}
+.tct-table[data-compact] .tct-gems{display:none}
+.tct-table[data-compact] .tct-crystals b{font-size:1rem}
+.tct-table[data-compact] .tct-band{padding-left:22px}
+.tct-table[data-compact] .tct-units{gap:4px}
+.tct-table[data-compact] .tct-opp-name,.tct-table[data-compact] .tct-exit-t,.tct-table[data-compact] .tct-mission{display:none}
+.tct-table[data-compact] .tct-meta{font-size:.72rem;max-width:22%}
+.tct-table[data-compact] .tct-speed{display:none}
+.tct-table[data-compact] .tct-say{font-size:.8rem;line-height:1.25;padding:4px 8px;min-height:40px;max-height:calc(var(--tct-top) - 8px);flex-wrap:nowrap;overflow:hidden}
+.tct-table[data-compact] .tct-say-text{flex:1 1 auto}
+.tct-table[data-compact] .tct-continue{min-height:36px;padding:2px 10px}
+.tct-table[data-compact] .tct-name{font-size:.55rem;padding-right:24px}
+.tct-table[data-compact] .tct-hpgem{width:24px;height:24px;font-size:.8rem}
+.tct-table[data-compact] .tct-btn.fire{padding:4px 6px;font-size:.75rem}
+.tct-table[data-compact] .tct-inspect .tct-inspect-card{width:var(--tct-inspect-w)}
 
 /* Game feel. Slot (button, layout) > .tct-vis (feel.ts: glide, sway, tilt, drag) > .tct-face (CSS: hover wobble, select punch). */
 .tct-vis{display:block;position:relative;transform-origin:50% 60%;will-change:transform,translate,rotate}
 .tct-vis::after{content:'';position:absolute;inset:10% 8% -2%;z-index:-1;border-radius:10px;box-shadow:0 14px 26px rgba(0,0,0,.55);opacity:0;transition:opacity .2s,transform .2s var(--ease-smooth-out)}
-[data-dragging]{position:relative;z-index:30}
+[data-dragging]:not(.tct){position:relative;z-index:30}
 /* Idle sway: ships at sea, on the individual translate/rotate properties so it composes with feel.ts's transform. */
 [data-sway]>.tct-vis{animation:tct-sway 7s ease-in-out var(--sway,0s) infinite}
 [data-dragging]>.tct-vis{animation:none}
@@ -108,7 +187,7 @@
 .tct[data-dragging]{cursor:grabbing}
 .tct-face{position:relative;overflow:hidden}
 @media(hover:hover) and (pointer:fine){
-  .tct-unit-btn:hover .tct-face,.tct-card:hover:not(:disabled) .tct-face{animation:tct-wobble .42s ease-out}
+  .tct-unit-btn:hover .tct-face{animation:tct-wobble .42s ease-out}
 }
 @keyframes tct-wobble{25%{transform:rotate(-2deg)}50%{transform:rotate(1.6deg)}75%{transform:rotate(-.8deg)}100%{transform:none}}
 .tct-unit.sel .tct-face{transform:translateY(-4px);animation:tct-punch .34s var(--ease-smooth-out)}
@@ -162,7 +241,8 @@
 
 @media(prefers-reduced-motion:reduce){
   .pulse{animation:none;box-shadow:0 0 0 3px var(--accent)}.tct-hp i{transition:none}
-  .tct-board::before,.tct-wake::after,.tct-foil::before,[data-sway]>.tct-vis,.tct-unit.sel .tct-face,.tct-win h2,.tct-unit-btn:hover .tct-face,.tct-card:hover .tct-face{animation:none!important}
+  .tct-board::before,.tct-wake::after,.tct-foil::before,[data-sway]>.tct-vis,.tct-unit.sel .tct-face,.tct-win h2,.tct-unit-btn:hover .tct-face,.tct-unit.cue .tct-face,.tct-card.cue .tct-face,.tct-endturn.glow,.tct-arrow-line{animation:none!important}
+  .tct-card .tct-face{transition:none}
   .tct-unit.sel .tct-face{transform:none}
   .tct-flags{display:none}
   .tct-win{animation:tct-fade-in .3s linear both}

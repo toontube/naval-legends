@@ -5,11 +5,13 @@ export type Persona = 'Admiral' | 'Drach';
 export type LineRow = { id: string; admiral: string; drach?: string; drachApprovedBy?: string | null };
 export type Line = { text: string; speaker: string; pending: boolean };
 // name: mid-sentence ("You beat the Admiral."); Name: sentence start ("The Admiral wins."); vs: after "Free battle".
-export type Who = { persona: Persona; title: string; speaker: string; name: string; Name: string; vs: string; level: string };
+// logo: the opponent portrait image. Only Drach has one (his real logo, already on the site's trust strip); it renders
+// only when the persona resolves to Drach, which resolvePersona never allows in production. Admiral: the anchor badge.
+export type Who = { persona: Persona; title: string; speaker: string; name: string; Name: string; vs: string; level: string; logo: string | null };
 
 export const WHO: Record<Persona, Who> = {
-  Admiral: { persona: 'Admiral', title: 'Play vs the Admiral', speaker: 'The Admiral', name: 'the Admiral', Name: 'The Admiral', vs: 'vs the Admiral', level: 'Admiral' },
-  Drach: { persona: 'Drach', title: 'Play with Drachinifel', speaker: 'Drach', name: 'Drach', Name: 'Drach', vs: 'with Drach', level: 'Drach' },
+  Admiral: { persona: 'Admiral', title: 'Play vs the Admiral', speaker: 'The Admiral', name: 'the Admiral', Name: 'The Admiral', vs: 'vs the Admiral', level: 'Admiral', logo: null },
+  Drach: { persona: 'Drach', title: 'Play with Drachinifel', speaker: 'Drach', name: 'Drach', Name: 'Drach', vs: 'with Drach', level: 'Drach', logo: '/images/cards/drach-logo-192.webp' },
 };
 
 export const resolvePersona = (flag: string | undefined, env: string | undefined): Persona =>
