@@ -22,10 +22,10 @@ const CARD_NOTES = [
 ];
 // Site edits made after the docs (approved by Max), kept here so a rebuild does not undo them.
 const SITE_EDITS = [[' (as the Axis nations started the European and Pacific theatres of WW2)', '']];
-// PROVISIONAL (Max approved, waiting on Drach, questions-for-drach.md Q9): the live game starts at 3 resources,
-// +1 each turn, capped at 12 (src/lib/tct/rules.config.ts STARTING_RESOURCES). Keep these in step with that file.
+// Drach 2026-12-04 (Q16): resources per round, from 1, same for both players, capped at 12 (rules.config.ts).
+// The Advanced paragraph below still carries the old start-at-3 note until the new Advanced docx is converted.
 const PROVISIONAL = '<p class="soon"><b>Provisional.</b> We changed the starting resources after playtests: at 1 resource nobody can afford a ship on the first two turns. Drachinifel has not confirmed this yet.</p>';
-const RESOURCES_BASIC = [/<p>Resources represent[^<]*?You start the game with 1 resource each,[^<]*<\/p>/, '<p>Resources represent the food, oil, funding and other supplies needed to keep a fleet operational. You start the game with 3 resources each. At the end of each turn you discard unspent resources, and at the start of the next turn you gain 1 more than the turn before (3 on turn 1, 4 on turn 2, 5 on turn 3), to a maximum of 12.</p>' + PROVISIONAL];
+const RESOURCES_BASIC = [/<p>Resources represent[^<]*?You start the game with 1 resource each,[^<]*<\/p>/, '<p>Resources represent the food, oil, funding and other supplies needed to keep a fleet operational. You start the game with 1 resource each. At the end of each turn you discard unspent resources. Resources go up once per round, and both players get the same amount: 1 in round 1, 2 in round 2, 3 in round 3, to a maximum of 12.</p>' ];
 // The Advanced draft gave the Axis a head start and the Allies +2 from turn 5. The live game uses one curve for both sides
 // until Drach confirms, so that paragraph and its table give way to the same rule.
 const RESOURCES_ADV = [/<p>Resources represent[^<]*?Allied deck, you start the game with 1 resource[^<]*<\/p>\s*(<p>Special cards[^<]*<\/p>)\s*<table[\s\S]*?<\/table>/, '<p>Resources represent the food, oil, funding and other supplies needed to keep a fleet operational. Both sides start the game with 3 resources. At the start of each turn any unused resources are discarded and you gain 1 more than the turn before (3 on turn 1, 4 on turn 2, 5 on turn 3), to a maximum of 12.</p>$1' + PROVISIONAL.replace('.</p>', '. The draft\'s Axis head start and the Allied +2 from turn 5 are on hold until he does.</p>')];

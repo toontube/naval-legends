@@ -251,7 +251,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     const f = first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : first;
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
-    setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
+    setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f, rng: live }));
     setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); resetDispatch();
     navigated.current = true; wantFocus.current = true;
   }
@@ -432,7 +432,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         <Dispatch bus={bus} fast={speed === 'fast'} covered={!!shown} />
         <div className="tct-meta">
           {mLabel && <span className="tct-mission">{mLabel}</span>}
-          <span>Turn {game.turn}</span>
+          <span>Round {game.round}</span>
           {game.hold.A > 0 && <span className="tct-warn"><span aria-hidden="true">⚑ </span>You hold their Long {game.hold.A}/2</span>}
           {game.hold.B > 0 && <span className="tct-warn"><span aria-hidden="true">⚠ </span>{who.Name} holds your Long {game.hold.B}/2</span>}
           {!scripted && <button className="tct-btn ghost tct-speed" aria-pressed={speed === 'fast'} onClick={() => setSpeed(speed === 'fast' ? 'normal' : 'fast')}>Speed: {speed}</button>}

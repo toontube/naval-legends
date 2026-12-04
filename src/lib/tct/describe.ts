@@ -27,6 +27,7 @@ export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 
   const n = (uid: string) => nm(before, uid) !== 'the ship' ? nm(before, uid) : nm(after, uid);
   switch (e.e) {
     case 'turn': return e.side === you ? `Your turn. ${e.resources} resources.` : `${opp}'s turn. ${e.resources} resources.`;
+    case 'drew': return e.side === you ? `You draw ${after.defs[e.id].name}.` : `${opp} draws a card.`;
     case 'played': return `${e.side === you ? 'You play' : `${opp} plays`} ${after.defs[e.id].name}.`;
     case 'moved': return `${n(e.uid)} moves to ${BAND_NAME[you === 'A' ? e.to : 3 - e.to]}.`;
     case 'hit': return `${n(e.uid)} hits ${n(e.target)} for ${e.dmg} (${e.base} ${e.mod >= 0 ? '+' : '-'} ${Math.abs(e.mod)} PEN vs ARM${e.base + e.mod < e.dmg ? ', minimum 1' : ''}).`;

@@ -81,7 +81,7 @@ export type Beat =
 export function fxBeats(events: GameEvent[]): Beat[] {
   const out: Beat[] = [];
   for (const e of events) {
-    if (e.e === 'hit') out.push({ kind: 'shot', from: e.uid, to: e.target, hit: true, dmg: e.dmg, roll: e.roll ?? null, need: RULES.GUN_HIT_ON });
+    if (e.e === 'hit') out.push({ kind: 'shot', from: e.uid, to: e.target, hit: true, dmg: e.dmg, roll: null, need: 0 }); // Basic guns always hit: no die
     else if (e.e === 'miss') out.push({ kind: 'shot', from: e.uid, to: e.target, hit: false, dmg: 0, roll: e.roll, need: e.need });
     else if (e.e === 'evaded') out.push({ kind: 'torp', to: e.target, hit: false, dmg: 0, roll: e.roll, need: e.need });
     else if (e.e === 'torpHit') out.push({ kind: 'torp', to: e.target, hit: true, dmg: e.dmg, roll: e.roll ?? null, need: e.need ?? null });
