@@ -378,6 +378,8 @@ svg.tct-avatar{background:none;border-radius:50%}
 .tct-table[data-layout=cols] .tct-band.enemy{background:linear-gradient(90deg,rgba(127,29,29,.16),rgba(127,29,29,.3))}
 .tct-table[data-layout=cols] .tct-units{flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tct-table[data-layout=cols] .tct-unit{flex:0 1 auto;width:auto;height:auto}
+/* The torpedo chip has its own slot (layout.ts salvoH) under the column's cards, so it never sits on a card. */
+.tct-table[data-layout=cols] .tct-salvo{flex:none;height:26px;align-self:center}.tct-table[data-layout=cols] .tct-salvo .tct-face{height:26px;box-sizing:border-box;white-space:nowrap}
 .tct-table[data-layout=cols] .tct-unit:last-child{flex-shrink:0}
 .tct-table[data-layout=cols] .tct-result{top:50%}
 .tct-table[data-stats=beside] .tct-ustats{flex:0 0 96px;width:96px;align-self:flex-start;justify-content:flex-start;padding:6px 8px}
