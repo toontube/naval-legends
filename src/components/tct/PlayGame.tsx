@@ -17,6 +17,10 @@ import { Feel } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
 import { Portrait, PlayerBadge } from './PersonaBadge';
 import { parseSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
+import { EMPTY_TALLY, summary, tally, unitsBefore, type Tally } from '../../lib/tct/endgame';
+import { EndPanel } from './EndPanel';
+import { GooMenu, type GooKind } from './GooMenu';
+const TUT_DONE_KEY = 'tct-tutorial-done';
 
 type Mode = 'menu' | 'setup' | 'mission' | 'free';
 type Props = { defs: ShipDef[]; lines: Record<string, Line>; who: Who; ksUrl?: string | null };
@@ -58,6 +62,10 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const [busy, setBusy] = useState(false);
   const [inspect, setInspect] = useState<Inspect>(null);
   const [bubble, setBubble] = useState<Bubble>(null);
+  const [kills, setKills] = useState<Tally>(EMPTY_TALLY); // who sank whom: kill marks and the end-screen MVP
+  const [goo, setGoo] = useState<string | null>(null); // uid whose Move / Fire / Torpedo menu is open
+  const [kind, setKind] = useState<GooKind | null>(null); // orders filtered to one kind, picked from that menu
+  const [leaving, setLeaving] = useState(false); // in-game "Leave this battle?" confirm (replaces window.confirm)
   const dice = useRef(0);
   const started = useRef(0);
   const ended = useRef(false);
@@ -134,13 +142,13 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     let s: Saved | null = null;
     try { s = parseSave(localStorage.getItem(KEY), defs); } catch { /* storage blocked */ }
     if (!s) { try { localStorage.removeItem(KEY); localStorage.removeItem('tct-play-v2'); } catch { /* ignore */ } return; }
-    setMode(s.mode); setGame(s.game); setLevel(s.level); setLog(s.log); started.current = s.started;
+    setMode(s.mode); setGame(s.game); setLevel(s.level); setLog(s.log); setKills(s.tally); started.current = s.started;
   }, []);
   useEffect(() => {
     try {
-      if (mode === 'free' && game) localStorage.setItem(KEY, JSON.stringify({ v: 3, mode, game, step: 0, dice: 0, level, started: started.current, log } satisfies Saved));
+      if (mode === 'free' && game) localStorage.setItem(KEY, JSON.stringify({ v: 3, mode, game, step: 0, dice: 0, level, started: started.current, log, tally: kills } satisfies Saved));
     } catch { /* storage full or blocked */ }
-  }, [mode, game, level, log]);
+  }, [mode, game, level, log, kills]);
 
   const m = mid ? mission(mid) : undefined;
   const scripted = mode === 'mission' && !!m && !m.free;
@@ -169,11 +177,13 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     }
     const text = r.events.map((e: GameEvent) => eventText(s, r.state, e, 'A', who.Name)).filter(Boolean) as string[];
     feel.current?.capture(r.events);
+    setKills((k) => tally(k, r.events, unitsBefore(s)));
     setFx((f) => ({ side: s.active, text: f.side === s.active ? [...f.text, ...text].slice(-2) : text.length ? text : f.text }));
     if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
     if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
     if (a.t === 'activate') setSel(a.uid);
     if (a.t === 'end') setSel(null);
+    setGoo(null); setKind(null);
     // Free play: a sinking gets a short opponent line (only lines written for this opponent are shown).
     if (!scriptedRef.current && !r.state.winner) {
       const sunk = r.events.filter((e) => e.e === 'sunk').map((e) => s.units.find((u) => e.e === 'sunk' && u.uid === e.uid)?.side);
@@ -197,7 +207,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null); setCelebrate(null); setInspect(null);
     dice.current = 0; ended.current = false; if (id === 1) started.current = Date.now();
     try { localStorage.removeItem(KEY); } catch { /* ignore */ } // a reload mid mission returns to the menu
-    setMid(id); setStep(0); setLog([]); setSel(null); setFx({ text: [] }); setBubble(null);
+    setMid(id); setStep(0); setLog([]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setFx({ text: [] }); setBubble(null);
     setGame(ms.start(defs));
     if (ms.free) { setLevel('cadet'); setMode('free'); say(ms.intro!); } else setMode('mission');
     navigated.current = true; wantFocus.current = true;
@@ -218,7 +228,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
     setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
-    setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setMode('free'); setFx({ text: [] });
+    setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); setFx({ text: [] });
     navigated.current = true; wantFocus.current = true;
   }
   function runPlan(plan: Action[]) {
@@ -290,6 +300,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     if (mid && won) {
       setCelebrate(mid);
       say(mission(mid).done);
+      if (mid === 3) { try { localStorage.setItem(TUT_DONE_KEY, '1'); } catch { /* ignore */ } }
       if (mid === 3) track('tct_tutorial_complete', { seconds: Math.round((Date.now() - started.current) / 1000), skipped_steps: 0 });
     } else if (mode === 'free') { const id = won ? 'react-win' : 'react-loss'; if (lines[id]?.speaker === who.speaker) say(id); }
     try { localStorage.removeItem(KEY); } catch { /* ignore */ }
@@ -328,7 +339,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
 
   const you = game.units.filter((u) => u.side === 'A');
   const selUnit = game.units.find((u) => u.uid === sel);
-  const unitActs = acts.filter((a) => 'uid' in a && a.uid === sel && allowed(a));
+  const allUnitActs = acts.filter((a) => 'uid' in a && a.uid === sel && allowed(a));
+  const unitActs = kind ? allUnitActs.filter((a) => gooKind(a) === kind) : allUnitActs;
   const playActs = acts.filter((a) => a.t === 'play');
   const yourTurn = game.active === 'A' && !game.winner;
   const hint = yourTurn ? turnHint(game) : { text: `${who.Name} is moving.`, endTurn: false };
@@ -345,10 +357,12 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     : firstShip ? `ship:${firstShip.uid}`
     : firstCard && firstCard.t === 'play' ? `card:${firstCard.id}` : 'end';
   const endGlow = yourTurn && !busy && (hint.endTurn || cue === 'end');
-  const leave = (md: 'menu' | 'setup') => { gen.current++; setBusy(false); try { localStorage.removeItem(KEY); } catch { /* ignore */ } setError(null); setGame(null); setMid(null); setCelebrate(null); setInspect(null); toMenu(md); };
+  const leave = (md: 'menu' | 'setup') => { gen.current++; setLeaving(false); setBusy(false); try { localStorage.removeItem(KEY); } catch { /* ignore */ } setError(null); setGame(null); setMid(null); setCelebrate(null); setInspect(null); toMenu(md); };
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     if (inspect) { setInspect(null); return; }
+    if (leaving) { setLeaving(false); return; }
+    if (goo) return; // the menu handles its own Escape and returns focus to the ship
     if (sel && !scripted) { setSel(null); wantFocus.current = true; }
   };
   const idleBubble: Bubble = idle && yourTurn ? { text: hint.text, mine: false, pending: false } : null;
@@ -357,6 +371,12 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const hand = fitRow(Math.max(200, (table.compact ? window.innerWidth - 170 : Math.min(window.innerWidth - 520, 1100))), game.hand.A.length, table.handW, 8);
   const cardPlay = (id: string) => playActs.find((p) => p.t === 'play' && p.id === id);
   const modal = !!inspect && !inspect.hover; // the background is inert while the inspect dialog is open
+  // A kind with one action runs it; with several it filters the orders rail to that kind and focuses the first.
+  const pickKind = (k: GooKind) => {
+    const of = allUnitActs.filter((a) => gooKind(a) === k);
+    if (of.length === 1) { onPlayer(of[0]); return; }
+    setKind(k); wantFocus.current = true;
+  };
   const mLabel = m ? `Mission ${m.id} of ${MISSIONS.length}: ${m.title}` : null;
 
   return (
@@ -365,7 +385,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
       role="region" aria-label={`${who.title}: battle table`}>
       <header className="tct-top" inert={modal}>
-        <button className="tct-btn ghost tct-exit" onClick={() => { if (mid || confirm('Leave this battle?')) leave('menu'); }} aria-label={mid ? 'Skip the tutorial and go to the menu' : 'Leave the battle and go to the menu'}>
+        <button className="tct-btn ghost tct-exit" onClick={() => { if (mid) leave('menu'); else setLeaving(true); }} aria-expanded={mid ? undefined : leaving} aria-label={mid ? 'Skip the tutorial and go to the menu' : 'Leave the battle and go to the menu'}>
           <span aria-hidden="true">☰</span><span className="tct-exit-t">{mid ? 'Skip' : 'Menu'}</span>
         </button>
         <div className="tct-opp">
@@ -389,6 +409,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
           {!scripted && <button className="tct-btn ghost tct-speed" aria-pressed={speed === 'fast'} onClick={() => setSpeed(speed === 'fast' ? 'normal' : 'fast')}>Speed: {speed}</button>}
         </div>
       </header>
+      {leaving && <LeaveConfirm onLeave={() => leave('menu')} onStay={() => setLeaving(false)} />}
       {error && <p className="tct-error" role="alert">{error} <button className="tct-btn" data-primary onClick={() => leave('menu')}>Back to the menu</button></p>}
 
       <div className="tct-mid" inert={modal}>
@@ -399,13 +420,16 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
             const cueBand = cue === `band:${b}`;
             return (
               <section key={b} data-band={b} className={`tct-band ${b >= 2 ? 'enemy' : 'own'} ${canMove ? 'reach' : ''} ${drop ? 'drop' : ''} ${cueBand ? 'cue' : ''}`} aria-label={`${BAND_NAME[b]}${canMove ? ', the selected ship can move here' : ''}`}>
-                <h3>{BAND_NAME[b]}{canMove && <span className="tct-reach-tag"> · can move here</span>}</h3>
+                <h2>{BAND_NAME[b]}{canMove && <span className="tct-reach-tag"> · can move here</span>}</h2>
                 <div className="tct-units">
                   {game.units.filter((u) => u.band === b).map((u) => (
-                    <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} flag={flags.has(u.uid)} cue={cue === `ship:${u.uid}`}
+                    <UnitToken key={u.uid} s={game} u={u} selected={u.uid === sel} kills={kills.kills[u.uid]?.length ?? 0}
+                      open={goo === u.uid} onMenuClose={() => setGoo(null)}
+                      canMenu={u.uid === sel && u.side === 'A' && !scripted && allUnitActs.length > 0}
+                      onMenuOpen={() => setGoo(u.uid)} flag={flags.has(u.uid)} cue={cue === `ship:${u.uid}`}
                       ready={u.side === 'A' && yourTurn && canAct(u.uid)} primary={primary === `ship:${u.uid}`}
                       onHover={hoverIn(u.id, u.uid)} onFocusIn={focusIn(u.id, u.uid)} onHoverOut={hoverOut}
-                      onSelect={() => { setSel(u.uid); if (u.side === 'A' && canAct(u.uid)) wantFocus.current = true; }}
+                      onSelect={() => { setSel(u.uid); setKind(null); setGoo(null); if (u.side === 'A' && canAct(u.uid)) wantFocus.current = true; }}
                       target={reach.targets.includes(u.uid) ? acts.find((a) => a.t === 'fire' && a.target === u.uid && a.uid === sel && allowed(a)) : undefined} onFire={onPlayer} />
                   ))}
                   {game.salvos.filter((v) => v.band === b).map((v) => (
@@ -431,7 +455,8 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
                   return <button key={JSON.stringify(a)} className={`tct-btn ${i === 0 ? 'primary' : ''} ${isCue ? 'cue' : ''}`} data-primary={primary === 'act' && (cur?.you ? sameAction(a, cur.you) : i === 0) ? '' : undefined} onClick={() => onPlayer(a)}>{actionLabel(game, a)}</button>;
                 })}
               </div>}
-              {!scripted && <button className="tct-btn ghost tct-close" onClick={() => setSel(null)} aria-label="Close orders">×</button>}
+              {kind && allUnitActs.length > unitActs.length && <button className="tct-btn ghost" onClick={() => setKind(null)}>All orders</button>}
+              {!scripted && <button className="tct-btn ghost tct-close" onClick={() => { setSel(null); setKind(null); }} aria-label="Close orders">×</button>}
             </section>
           )}
           <button className={`tct-endturn ${endGlow ? 'glow' : ''} ${cue === 'end' ? 'cue' : ''}`} data-primary={primary === 'end' ? '' : undefined}
@@ -474,6 +499,9 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         </section>
       </footer>
 
+      {goo && allUnitActs.length > 0 && root.current && <GooMenu acts={allUnitActs} anchor={anchorOf(root.current, goo)}
+        onPick={(k) => { setGoo(null); pickKind(k); }}
+        onClose={() => { const uid = goo; setGoo(null); root.current?.querySelector<HTMLElement>(`[data-feel="ship:${uid}"]`)?.focus({ preventScroll: true }); }} />}
       {inspect && <InspectView s={game} who={who} i={inspect} onPlay={inspect.play ? () => onPlayer(inspect.play!) : undefined} onClose={() => setInspect(null)} />}
       {game.winner && endShown && (celebrate && celebrate < 3 ? (
         <section className="tct-overlay tct-win won" aria-labelledby="tct-cel-h">
@@ -487,7 +515,9 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
           </div>
         </section>
       ) : (
-        <WinPanel who={who} won={game.winner.side === 'A'} how={game.winner.how} turns={Math.ceil(game.turn / 2)} ksUrl={ksUrl}
+        <EndPanel who={who} won={game.winner.side === 'A'} how={game.winner.how} sum={summary(game, kills)} ksUrl={ksUrl}
+          names={(uid) => { const u = game.units.find((x) => x.uid === uid); return u ? game.defs[u.id].name : uid; }} kills={kills.kills}
+          context={{ side: game.fac.A, won: game.winner.side === 'A', turns: Math.ceil(game.turn / 2), tutorial: tutorialDone() || celebrate === 3 }}
           title={celebrate === 3 ? 'Tutorial complete' : undefined} onRematch={() => leave('setup')} onTutorial={() => startMission(1)} />
       ))}
       <div className="tct-fx" ref={fxLayer} aria-hidden="true" />
@@ -507,25 +537,28 @@ function cueOf(a: Action): string {
   }
 }
 
-function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHover, onFocusIn, onHoverOut, target, onFire }: {
+function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHover, onFocusIn, onHoverOut, target, onFire, kills, canMenu, open, onMenuOpen, onMenuClose }: {
   s: State; u: Unit; selected: boolean; ready: boolean; primary: boolean; flag: boolean; cue: boolean; onSelect: () => void;
   onHover: (e: React.PointerEvent) => void; onFocusIn: (e: React.FocusEvent) => void; onHoverOut: () => void; target?: Action; onFire: (a: Action) => void;
+  kills: number; canMenu: boolean; open: boolean; onMenuOpen: () => void; onMenuClose: () => void;
 }) {
   const d = s.defs[u.id];
   const own = u.side === 'A';
   const status = u.playedTurn === s.turn ? 'new' : u.active ? 'active' : ready ? 'ready' : '';
   return (
     <div className={`tct-unit ${own ? 'own' : 'enemy'} ${selected ? 'sel' : ''} ${target ? 'tgt' : ''} ${cue ? 'cue' : ''}`}>
-      <button className="tct-unit-btn" onClick={target ? () => onFire(target) : onSelect} aria-pressed={selected} data-primary={primary ? '' : undefined}
+      <button className="tct-unit-btn" onClick={target ? () => onFire(target) : canMenu ? (open ? onMenuClose : onMenuOpen) : onSelect} aria-pressed={selected} data-primary={primary ? '' : undefined}
+        aria-haspopup={canMenu ? 'menu' : undefined} aria-expanded={canMenu ? open : undefined}
         onPointerEnter={onHover} onPointerLeave={onHoverOut} onFocus={onFocusIn} onBlur={onHoverOut} data-inspect={`${u.id}|${u.uid}`}
         data-feel={`ship:${u.uid}`} data-sway="" style={{ '--sway': `${swayDelay(u.uid)}s` } as React.CSSProperties} data-foil={flag ? '' : undefined} data-drag={ready ? '' : undefined}
-        aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${flag ? ', flagship' : ''}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${target ? ', in range, press to fire' : ''}`}>
+        aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${flag ? ', flagship' : ''}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${kills ? `, sank ${kills}` : ''}${target ? ', in range, press to fire' : ''}${canMenu ? ', press for orders' : ''}`}>
         <span className="tct-vis"><span className="tct-face">
           <span className="tct-foil" aria-hidden="true" />
           <img src={img(u.id)} alt="" width={72} height={100} draggable={false} />
           <span className="tct-name" aria-hidden="true">{d.name}</span>
           {status && <span className={`tct-status-chip ${status}`} aria-hidden="true">{status}</span>}
           <span className="tct-hpgem" aria-hidden="true">{u.hp}</span>
+          {kills > 0 && <span className="tct-kills" aria-hidden="true" title={`Sank ${kills}`}>{Array.from({ length: Math.min(kills, 5) }, (_, i) => <i key={i} />)}</span>}
         </span></span>
         {/* Table card size (2026-12-04): real-text stats, the printed ones are unreadable at board size. */}
         <span className="tct-ustats" aria-hidden="true">
@@ -533,6 +566,7 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
           {unitStats(d).map(([k, v]) => <span key={k} className="tct-ustat"><small>{k}</small>{v}</span>)}
         </span>
       </button>
+
       {target && <button className="tct-btn fire" onClick={() => onFire(target)} aria-label={`Fire ${target.t === 'fire' && target.weapon === 'sec' ? 'secondary' : 'main battery'} at ${d.name}`}><span aria-hidden="true">⌖</span> Fire</button>}
     </div>
   );
@@ -602,41 +636,29 @@ function Menu({ who, mode, focus, level, setLevel, onTutorial, onSetup, onBack, 
   );
 }
 
-function WinPanel({ who, won, how, turns, ksUrl, title, onRematch, onTutorial }: { who: Who; won: boolean; how: string; turns: number; ksUrl: string | null; title?: string; onRematch: () => void; onTutorial: () => void }) {
-  const [email, setEmail] = useState('');
-  const [state, setState] = useState<'idle' | 'sending' | 'ok' | 'err'>('idle');
+function LeaveConfirm({ onLeave, onStay }: { onLeave: () => void; onStay: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => ref.current?.focus({ preventScroll: true }), []);
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setState('sending');
-    try {
-      const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), source: 'tct-play' }) });
-      if (!r.ok) throw new Error(String(r.status));
-      setState('ok');
-      track('tct_signup', { context: won ? 'win' : 'loss' });
-    } catch { setState('err'); }
-  }
   return (
-    <section className={`tct-overlay tct-win ${won ? 'won' : 'lost'}`} aria-labelledby="tct-win-h">
-      {won && <span className="tct-flags" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}</span>}
-      <h2 id="tct-win-h">{title ?? (won ? `You beat ${who.name}.` : `${who.Name} wins this time.`)}</h2>
-      <p id="tct-win-p">{how === 'hold-long' ? (won ? 'You held the enemy Long band' : `${who.Name} held your Long band`) : (won ? 'You sank the whole enemy fleet' : `${who.Name} sank your whole fleet`)} after {turns} turns each.</p>
-      <div className="tct-row wrap">
-        <button className="tct-btn primary" ref={ref} aria-describedby="tct-win-h tct-win-p" onClick={onRematch}>{won ? 'Play again' : 'Rematch'}</button>
-        <button className="tct-btn ghost" onClick={onTutorial}>Replay the tutorial</button>
-        {ksUrl && <a className="tct-btn" href={ksUrl} onClick={() => track('tct_ks_click', { context: won ? 'win' : 'loss' })}>Follow on Kickstarter</a>}
+    <div className="tct-leave" role="alertdialog" aria-labelledby="tct-leave-t">
+      <p id="tct-leave-t">Leave this battle? It will not be saved.</p>
+      <div className="tct-row">
+        <button className="tct-btn" onClick={onLeave}>Leave</button>
+        <button className="tct-btn primary" ref={ref} onClick={onStay}>Keep playing</button>
       </div>
-      {state === 'ok' ? <p role="status">Thanks. We will email you when TIN CANS &amp; TITANS launches.</p> : (
-        <form className="tct-signup" onSubmit={submit}>
-          <label htmlFor="tct-email">Get launch news for the printed game</label>
-          <div className="tct-row">
-            <input id="tct-email" type="email" required autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="tct-btn primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending...' : 'Notify me'}</button>
-          </div>
-          {state === 'err' && <p role="alert">That did not go through. Please try again.</p>}
-        </form>
-      )}
-    </section>
+    </div>
   );
+}
+
+function gooKind(a: Action): GooKind | null {
+  return a.t === 'activate' || a.t === 'move' || a.t === 'fire' || a.t === 'torp' ? a.t : null;
+}
+// Centre of a ship's button, relative to the table root (the menu is drawn there so a band never clips it).
+function anchorOf(root: HTMLElement, uid: string): { x: number; y: number } {
+  const el = root.querySelector<HTMLElement>(`[data-feel="ship:${uid}"]`);
+  const r = el?.getBoundingClientRect(), o = root.getBoundingClientRect();
+  return r ? { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top } : { x: o.width / 2, y: o.height / 2 };
+}
+function tutorialDone(): boolean {
+  try { return localStorage.getItem(TUT_DONE_KEY) === '1'; } catch { return false; }
 }

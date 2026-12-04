@@ -45,3 +45,10 @@ test('anything malformed, old or finished falls back to a new game (null), never
 test('the tutorial is never resumed: it always starts clean', () => {
   assert.equal(parseSave(JSON.stringify({ ...good(), mode: 'tutorial', step: 3 }), defs), null);
 });
+
+test('kill marks survive a reload; a save without them (or a broken one) resumes with none', () => {
+  const t = { kills: { u1: ['bismarck'] }, by: { u1: { side: 'A', id: 'iowa' } }, launcher: {} };
+  assert.deepEqual(parseSave(JSON.stringify({ ...good(), tally: t }), defs)?.tally, t);
+  assert.deepEqual(parseSave(JSON.stringify(good()), defs)?.tally.kills, {});
+  assert.deepEqual(parseSave(JSON.stringify({ ...good(), tally: { kills: { u1: 'x' }, by: {}, launcher: {} } }), defs)?.tally.kills, {});
+});

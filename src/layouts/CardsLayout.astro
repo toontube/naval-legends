@@ -8,8 +8,8 @@ import Navigation from '../components/Navigation.astro';
 import RollText from '../components/RollText.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/ttt.css';
-interface Props { title: string; description: string; tab?: 'play' | 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string; footerSubscribe?: boolean }
-const { title, description, tab, image = '/images/cards/render/uss-iowa.png', footerSubscribe = true } = Astro.props;
+interface Props { title: string; description: string; tab?: 'play' | 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string; footerSubscribe?: boolean; skipTo?: { href: string; label: string } }
+const { title, description, tab, image = '/images/cards/render/uss-iowa.png', footerSubscribe = true, skipTo } = Astro.props;
 // Menu: three groups. Retailers is left out on purpose: the game is not for sale yet (page stays reachable by URL).
 const groups: { label: string; links: [string, string, NonNullable<Props['tab']>][] }[] = [
   { label: 'Learn', links: [['/tin-cans-and-titans/play/', 'Play', 'play'], ['/tin-cans-and-titans/quickstart/', 'Quickstart', 'quickstart'], ['/tin-cans-and-titans/how-to-play/', 'How to play', 'how'], ['/tin-cans-and-titans/rules/', 'Rules', 'rules'], ['/tin-cans-and-titans/glossary/', 'Glossary', 'glossary']] },
@@ -37,6 +37,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={og} />
   </Fragment>
+  {skipTo && <a href={skipTo.href} class="skip-link">{skipTo.label}</a>}
   <Navigation />
   <main id="main" class="cards-main">
     <nav class="cards-tabs" aria-label="Card game">

@@ -97,11 +97,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const body = (req.body || {}) as Record<string, unknown>;
 
   // Bot traps: pretend it worked so the bot moves on, but store nothing.
-  // TEMPORARY: the game end-screen (PlayGame.tsx, source tct-play) does not send `elapsed` yet; until
-  // the game PR wires the shared helper, a missing timer is allowed for that source only.
   const elapsed = Number(body.elapsed);
-  const timerMissingOk = body.elapsed === undefined && body.source === 'tct-play';
-  if (body.hp || (!timerMissingOk && (!Number.isFinite(elapsed) || elapsed < MIN_FILL_MS))) return res.status(200).json({ ok: true });
+  if (body.hp || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) return res.status(200).json({ ok: true });
 
   const ip = String(req.headers?.['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   if (rateLimited(ip, Date.now())) return res.status(429).json({ error: 'Too many requests' });
