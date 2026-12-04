@@ -14,8 +14,11 @@ type Item = {
   rx: number; ry: number; tx: number; ty: number; base: { rot: number; y: number };
   foil: HTMLElement | null; drag?: { sx: number; sy: number; scale: number }; last: string; lastFoil: string;
 };
-export type FeelHooks = { bands: (d: Drag) => Band[]; drop: (d: Drag, b: Band) => boolean; highlight: (b: Band[] | null) => void };
-type Pending = { id: number; slot: HTMLElement; key: string; drag: Drag; x0: number; y0: number; lx: number; lt: number; touch: boolean; armed: boolean; bands: Band[]; timer: number };
+// targets/fire: aim mode. A ship that can fire right now does not travel when dragged: a curved brass arrow runs from it
+// to the pointer, and releasing on an enemy in range fires (releasing on a lit band still moves).
+export type FeelHooks = { bands: (d: Drag) => Band[]; drop: (d: Drag, b: Band) => boolean; highlight: (b: Band[] | null) => void;
+  targets?: (d: Drag) => string[]; fire?: (d: Drag, uid: string) => boolean };
+type Pending = { id: number; slot: HTMLElement; key: string; drag: Drag; x0: number; y0: number; lx: number; lt: number; touch: boolean; armed: boolean; bands: Band[]; targets: string[]; aim: boolean; timer: number };
 
 const LONG_PRESS = 220; // ms a finger rests on a card before it lifts (a quicker swipe scrolls the page)
 const center = (r: Rect) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
@@ -174,7 +177,7 @@ export class Feel {
     const drag = slot && toDrag(slot.dataset.feel ?? '');
     if (!slot || !drag) return;
     const touch = e.pointerType === 'touch';
-    this.pend = { id: e.pointerId, slot, key: slot.dataset.feel!, drag, x0: e.clientX, y0: e.clientY, lx: e.clientX, lt: e.timeStamp, touch, armed: false, bands: [], timer: 0 };
+    this.pend = { id: e.pointerId, slot, key: slot.dataset.feel!, drag, x0: e.clientX, y0: e.clientY, lx: e.clientX, lt: e.timeStamp, touch, armed: false, bands: [], targets: [], aim: false, timer: 0 };
     if (touch) this.pend.timer = window.setTimeout(() => this.arm(), LONG_PRESS);
   }
   private arm() {
@@ -182,9 +185,12 @@ export class Feel {
     const it = p && this.items.get(p.key);
     if (!p || !it) return;
     p.bands = this.hooks.bands(p.drag);
-    if (!p.bands.length) { this.cancel(); return; }
+    p.targets = p.drag.kind === 'ship' ? this.hooks.targets?.(p.drag) ?? [] : [];
+    if (!p.bands.length && !p.targets.length) { this.cancel(); return; }
     p.armed = true;
-    it.drag = { sx: it.ox.x, sy: it.oy.x, scale: this.reduced ? 1.04 : 1.12 };
+    p.aim = p.targets.length > 0;
+    it.drag = { sx: it.ox.x, sy: it.oy.x, scale: this.reduced ? 1.04 : p.aim ? 1.06 : 1.12 };
+    for (const t of p.targets) this.slotOf(`ship:${t}`)?.setAttribute('data-aim', '');
     p.slot.dataset.dragging = '';
     this.root.dataset.dragging = '';
     try { p.slot.setPointerCapture(p.id); } catch { /* pointer already gone */ }
@@ -205,8 +211,11 @@ export class Feel {
     const dt = Math.max(1, e.timeStamp - p.lt) / 1000;
     it.ox.v = it.ox.v * 0.6 + ((e.clientX - p.lx) / dt) * 0.4; // lean toward the direction of travel
     p.lx = e.clientX; p.lt = e.timeStamp;
-    it.ox.x = it.drag.sx + dx; it.oy.x = it.drag.sy + dy;
-    const over = this.bandAt(e.clientX, e.clientY);
+    const tgt = p.aim ? this.targetAt(p, e.clientX, e.clientY) : null;
+    if (p.aim) this.drawArrow(p, e.clientX, e.clientY, tgt);
+    else { it.ox.x = it.drag.sx + dx; it.oy.x = it.drag.sy + dy; }
+    for (const t of p.targets) { const el = this.slotOf(`ship:${t}`); if (el) { if (t === tgt) el.dataset.over = ''; else delete el.dataset.over; } }
+    const over = tgt ? null : this.bandAt(e.clientX, e.clientY);
     for (const b of this.root.querySelectorAll<HTMLElement>('.tct-band[data-band]')) {
       if (over !== null && Number(b.dataset.band) === over && p.bands.includes(over)) b.dataset.over = ''; else delete b.dataset.over;
     }
@@ -217,14 +226,15 @@ export class Feel {
     if (!p || e.pointerId !== p.id) return;
     if (!p.armed) { this.cancel(); return; }
     const it = this.items.get(p.key);
-    const band = drop ? this.bandAt(e.clientX, e.clientY) : null;
+    const tgt = drop && p.aim ? this.targetAt(p, e.clientX, e.clientY) : null;
+    const band = drop && !tgt ? this.bandAt(e.clientX, e.clientY) : null;
     this.cancel();
     this.swallow = true; // the click that follows this release is not a tap
     setTimeout(() => { this.swallow = false; }, 400);
     if (it) {
       it.drag = undefined;
       it.ox.v = 0;
-      const ok = band !== null && p.bands.includes(band) && this.hooks.drop(p.drag, band);
+      const ok = tgt ? !!this.hooks.fire?.(p.drag, tgt) : band !== null && p.bands.includes(band) && this.hooks.drop(p.drag, band);
       if (!ok && this.reduced) { it.ox = { x: 0, v: 0 }; it.oy = { x: 0, v: 0 }; } // no travel: straight home
     }
     this.kick();
@@ -238,9 +248,43 @@ export class Feel {
     delete p.slot.dataset.dragging;
     delete this.root.dataset.dragging;
     this.root.querySelectorAll<HTMLElement>('[data-over]').forEach((b) => delete b.dataset.over);
+    this.root.querySelectorAll<HTMLElement>('[data-aim]').forEach((b) => b.removeAttribute('data-aim'));
+    this.arrow?.remove(); this.arrow = null;
     this.hooks.highlight(null);
     const it = this.items.get(p.key);
     if (it) it.drag = undefined;
+  }
+  private arrow: SVGSVGElement | null = null;
+  private slotOf(key: string) { return this.root.querySelector<HTMLElement>(`[data-feel="${CSS.escape(key)}"]`); }
+  private targetAt(p: Pending, x: number, y: number): string | null {
+    for (const t of p.targets) {
+      const r = this.slotOf(`ship:${t}`)?.getBoundingClientRect();
+      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return t;
+    }
+    return null;
+  }
+  // The targeting arrow: a quadratic curve bowing away from the straight line, with a head, snapped to the target.
+  private drawArrow(p: Pending, x: number, y: number, tgt: string | null) {
+    const o = this.root.getBoundingClientRect();
+    const a = p.slot.getBoundingClientRect();
+    const t = tgt ? this.slotOf(`ship:${tgt}`)?.getBoundingClientRect() : undefined;
+    const x0 = a.left + a.width / 2 - o.left, y0 = a.top + a.height / 2 - o.top;
+    const x1 = (t ? t.left + t.width / 2 : x) - o.left, y1 = (t ? t.top + t.height / 2 : y) - o.top;
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, len = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const bow = this.reduced ? 0 : Math.min(80, len * 0.25);
+    const cx = mx + (-(y1 - y0) / len) * bow, cy = my + ((x1 - x0) / len) * bow;
+    const ang = Math.atan2(y1 - cy, x1 - cx);
+    const head = (d: number) => `${(x1 - 16 * Math.cos(ang + d)).toFixed(1)},${(y1 - 16 * Math.sin(ang + d)).toFixed(1)}`;
+    if (!this.arrow) {
+      const ns = 'http://www.w3.org/2000/svg';
+      this.arrow = document.createElementNS(ns, 'svg');
+      this.arrow.setAttribute('class', 'tct-arrow');
+      this.arrow.innerHTML = '<path class="tct-arrow-line"/><polygon class="tct-arrow-head"/>';
+      this.layer.appendChild(this.arrow);
+    }
+    this.arrow.dataset.lock = tgt ? '1' : '';
+    this.arrow.querySelector('path')!.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+    this.arrow.querySelector('polygon')!.setAttribute('points', `${x1.toFixed(1)},${y1.toFixed(1)} ${head(0.45)} ${head(-0.45)}`);
   }
   private bandAt(x: number, y: number): Band | null {
     for (const b of this.root.querySelectorAll<HTMLElement>('.tct-band[data-band]')) {

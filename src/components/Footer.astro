@@ -3,6 +3,8 @@ interface Props {
   /** Footer email form. Off on pages that already have their own signup form. */
   subscribe?: boolean;
 }
+import HoneypotField from './HoneypotField.astro';
+import ConsentNote from './ConsentNote.astro';
 const { subscribe = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
@@ -20,57 +22,48 @@ const year = new Date().getFullYear();
           class="footer-subscribe-input"
           id="subscribe-email"
         />
+        <HoneypotField />
         <button type="submit" class="footer-subscribe-btn" id="subscribe-btn">Subscribe</button>
       </form>
-      <p class="footer-subscribe-status" id="subscribe-status"></p>
+      <p class="footer-subscribe-status" id="subscribe-status" role="status"></p>
+      <ConsentNote />
     </div>}
     <p class="footer-copy">&copy; {year} Bravo Zulu</p>
   </div>
 </footer>
 
-{subscribe && <script is:inline>
-  var subForm = document.getElementById('subscribe-form');
-  var subBtn = document.getElementById('subscribe-btn');
-  var subStatus = document.getElementById('subscribe-status');
-  var subEmail = document.getElementById('subscribe-email');
+<script>
+  import { wireSubscribeForm } from '../scripts/subscribe-form';
+  const subForm = document.getElementById('subscribe-form') as HTMLFormElement | null;
+  const subStatus = document.getElementById('subscribe-status');
+  const subEmail = document.getElementById('subscribe-email') as HTMLInputElement | null;
 
-  subForm.addEventListener('submit', function(e) {
-    e.preventDefault();
-    var email = subEmail.value;
-    subBtn.disabled = true;
-    subBtn.textContent = '...';
-
-    var gtag = window.gtag || function(){};
-    gtag('event', 'subscribe', { email_domain: email.split('@')[1], location: 'footer' });
-
-    fetch('/api/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email, source: 'footer' })
-    }).then(function(r) {
-      if (r.ok) {
-        localStorage.setItem('bz-subscribed', email);
+  if (subForm && subStatus && subEmail) {
+    wireSubscribeForm(subForm, () => {
+      const email = subEmail.value.trim();
+      const gtag = (window as any).gtag || function () {};
+      gtag('event', 'subscribe', { email_domain: email.split('@')[1], location: 'footer' });
+      return { email, source: 'footer' };
+    }, (result) => {
+      if (result.ok) {
+        localStorage.setItem('bz-subscribed', '1');
         subForm.style.display = 'none';
-        subStatus.textContent = 'You\'re in. New stories straight to your inbox.';
+        subStatus.textContent = "You're in. New stories straight to your inbox.";
         subStatus.style.color = 'var(--text-primary)';
       } else {
-        throw new Error();
+        subStatus.textContent = result.message;
+        subStatus.style.color = '#ef4444';
       }
-    }).catch(function() {
-      subStatus.textContent = 'Something went wrong. Try again.';
-      subStatus.style.color = 'var(--text-primary)';
-      subBtn.disabled = false;
-      subBtn.textContent = 'Subscribe';
     });
-  });
 
-  // If already subscribed, show thank you
-  if (localStorage.getItem('bz-subscribed')) {
-    subForm.style.display = 'none';
-    subStatus.textContent = 'You\'re subscribed.';
-    subStatus.style.color = 'var(--text-muted)';
+    // If already subscribed, show thank you
+    if (localStorage.getItem('bz-subscribed')) {
+      subForm.style.display = 'none';
+      subStatus.textContent = "You're subscribed.";
+      subStatus.style.color = 'var(--text-muted)';
+    }
   }
-</script>}
+</script>
 
 <style>
   .footer {

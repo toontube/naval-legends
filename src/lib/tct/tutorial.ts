@@ -1,36 +1,66 @@
-// Phase 1: the scripted tutorial. Same engine as free play, fixed fleets and fixed dice, so every player sees the
-// same story and the tutorial cannot teach a rule the engine does not enforce.
-import { newGame, type Action, type State } from './engine.ts';
+// Onboarding v2: three short learn-by-doing missions on the same engine as free play. Missions 1 and 2 use fixed
+// fleets and fixed dice, so every player gets the same guaranteed win and the script cannot teach a rule the engine
+// does not enforce. Mission 3 is the full Quickstart battle against the Cadet bot, with hints only when idle.
+import { newGame, type Action, type Band, type Side, type State } from './engine.ts';
 import { QUICKSTART, type ShipDef } from './units.ts';
 
-// you: the one action the player must take (everything else is dimmed). admiral: actions played on Continue.
+// you: the one action the player must take (everything else is locked). admiral: actions played on Continue.
 export type Step = { line: string; you?: Action; admiral?: Action[] };
+export type MissionId = 1 | 2 | 3;
+export type Mission = {
+  id: MissionId; title: string; goal: string;
+  start: (defs: ShipDef[]) => State;
+  steps: Step[]; dice: number[];
+  intro?: string; // line shown when a free mission (3) starts
+  done: string;   // the celebrate line
+  free?: true;    // mission 3: real dice, the bot plays, hints when idle
+};
+
+// A ship already at sea when the mission opens (same shape the engine gives a played card, but arrived last turn).
+function atSea(s: State, id: string, side: Side, band: Band, hp?: number) {
+  s.hand[side].splice(s.hand[side].indexOf(id), 1);
+  const d = s.defs[id];
+  s.units.push({ uid: `u${s.nextId++}`, id, side, band, hp: hp ?? d.hp, playedTurn: 0, active: false, moved: false,
+    fired: [], torpedoed: false, mountsUsed: d.mounts.map(() => false), mountTurn: 0 });
+}
 const end: Action = { t: 'end' };
-// uids are handed out in play order: u1 Fletcher, u2 Yukikaze, u3 Prinz Eugen, u4 Belfast, u5 Bismarck, u6 Iowa.
-export const STEPS: Step[] = [
-  { line: 'intro' },
-  { line: 'resources', you: { t: 'play', id: 'uss-fletcher' } },
-  { line: 'no-activate', you: end },
-  { line: 'admiral-plays', admiral: [{ t: 'play', id: 'yukikaze' }, end] },
-  { line: 'activate', you: { t: 'activate', uid: 'u1' } },
-  { line: 'move', you: { t: 'move', uid: 'u1', to: 2 } },
-  { line: 'fire', you: { t: 'fire', uid: 'u1', weapon: 'main', target: 'u2' } },
-  { line: 'torpedo', you: { t: 'torp', uid: 'u1', mount: 0 } },
-  { line: 'end-unspent', you: end },
-  { line: 'admiral-shoots', admiral: [{ t: 'play', id: 'prinz-eugen' }, { t: 'activate', uid: 'u2' }, { t: 'fire', uid: 'u2', weapon: 'main', target: 'u1' }, end] },
-  { line: 'activate-2', you: { t: 'activate', uid: 'u1' } },
-  { line: 'sink', you: { t: 'fire', uid: 'u1', weapon: 'main', target: 'u2' } },
-  { line: 'play-belfast', you: { t: 'play', id: 'hms-belfast' } },
-  { line: 'hold-threat', you: end },
-  { line: 'admiral-bismarck', admiral: [{ t: 'play', id: 'bismarck' }, end] },
-  { line: 'play-iowa', you: { t: 'play', id: 'uss-iowa' } },
-  { line: 'activate-belfast', you: { t: 'activate', uid: 'u4' } },
-  { line: 'pen-arm', you: { t: 'fire', uid: 'u4', weapon: 'main', target: 'u3' } },
-  { line: 'end-tutorial' },
+const duel = (defs: ShipDef[]) => newGame(defs, { A: ['uss-fletcher'], B: ['yukikaze'] }, {});
+
+export const MISSIONS: Mission[] = [
+  {
+    id: 1, title: 'Deploy and fire', goal: 'Sink the crippled Yukikaze',
+    // Yukikaze (u1) waits in the enemy Long with 1 health. Fletcher is in your hand; she becomes u2.
+    start: (defs) => { const s = duel(defs); atSea(s, 'yukikaze', 'B', 3, 1); return s; },
+    steps: [
+      { line: 'm1-intro' },
+      { line: 'm1-play', you: { t: 'play', id: 'uss-fletcher' } },
+      { line: 'm1-wait', you: end },
+      { line: 'm1-admiral', admiral: [end] },
+      { line: 'm1-activate', you: { t: 'activate', uid: 'u2' } },
+      { line: 'm1-fire', you: { t: 'fire', uid: 'u2', weapon: 'main', target: 'u1' } },
+    ],
+    dice: [5], // Fletcher's shot hits
+    done: 'm1-done',
+  },
+  {
+    id: 2, title: 'Close the range', goal: 'Torpedo Yukikaze',
+    // Yukikaze (u1) at full health in the enemy Long; Fletcher (u2) already at sea in your Long.
+    start: (defs) => { const s = duel(defs); atSea(s, 'yukikaze', 'B', 3); atSea(s, 'uss-fletcher', 'A', 0); return s; },
+    steps: [
+      { line: 'm2-activate', you: { t: 'activate', uid: 'u2' } },
+      { line: 'm2-move', you: { t: 'move', uid: 'u2', to: 2 } },
+      { line: 'm2-torp', you: { t: 'torp', uid: 'u2', mount: 0 } },
+    ],
+    dice: [2, 3], // the first torpedo is not dodged (needs 4+), and its damage die rolls 3: Yukikaze sinks
+    done: 'm2-done',
+  },
+  {
+    id: 3, title: 'Win the battle', goal: 'Sink every enemy ship, or hold their Long',
+    start: (defs) => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A' }),
+    steps: [], dice: [], intro: 'm3-intro', done: 'm3-done', free: true,
+  },
 ];
-// Dice faces in the order the story rolls them: Fletcher hits (5); torpedoes: dodged (5), hit (2) for 1 damage (1),
-// dodged (6); Yukikaze hits Fletcher (4); Fletcher sinks Yukikaze (6); Belfast hits Prinz Eugen (5).
-export const DICE = [5, 5, 2, 1, 6, 4, 6, 5];
-export const tutorialStart = (defs: ShipDef[]): State => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, {});
-// Starts on turn 1 with STARTING_RESOURCES (3): the same 3, 4, 5 ... resources the script was written for when it began on turn 3.
+export const mission = (id: MissionId) => MISSIONS[id - 1];
 export const sameAction = (a: Action, b: Action) => JSON.stringify(a) === JSON.stringify(b);
+/** Seconds without input before mission 3 offers a hint. */
+export const IDLE_HINT_MS = 6000;
