@@ -18,6 +18,9 @@ const rows = SHIPS.map((s) => ({
     Torpedoes: [tubes(s.torp), torpedoes(s.torp)],
   } as Record<string, [number, string]>,
 }));
+// Shown before any script runs, so a plain visit has no layout shift (the page used to SSR every column hidden
+// and reveal two from a deferred module script, which shifted the page when the script ran after first paint).
+const DEFAULT = ['bismarck', 'uss-iowa'].filter((id) => rows.some((r) => r.id === id));
 const max = Object.fromEntries(Object.keys(rows[0].stats).map((k) => [k, Math.max(...rows.map((r) => r.stats[k][0]))]));
 ---
 <CardsLayout title="Compare ships" description="Set two or three TIN CANS & TITANS ships side by side." tab="compare">
@@ -27,13 +30,13 @@ const max = Object.fromEntries(Object.keys(rows[0].stats).map((k) => [k, Math.ma
     {[0, 1, 2].map((i) => (
       <select aria-label={`Ship ${i + 1}`} data-slot={i}>
         {i === 2 && <option value="">(none)</option>}
-        {SHIPS.map((s) => <option value={s.id}>{s.name}</option>)}
+        {SHIPS.map((s) => <option value={s.id} selected={DEFAULT[i] === s.id}>{s.name}</option>)}
       </select>
     ))}
   </div>
-  <div class="cmp" id="cmp">
+  <div class="cmp" id="cmp" data-n={DEFAULT.length}>
     {rows.map((r) => (
-      <section class="cmp-col" data-id={r.id} hidden>
+      <section class="cmp-col" data-id={r.id} hidden={!DEFAULT.includes(r.id)} style={DEFAULT.includes(r.id) ? `order:${DEFAULT.indexOf(r.id)}` : undefined}>
         <a href={`/tin-cans-and-titans/${r.id}/`} class="cmp-card"><picture><source type="image/webp" srcset={`/images/cards/render/sm/${r.id}.webp`} /><img src={`/images/cards/render/${r.id}.png`} alt={`${r.name} card`} width="744" height="1039" loading="lazy" /></picture></a>
         <h2>{r.name}</h2>
         <p class="count">{r.fac} · {r.cls}</p>

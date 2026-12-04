@@ -58,8 +58,6 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 .tct-band.cue{box-shadow:inset 0 0 0 3px var(--tct-brass),inset 0 0 28px rgba(201,164,92,.35)}
 .tct-reach-tag{color:var(--text-primary);text-transform:none;letter-spacing:0}
 .tct-units{display:flex;gap:8px;align-items:center;justify-content:center;height:100%}
-.tct-result{position:absolute;left:50%;top:calc(var(--tct-band) * 2 + 2px);transform:translate(-50%,-50%);margin:0;max-width:90%;padding:3px 10px;border-radius:6px;font-size:.82rem;background:rgba(5,8,12,.78);color:#fff;pointer-events:none;z-index:5;text-align:center}
-.tct-result:empty{display:none}
 
 /* A ship on the board: the card art fills the slot; name, status and a health gem sit on top of it */
 .tct-unit{position:relative;flex:0 1 var(--tct-unit-w);min-width:0;height:var(--tct-unit-h)}
@@ -81,11 +79,6 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 [data-aim]>.tct-vis .tct-face{border:2px dashed var(--tct-brass)}
 [data-aim][data-over]>.tct-vis .tct-face{box-shadow:0 0 0 4px var(--tct-enemy),0 0 24px rgba(239,68,68,.6)}
 .tct-salvo{display:inline-block;align-self:center}
-.tct-salvo .tct-face{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;padding:4px 8px;border-radius:12px;border:1px dashed var(--text-muted);background:var(--bg-card)}.tct-salvo.enemy .tct-face{border-color:var(--tct-enemy)}
-.tct-wake{position:relative;display:inline-block;width:8px;height:22px;border-radius:4px;overflow:hidden;background:linear-gradient(180deg,#374151 0 30%,rgba(219,234,254,.75) 31%,rgba(219,234,254,0))}
-.tct-salvo.enemy .tct-wake{transform:rotate(180deg)}
-.tct-wake::after{content:'';position:absolute;left:0;right:0;top:30%;height:6px;background:rgba(255,255,255,.9);animation:tct-wake 1s linear infinite}
-@keyframes tct-wake{from{transform:translateY(-6px);opacity:1}to{transform:translateY(16px);opacity:0}}
 /* Targeting arrow (feel.ts aim mode) */
 .tct-arrow{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:8}
 .tct-arrow-line{fill:none;stroke:var(--tct-brass);stroke-width:7;stroke-linecap:round;stroke-dasharray:2 12;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:tct-march .5s linear infinite}
@@ -233,7 +226,7 @@ html.tct-lock,html.tct-lock body{overflow:hidden;overscroll-behavior:none}
 
 @media(prefers-reduced-motion:reduce){
   .pulse{animation:none;box-shadow:0 0 0 3px var(--accent)}.tct-hp i{transition:none}
-  .tct-board::before,.tct-wake::after,.tct-foil::before,[data-sway]>.tct-vis,.tct-unit.sel .tct-face,.tct-win h2,.tct-unit-btn:hover .tct-face,.tct-unit.cue .tct-face,.tct-card.cue .tct-face,.tct-endturn.glow,.tct-arrow-line{animation:none!important}
+  .tct-board::before,.tct-foil::before,[data-sway]>.tct-vis,.tct-unit.sel .tct-face,.tct-win h2,.tct-unit-btn:hover .tct-face,.tct-unit.cue .tct-face,.tct-card.cue .tct-face,.tct-endturn.glow,.tct-arrow-line{animation:none!important}
   .tct-card .tct-face{transition:none}
   .tct-unit.sel .tct-face{transform:none}
   .tct-flags{display:none}
@@ -379,7 +372,6 @@ svg.tct-avatar{background:none;border-radius:50%}
 /* The torpedo chip has its own slot (layout.ts salvoH) under the column's cards, so it never sits on a card. */
 .tct-table[data-layout=cols] .tct-salvo{flex:none;height:26px;align-self:center}.tct-table[data-layout=cols] .tct-salvo .tct-face{height:26px;box-sizing:border-box;white-space:nowrap}
 .tct-table[data-layout=cols] .tct-unit:last-child{flex-shrink:0}
-.tct-table[data-layout=cols] .tct-result{top:50%}
 .tct-table[data-stats=beside] .tct-ustats{flex:0 0 96px;width:96px;align-self:flex-start;justify-content:flex-start;padding:6px 8px}
 /* ===== end UX pass 4 ===== */
 
@@ -415,5 +407,83 @@ svg.tct-avatar{background:none;border-radius:50%}
 .tct-mid,.tct-board,.tct-band,.tct-table .tct-band{overflow:clip}
 .tct-tile small{display:flex;justify-content:space-between;gap:4px}
 /* The turn/result line never blocks a tap on the ship under it; on phones it is one compact line-height. */
-.tct-result{pointer-events:none}
-.tct-table[data-compact] .tct-result{font-size:12px;line-height:1.3;max-width:78%;padding:2px 8px;background:rgba(5,8,12,.82)}
+
+/* --- Dispatch strip: a typed signal slip sharing the top bar slot with the speech bubble (never over the board) --- */
+.tct-say:empty{display:none}
+.tct-dispatch{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:40px}
+.tct-dispatch[data-covered]{flex:none}
+.tct-dispatch[data-covered] .tct-dl-strip{display:none}
+.tct-dl-strip{position:relative;flex:1;min-width:0;height:100%;overflow:hidden;background:#f5efe0 repeating-linear-gradient(180deg,transparent 0 5px,rgba(15,39,66,.06) 5px 6px);border-top:1px solid var(--tct-brass);border-bottom:1px solid var(--tct-brass);border-left:3px solid #9aa7b8;color:#0f2742;font:600 .8rem/1 ui-monospace,"Courier Prime",SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.tct-dl-strip[data-side=own]{border-left-color:#1e3a8a}.tct-dl-strip[data-side=enemy]{border-left-color:#9a3412}
+.tct-dl{position:absolute;inset:0;margin:0;display:flex;align-items:center;gap:8px;padding:0 8px;white-space:nowrap}
+.tct-dl-icon{flex:none;width:20px;height:20px}
+.tct-dl[data-side=own] .tct-dl-icon{color:#1e3a8a}.tct-dl[data-side=enemy] .tct-dl-icon{color:#9a3412}
+.tct-dl-text{position:relative;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tct-dl .ship{font-weight:800;font-variant:small-caps;color:var(--tct-brass-d);text-transform:none;letter-spacing:.06em}
+.tct-dl-t{flex:none;color:#5b6b80;font-size:.7rem}
+.tct-dl-cover{position:absolute;inset:0;background:#f5efe0;transform:translateX(101%);pointer-events:none}
+.tct-dl.in{animation:tct-dl-in 160ms ease-out both}
+.tct-dl.out{animation:tct-dl-out 140ms ease-in both}
+.tct-dl.big .tct-dl-cover,.tct-dl.sunk .tct-dl-cover,.tct-banner-t .tct-dl-cover{animation:tct-type var(--type,300ms) steps(var(--n,20)) both}
+.tct-dl.big .tct-dl-icon,.tct-dl.sunk .tct-dl-icon{animation:tct-flash 180ms ease-out both}
+.tct-dl-strip[data-tier=sunk]{animation:tct-thump 420ms cubic-bezier(.3,1.6,.5,1) both}
+.tct-stamp{flex:none;padding:1px 6px;border:2px solid #9a3412;border-radius:3px;color:#9a3412;opacity:.6;font:900 .75rem ui-monospace,monospace;letter-spacing:.1em;transform:rotate(-6deg);animation:tct-stamp 220ms cubic-bezier(.3,1.5,.5,1) 120ms both}
+@keyframes tct-dl-in{from{opacity:0}to{opacity:1}}
+@keyframes tct-dl-out{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-100%)}}
+@keyframes tct-type{from{transform:translateX(0)}to{transform:translateX(101%)}}
+@keyframes tct-flash{from{opacity:.4}to{opacity:1}}
+@keyframes tct-thump{0%{transform:translateY(0)}35%{transform:translateY(2px)}100%{transform:translateY(0)}}
+@keyframes tct-stamp{from{opacity:0;transform:rotate(-6deg) scale(1.8)}to{opacity:.6;transform:rotate(-6deg) scale(1)}}
+.tct-log-btn{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;min-width:44px;padding:0 8px;border-radius:6px;border:1px solid var(--tct-brass);background:transparent;color:inherit;font:600 .75rem var(--font-ui);cursor:pointer}
+.tct-log-btn:disabled{opacity:.45;cursor:default}
+.tct-log-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:min(420px,92vw);max-height:40vh;overflow:auto;padding:8px 10px 10px;border:1px solid var(--tct-brass);border-radius:8px;background:#f5efe0;color:#0f2742;box-shadow:0 10px 28px rgba(0,0,0,.5);font:600 .78rem/1.35 ui-monospace,"Courier Prime",Menlo,monospace}
+.tct-log-pop h3{margin:6px 0 2px;font:700 .68rem var(--font-ui);text-transform:uppercase;letter-spacing:.08em;color:#5b6b80}
+.tct-log-pop ol{list-style:none;margin:0;padding:0}
+.tct-log-pop li{display:flex;gap:6px;align-items:flex-start;padding:3px 0 3px 6px;border-left:3px solid #1e3a8a}
+.tct-log-pop li[data-side=enemy]{border-left-color:#9a3412}
+.tct-log-pop li .tct-dl-icon{width:16px;height:16px}
+.tct-log-pop .tct-btn{margin-top:8px;color:#0f2742}
+/* Narrow phones: the Log button is not at the screen edge, so pin the popover to the viewport instead of the button. */
+@media (max-width:520px){.tct-log-pop{position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;top:calc(env(safe-area-inset-top) + var(--tct-top,56px) + 4px)}}
+.tct-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tct-table[data-compact] .tct-dispatch{height:24px}
+.tct-table[data-compact] .tct-dl-strip{font-size:.66rem}
+.tct-table[data-compact] .tct-dl{gap:5px;padding:0 5px}
+.tct-table[data-compact] .tct-dl-icon{width:16px;height:16px}
+.tct-table[data-compact] .tct-dl-t,.tct-table[data-compact] .tct-stamp{display:none}
+.tct-table[data-compact] .tct-log-btn{min-height:24px;min-width:24px;padding:0 4px;font-size:0;gap:0}
+
+/* --- Turn change banner: the only temporary overlay, 900ms, no input --- */
+.tct-banner{position:absolute;left:0;right:0;top:50%;height:56px;margin-top:-28px;z-index:6;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none;background:#0f2742;border-top:2px solid var(--tct-brass);border-bottom:2px solid var(--tct-brass);color:#f5efe0;font:700 1.15rem ui-monospace,"Courier Prime",Menlo,monospace;text-transform:uppercase;letter-spacing:.12em;animation:tct-banner 900ms both}
+.tct-banner[data-side=enemy]{background:#3a1408}
+.tct-banner small{font-size:.7rem;color:var(--tct-brass);letter-spacing:.1em}
+.tct-banner-flags{color:var(--tct-brass);animation:tct-flags 380ms cubic-bezier(.3,1.6,.5,1) 80ms both}
+.tct-banner-flags .tct-dl-icon{width:28px;height:28px}
+.tct-banner-t{position:relative;overflow:hidden}
+.tct-banner-t .tct-dl-cover{background:#0f2742;--type:220ms}.tct-banner[data-side=enemy] .tct-banner-t .tct-dl-cover{background:#3a1408}
+@keyframes tct-banner{0%{transform:scaleY(0);opacity:0}9%{transform:scaleY(1);opacity:1}82%{transform:scaleY(1);opacity:1}100%{transform:scaleY(0);opacity:0}}
+@keyframes tct-flags{from{transform:rotate(-30deg)}to{transform:rotate(0)}}
+
+/* --- Torpedo in the water: fish and a flowing wake on a dark sea chip --- */
+.tct-salvo .tct-torp{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:4px;width:112px;height:28px;border-radius:6px;border:1px solid var(--tct-brass);background:#0c2238;color:#e6edf6;overflow:hidden}
+.tct-salvo.enemy .tct-torp{color:#e8825a}
+.tct-salvo.enemy .tct-fish{transform:scaleX(-1)}
+.tct-salvo .tct-torp::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.28) 10px 11px,transparent 11px 14px,rgba(255,255,255,.18) 14px 15px,transparent 15px 26px);background-size:26px 100%;-webkit-mask:linear-gradient(180deg,transparent 30%,#000 45% 55%,transparent 70%);mask:linear-gradient(180deg,transparent 30%,#000 45% 55%,transparent 70%);animation:tct-wakeflow 1.2s linear infinite}
+.tct-salvo.enemy .tct-torp::before{animation-direction:reverse}
+.tct-fish,.tct-torp-n{position:relative}
+.tct-torp-n{font:700 .7rem var(--font-ui)}
+@keyframes tct-wakeflow{from{background-position:0 0}to{background-position:-26px 0}}
+.tct-table[data-compact] .tct-salvo .tct-torp{width:88px;height:22px}
+.tct-table[data-compact] .tct-fish{width:17px;height:6px}
+
+@media(prefers-reduced-motion:reduce){
+  .tct-dl.in{animation:tct-dl-in 120ms ease-out both}
+  .tct-dl.out{animation:tct-dl-out-calm 120ms ease-out both}
+  .tct-dl-cover{display:none}
+  .tct-dl.big .tct-dl-icon,.tct-dl.sunk .tct-dl-icon,.tct-dl-strip[data-tier=sunk],.tct-stamp,.tct-banner-flags{animation:none}
+  .tct-banner{animation:tct-banner-calm 900ms both}
+  .tct-salvo .tct-torp::before{animation:none}
+}
+@keyframes tct-dl-out-calm{from{opacity:1}to{opacity:0}}
+@keyframes tct-banner-calm{0%{opacity:0}13%{opacity:1}87%{opacity:1}100%{opacity:0}}
+.tct-dl-text{display:block;white-space:nowrap}.tct-dl .ship{display:inline}

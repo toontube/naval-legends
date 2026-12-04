@@ -1,5 +1,7 @@
 // Plain-language text for actions and events, shared by the UI log and the action buttons.
 import { legal, type Action, type GameEvent, type State } from './engine.ts';
+import { BIG_HIT } from './feel.ts';
+import type { DispatchLine } from './dispatch.ts';
 export const BAND_NAME = ['your Long', 'your Short', 'enemy Short', 'enemy Long'] as const;
 const nm = (s: State, uid: string) => {
   const u = s.units.find((x) => x.uid === uid);
@@ -45,4 +47,31 @@ export function turnHint(s: State): { text: string; endTurn: boolean } {
   if (acts.some((a) => a.t === 'activate')) return { text: 'Select one of your ships to act with it.', endTurn: false };
   if (acts.some((a) => a.t === 'play')) return { text: 'Play a ship from your hand.', endTurn: false };
   return { text: 'Not enough resources. End your turn to gain more.', endTurn: true };
+}
+
+// One Dispatch strip line per event (see lib/tct/dispatch.ts). `before` names ships that have already sunk.
+export function dispatchLine(before: State, after: State, e: GameEvent, you: 'A' | 'B', opp: string): DispatchLine | null {
+  const n = (uid: string) => ({ ship: nm(before, uid) !== 'the ship' ? nm(before, uid) : nm(after, uid) });
+  const sideOf = (uid: string) => (before.units.find((u) => u.uid === uid) ?? after.units.find((u) => u.uid === uid))?.side;
+  const rel = (side: 'A' | 'B' | undefined): 'own' | 'enemy' => (side === you ? 'own' : 'enemy');
+  const foe = (side: 'A' | 'B' | undefined) => rel(side === 'A' ? 'B' : side === 'B' ? 'A' : undefined);
+  const turn = after.turn;
+  const L = (icon: DispatchLine['icon'], side: DispatchLine['side'], parts: DispatchLine['parts'], tier: DispatchLine['tier'] = 'small', cue: DispatchLine['cue'] = null): DispatchLine =>
+    ({ icon, tier, side, parts, turn, cue });
+  switch (e.e) {
+    case 'hit': return L('hit', rel(sideOf(e.uid)), [n(e.uid), ' hits ', n(e.target), `  -${e.dmg}`], e.dmg >= BIG_HIT ? 'big' : 'small', 'shot');
+    case 'miss': return L('miss', rel(sideOf(e.uid)), [n(e.uid), ' misses ', n(e.target), ` (rolled ${e.roll}, needed ${e.need})`], 'small', 'shot');
+    case 'launched': return L('launched', rel(sideOf(e.uid)), [n(e.uid), ` launches ${e.count} torpedo${e.count > 1 ? 'es' : ''}`]);
+    case 'torpHit': return L('torpHit', foe(sideOf(e.target)), ['Torpedo hits ', n(e.target), `  -${e.dmg}`], e.dmg >= BIG_HIT ? 'big' : 'small', 'torp');
+    case 'evaded': return L('evaded', rel(sideOf(e.target)), [n(e.target), ` evades torpedo (rolled ${e.roll}, needed ${e.need})`], 'small', 'torp');
+    case 'sunk': return { ...L('sunk', foe(sideOf(e.uid)), [n(e.uid), ' sunk. Stop.'], 'sunk', 'sink'), assertive: `${n(e.uid).ship} sunk.` };
+    case 'turn': return e.side === you
+      ? { ...L('turn', 'own', [`Your watch. ${e.resources} resources`], 'small', 'turn'), assertive: `Your turn, ${e.resources} resources.` }
+      : L('turn', 'enemy', [`${opp}'s watch. ${e.resources} resources`], 'small', 'turn');
+    case 'played': return L('played', rel(e.side), [n(e.uid), ' joins the line']);
+    case 'moved': return L('move', rel(sideOf(e.uid)), [n(e.uid), ` moves to ${BAND_NAME[you === 'A' ? e.to : 3 - e.to]}`]);
+    case 'holding': return L('hold', rel(e.side), [`${e.side === you ? 'You hold' : `${opp} holds`} the enemy Long (${e.count} of 2)`]);
+    case 'win': return L('win', rel(e.side), [e.side === you ? 'You win the battle' : `${opp} wins the battle`], 'big');
+    default: return null;
+  }
 }

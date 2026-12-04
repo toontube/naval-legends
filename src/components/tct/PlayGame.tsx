@@ -7,13 +7,15 @@ import { apply, legal, newGame, resourcesFor, type Action, type GameEvent, type 
 import { botAction, type Level } from '../../lib/tct/bot';
 import { MISSIONS, mission, sameAction, IDLE_HINT_MS, type MissionId } from '../../lib/tct/tutorial';
 import { QUICKSTART, type Faction, type ShipDef } from '../../lib/tct/units';
-import { actionLabel, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
+import { actionLabel, dispatchLine, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
+import type { DispatchLine } from '../../lib/tct/dispatch';
+import { Dispatch, TurnBanner, type DispatchBus } from './Dispatch';
 import { track } from '../../lib/tct/track';
 import { reachOf } from '../../lib/tct/ui';
 import { dropBands, dropPlan, flagships, handCurve, swayDelay, type Drag } from '../../lib/tct/feel';
 import { unitStats } from '../../lib/tct/ui';
 import { fitRow, hoverInspects, inspectSide, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
-import { Feel } from './feel';
+import { Feel, type Cue } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
 import { Portrait, PlayerBadge } from './PersonaBadge';
 import { parseSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
@@ -74,7 +76,12 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
   const lock = useRef(false);
   const gen = useRef(0);
   const [error, setError] = useState<string | null>(null);
-  const [fx, setFx] = useState<{ text: string[]; side?: 'A' | 'B' }>({ text: [] });
+  // Dispatch lines wait in `feed` until the combat beat they describe hits (wait: that beat's kind), then post in order.
+  const bus = useRef<DispatchBus | null>(null);
+  const feed = useRef<{ line: DispatchLine; wait: Cue['kind'] | null }[]>([]);
+  const [banner, setBanner] = useState<{ side: 'own' | 'enemy'; turn: number } | null>(null);
+  const pump = useCallback(() => { const f = feed.current; while (f.length && f[0].wait === null) bus.current?.post(f.shift()!.line); }, []);
+  const resetDispatch = () => { feed.current = []; bus.current?.reset(); setBanner(null); };
   const root = useRef<HTMLDivElement>(null);
   const fxLayer = useRef<HTMLDivElement>(null);
   const feel = useRef<Feel | null>(null);
@@ -126,6 +133,14 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       });
     }
     feel.current.fast = speed === 'fast';
+    feel.current.onBeat = (cue, phase) => {
+      if (cue.kind === 'turn') setBanner(phase === 'start' ? { side: cue.side === 'A' ? 'own' : 'enemy', turn: gameRef.current?.turn ?? 0 } : null);
+      if (phase !== 'impact') return;
+      const it = feed.current.find((x) => x.wait === cue.kind);
+      if (it) it.wait = null;
+      pump();
+    };
+    feel.current.onSkip = () => bus.current?.flush();
     feel.current.sync();
   });
   useEffect(() => () => { feel.current?.destroy(); feel.current = null; }, []);
@@ -177,9 +192,15 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
       return null;
     }
     const text = r.events.map((e: GameEvent) => eventText(s, r.state, e, 'A', who.Name)).filter(Boolean) as string[];
-    feel.current?.capture(r.events);
+    const f = feel.current;
+    f?.capture(r.events);
+    const lines = r.events.map((e) => dispatchLine(s, r.state, e, 'A', who.Name)).filter((l): l is DispatchLine => !!l);
+    const items = lines.map((line) => ({ line, wait: f ? line.cue : null }));
+    feed.current.push(...items);
+    pump();
+    // Safety net: once this action's beats are done, nothing of it waits any longer.
+    if (f && items.some((x) => x.wait)) f.idle().then(() => { items.forEach((x) => { x.wait = null; }); pump(); });
     setKills((k) => tally(k, r.events, unitsBefore(s)));
-    setFx((f) => ({ side: s.active, text: f.side === s.active ? [...f.text, ...text].slice(-2) : text.length ? text : f.text }));
     if (text.length) setLog((l) => [...[...text].reverse(), ...l].slice(0, 30));
     if (r.events.some((e) => e.e === 'turn' && e.side === 'A')) wantFocus.current = true;
     if (a.t === 'activate') setSel(a.uid);
@@ -196,7 +217,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gameRef.current = r.state;
     setGame(r.state);
     return r.state;
-  }, [rng, who, lines, say]);
+  }, [rng, who, lines, say, pump]);
 
   const cur = scripted ? m!.steps[step] : undefined;
   const acts = useMemo(() => (game && game.active === 'A' && !busy ? legal(game) : []), [game, busy]);
@@ -210,7 +231,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null); setCelebrate(null); setInspect(null);
     dice.current = 0; ended.current = false; if (id === 1) started.current = Date.now();
     try { localStorage.removeItem(KEY); } catch { /* ignore */ } // a reload mid mission returns to the menu
-    setMid(id); setStep(0); setLog([]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setFx({ text: [] }); setBubble(null);
+    setMid(id); setStep(0); setLog([]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); resetDispatch(); setBubble(null);
     setGame(ms.start(defs));
     if (ms.free) { setLevel('cadet'); setMode('free'); say(ms.intro!); } else setMode('mission');
     navigated.current = true; wantFocus.current = true;
@@ -231,7 +252,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
     setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
-    setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); setFx({ text: [] });
+    setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); resetDispatch();
     navigated.current = true; wantFocus.current = true;
   }
   function runPlan(plan: Action[]) {
@@ -408,6 +429,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
               disabled={busy} onClick={cur.admiral ? runAdmiralScript : nextStep}>{busy ? `${who.Name} is playing...` : 'Continue'}</button>}
           </>}
         </div>
+        <Dispatch bus={bus} fast={speed === 'fast'} covered={!!shown} />
         <div className="tct-meta">
           {mLabel && <span className="tct-mission">{mLabel}</span>}
           <span>Turn {game.turn}</span>
@@ -441,14 +463,14 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
                   ))}
                   {game.salvos.filter((v) => v.band === b).map((v) => (
                     <span key={v.id} className={`tct-salvo ${v.side === 'A' ? 'own' : 'enemy'}`} data-feel={`salvo:${v.id}`} data-sway="" style={{ '--sway': `${swayDelay(v.id)}s` } as React.CSSProperties}>
-                      <span className="tct-vis"><span className="tct-face"><i className="tct-wake" aria-hidden="true" />{v.side === 'A' ? 'Your' : 'Enemy'} torpedoes x{v.count}</span></span>
+                      <span className="tct-vis"><TorpedoToken side={v.side === 'A' ? 'own' : 'enemy'} count={v.count} /></span>
                     </span>
                   ))}
                 </div>
               </section>
             );
           })}
-          <p className="tct-result" aria-live="polite">{fx.text.join(' ')}</p>
+          {banner && <TurnBanner side={banner.side} turn={banner.turn} />}
         </div>
 
         <aside className="tct-rail" aria-label="Orders">
@@ -680,4 +702,18 @@ function revealInHand(el: HTMLElement | null) {
 
 function tutorialDone(): boolean {
   try { return localStorage.getItem(TUT_DONE_KEY) === '1'; } catch { return false; }
+}
+
+// A torpedo salvo in the water: 1 to 3 fish (then "x4" and up) with a wake flowing past, pointing at the target side.
+function TorpedoToken({ side, count }: { side: 'own' | 'enemy'; count: number }) {
+  const who = side === 'own' ? 'Your' : 'Enemy';
+  const label = `${who} torpedoes, ${count}, closing`;
+  return (
+    <span className="tct-face tct-torp" role="img" aria-label={label} title={`${count} ${side === 'own' ? 'of your' : 'enemy'} torpedo${count > 1 ? 'es' : ''}. Hits next turn unless the target evades.`}>
+      {Array.from({ length: Math.min(3, count) }, (_, i) => (
+        <svg key={i} className="tct-fish" viewBox="0 0 22 8" width="22" height="8" aria-hidden="true"><path d="M1 4h15l4-2.5v5L16 4M2.5 2h13a2 2 0 0 1 0 4h-13a1.5 1.5 0 0 1 0-4z" fill="currentColor" stroke="currentColor" strokeWidth=".6" strokeLinejoin="round" /></svg>
+      ))}
+      {count > 3 && <b className="tct-torp-n" aria-hidden="true">x{count}</b>}
+    </span>
+  );
 }
