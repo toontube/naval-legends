@@ -1,0 +1,8 @@
+---
+// Roll link text (after designbookmark.com "Roll Links"): each letter is a small drum with the letter on it twice.
+// On hover or keyboard focus of the parent link the drums turn one after another, left to right.
+// Screen readers get the word once from .sr-only; the drums are aria-hidden. CSS only, see .roll in global.css.
+interface Props { text: string }
+const { text } = Astro.props;
+---
+<span class="roll"><span class="sr-only">{text}</span><span class="roll-v" aria-hidden="true">{[...text].map((ch, i) => <span class="roll-ch" style={`--i:${i}`}><span>{ch}</span><span>{ch}</span></span>)}</span></span>

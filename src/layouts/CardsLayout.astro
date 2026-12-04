@@ -5,6 +5,7 @@
 // and a saved light choice from the rest of the site is ignored on these pages (not overwritten).
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
+import RollText from '../components/RollText.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/ttt.css';
 interface Props { title: string; description: string; tab?: 'cards' | 'special' | 'fleet' | 'quickstart' | 'how' | 'rules' | 'pnp' | 'glossary' | 'faq' | 'compare' | 'stats' | 'retailers'; image?: string; footerSubscribe?: boolean }
@@ -42,7 +43,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       {groups.map((g) => (
         <div class="tab-grp" role="group" aria-label={g.label}>
           <span class="tab-lbl" aria-hidden="true">{g.label}</span>
-          {g.links.map(([href, text, key]) => <a href={href} class:list={{ on: tab === key }} aria-current={tab === key ? 'page' : undefined}>{text}</a>)}
+          {g.links.map(([href, text, key]) => <a href={href} class:list={{ on: tab === key }} aria-current={tab === key ? 'page' : undefined}><RollText text={text} /></a>)}
         </div>
       ))}
     </nav>
@@ -84,10 +85,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .ship{display:grid;gap:20px}
 /* Card hover tilt + glare (transitions-dev 19). JS in src/scripts/tilt.ts; mouse only. */
 .t-tilt{display:block;position:relative}
-.t-tilt-card{position:relative;display:block;border-radius:inherit;transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(var(--tilt-ry,0deg));transform-style:preserve-3d;transition:transform var(--tilt-return) var(--tilt-return-ease);will-change:transform}
-.t-tilt-card.is-tilting{transition:transform var(--tilt-follow) var(--tilt-follow-ease)}
-.t-tilt-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;mix-blend-mode:screen;transform:translateZ(1px);transition:opacity var(--tilt-glare-fade) var(--tilt-glare-ease);background:radial-gradient(circle 95px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.48),rgba(255,255,255,.06) 52%,rgba(255,255,255,0) 84%),radial-gradient(circle 200px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.22),rgba(255,255,255,.04) 58%,rgba(255,255,255,0) 78%)}
-.t-tilt.is-hover .t-tilt-glare{opacity:var(--tilt-glare-opacity)}
+/* Lean and return run on springs in src/scripts/tilt.ts, so no CSS transition on the transform here. */
+.t-tilt-card{position:relative;display:block;border-radius:inherit;transform:perspective(var(--tilt-perspective)) rotateX(var(--tilt-rx,0deg)) rotateY(var(--tilt-ry,0deg));transform-style:preserve-3d;will-change:transform}
+.t-tilt-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:calc(var(--tilt-g,0) * var(--tilt-glare-opacity));mix-blend-mode:screen;transform:translateZ(1px);background:radial-gradient(circle 95px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.48),rgba(255,255,255,.06) 52%,rgba(255,255,255,0) 84%),radial-gradient(circle 200px at var(--tilt-gx,50%) var(--tilt-gy,50%),rgba(255,255,255,.22),rgba(255,255,255,.04) 58%,rgba(255,255,255,0) 78%)}
 /* Grid tiles. Size is fixed by aspect-ratio before images load (no shift). */
 .tile-art{border-radius:6px;aspect-ratio:744/1039}.tile-art .t-tilt-card{height:100%}.tile-art img{width:100%;height:100%}
 .tile-name{display:block;flex:1;min-width:0;text-decoration:none;color:var(--text-primary)!important}
@@ -153,7 +153,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 .photo figcaption{color:var(--text-muted);font-size:.85rem;font-family:var(--font-ui);margin-top:8px}.photo img{border-radius:10px}
 .panel{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-top:24px}
 .drach{display:flex;gap:16px;align-items:center}.drach h2{margin-top:0}
-.how{margin:28px 0}.how-steps{padding-left:1.3em;display:grid;gap:12px}.how-steps>li{line-height:1.55}.how-card{display:grid;gap:14px;margin-top:10px}@media(min-width:720px){.how-card{grid-template-columns:300px 1fr;align-items:start}}.how-art{position:relative;max-width:300px}.how-art img{width:100%;height:auto;display:block;border-radius:10px}.how-art span{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:600 14px/26px var(--font-ui);text-align:center;box-shadow:0 0 0 2px #fff}.how-keys{padding-left:1.3em;margin:0;display:grid;gap:6px}
+.how{margin:28px 0}.how-steps{padding-left:1.3em;display:grid;gap:12px}.how-steps>li{line-height:1.55}.how-card{display:grid;gap:14px;margin-top:10px}@media(min-width:720px){.how-card{grid-template-columns:300px 1fr;align-items:start}}.how-art{position:relative;max-width:300px}.how-art img{width:100%;height:auto;display:block;border-radius:10px}.anat-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--accent);color:#fff;font:600 14px/26px var(--font-ui);text-align:center;box-shadow:0 0 0 2px #fff;cursor:pointer}
+/* Card anatomy (src/scripts/anatomy.ts). Pins are 26px to match the print; a 44px invisible ring makes the tap target. */
+.anat-pin::before{content:"";position:absolute;inset:-9px;border-radius:50%}
+.anat-pin:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.anat-art{cursor:pointer}
+.anat-shade{position:absolute;inset:0;border-radius:10px;overflow:hidden;pointer-events:none}
+/* Spotlight drawn with clip-path, never left/top, so moving it is not a layout shift. --zx/--zy/--zw/--zh are % of the card. */
+.anat-art{--x1:var(--zx,50%);--y1:var(--zy,50%);--x2:calc(var(--zx,50%) + var(--zw,0%));--y2:calc(var(--zy,50%) + var(--zh,0%))}
+.anat-dim,.anat-ring{position:absolute;inset:0;opacity:0}
+.anat-dim{background:rgba(5,8,12,.62);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--x1) var(--y1),var(--x2) var(--y1),var(--x2) var(--y2),var(--x1) var(--y2),var(--x1) var(--y1))}
+.anat-ring{filter:drop-shadow(0 0 5px rgba(217,164,65,.85))}
+.anat-ring i{position:absolute;inset:0;background:#d9a441;clip-path:polygon(evenodd,calc(var(--x1) - 2px) calc(var(--y1) - 2px),calc(var(--x2) + 2px) calc(var(--y1) - 2px),calc(var(--x2) + 2px) calc(var(--y2) + 2px),calc(var(--x1) - 2px) calc(var(--y2) + 2px),calc(var(--x1) - 2px) calc(var(--y1) - 2px),var(--x1) var(--y1),var(--x2) var(--y1),var(--x2) var(--y2),var(--x1) var(--y2),var(--x1) var(--y1))}
+.anat.is-spot :is(.anat-dim,.anat-ring){opacity:1}
+.anat-keys li{padding:2px 6px;margin-left:-6px;border-radius:4px;cursor:pointer;transition:background-color var(--duration-fast) var(--ease-smooth-out),box-shadow var(--duration-fast) var(--ease-smooth-out)}
+.anat-keys li.is-on{background:rgba(217,164,65,.14);box-shadow:inset 3px 0 0 #d9a441}
+.anat-pin[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(217,164,65,.6)}
+@media(prefers-reduced-motion:no-preference){
+  .anat-ring{transition:opacity var(--duration-fast) var(--ease-smooth-out)}.anat-ring i{transition:clip-path var(--duration-fast) var(--ease-smooth-out)}
+  .anat-dim{transition:opacity var(--duration-fast) var(--ease-smooth-out),clip-path var(--duration-fast) var(--ease-smooth-out)}
+  .js-anat .anat-pin{transform:translate(-50%,-50%) scale(0);opacity:0}
+  .js-anat.is-in .anat-pin{transform:translate(-50%,-50%);opacity:1;transition:transform var(--spring-roll-duration) var(--spring-roll) calc(var(--i) * 90ms),opacity 120ms linear calc(var(--i) * 90ms)}
+  .anat-pin[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px #d9a441;animation:anat-pulse .9s var(--ease-smooth-out)}
+}
+@keyframes anat-pulse{from{transform:scale(1);opacity:1}to{transform:scale(2.2);opacity:0}}.how-keys{padding-left:1.3em;margin:0;display:grid;gap:6px}
 .rt-form{display:grid;gap:14px}.rt-form label{display:grid;gap:6px;font:500 .95rem var(--font-ui)}.rt-form input,.rt-form select{font:16px var(--font-ui);padding:10px;min-height:44px;background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border);border-radius:8px}.rt-form fieldset{border:0;padding:0;margin:0;display:flex;gap:8px 18px;flex-wrap:wrap;font:1rem var(--font-ui)}.rt-form legend{font-weight:500;margin-bottom:6px}.rt-form button{justify-self:start;font:500 16px var(--font-ui);padding:10px 18px;min-height:44px;background:var(--accent);color:#fff;border:0;border-radius:8px;cursor:pointer}@media(min-width:720px){.rt-form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 .signup div{display:flex;gap:8px;flex-wrap:wrap}.signup input{flex:1 1 200px}.signup button{background:var(--accent);color:#fff;border:0;cursor:pointer}.signup label{display:block;font:500 1rem var(--font-ui);margin-bottom:8px}
 .btn{display:inline-block;padding:10px 16px;border-radius:8px;background:var(--accent);color:#fff!important;text-decoration:none;font:500 .95rem var(--font-ui)}

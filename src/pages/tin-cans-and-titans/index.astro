@@ -1,5 +1,8 @@
 ---
 import CardImg from '../../components/CardImg.astro';
+import CardAnatomy from '../../components/CardAnatomy.astro';
+import CardLayers from '../../components/CardLayers.astro';
+import { LAYERS, inset } from '../../lib/card-zones';
 import CardsLayout from '../../layouts/CardsLayout.astro';
 import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era, history } from '../../lib/cards';
 const navies = [...new Set(SHIPS.map(navy))].sort();
@@ -16,7 +19,10 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
         {/* Paint order: sides first, Yamato last so it lands on top in the centre. */}
         {[['uss-iowa', 'l'], ['uss-fletcher', 'r'], ['yamato', 'c']].map(([id, pos]) => (
           <span class={`fan-card pos-${pos}`}><span class="fan-float"><span class="fan-lift">
-            <img src={`/images/cards/render/${id}.webp`} srcset={`/images/cards/render/sm/${id}.webp 480w, /images/cards/render/${id}.webp 744w`} sizes="(min-width: 900px) 240px, 46vw" alt="" width="744" height="1039" decoding="async" fetchpriority={pos === 'c' ? 'high' : undefined} />
+            {/* Depth layers (src/lib/card-zones.ts): the same image clipped to art, frame and stat panel bands. */}
+            <span class="cl">{LAYERS.map((l, i) => (
+              <span class={`cl-layer cl-${l.name}`} style={`clip-path:${inset(l.box)};--d:${l.depth}`}><img src={`/images/cards/render/${id}.webp`} srcset={`/images/cards/render/sm/${id}.webp 480w, /images/cards/render/${id}.webp 744w`} sizes="(min-width: 900px) 240px, 46vw" alt="" width="744" height="1039" decoding="async" fetchpriority={pos === 'c' && i === 0 ? 'high' : undefined} /></span>
+            ))}</span>
             <span class="fan-sheen"></span>
           </span></span></span>
         ))}
@@ -30,19 +36,9 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     <ol class="how-steps">
       <li>Two players each bring a deck of warships and fight across four rangebands, from your Long band to the enemy's. Drachinifel designed the rules.</li>
       <li>What is on a card.
-        <div class="how-card">
-          <div class="how-art"><CardImg img="uss-iowa" alt="USS Iowa card with numbered callouts" sizes="(max-width: 720px) 70vw, 300px" />
-            <span style="left:5%;top:4%">A</span><span style="left:96%;top:4%">B</span><span style="left:4%;top:70%">C</span><span style="left:50%;top:84%">D</span><span style="left:97%;top:92%">E</span></div>
-          <ol class="how-keys" type="A">
-            <li>Cost: resources you pay to play it.</li>
-            <li>Health: damage it takes before it sinks.</li>
-            <li>Weapons: guns x calibre, range pips and PEN, the punch against armour.</li>
-            <li>Abilities, such as Advanced Radar. Each has its own card.</li>
-            <li>Stats: SPD, ARM, AA, TDS and AC.</li>
-          </ol>
-        </div>
+        <CardAnatomy />
       </li>
-      <li>You gain resources equal to the turn number. Spend them to play cards and to activate ships. An active ship moves, then fires.</li>
+      <li>You start with 3 resources and get 1 more each turn, up to 12 (provisional). Spend them to play cards and to activate ships. An active ship moves, then fires.</li>
       <li>Run your opponent out of cards, or hold the enemy Long band for 2 turns.</li>
       <li><a href="/tin-cans-and-titans/print-and-play/">Print and play set 01</a> now. We are preparing a Kickstarter for the full game. <a href="#signup">Sign up</a> and we will email you when it opens.</li>
     </ol>
@@ -67,7 +63,7 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
           <span class="lift-shadow" aria-hidden="true"></span>
           <div class="t-tilt-card">
             <div class="tile-flipper">
-              <a class="tile-face tile-front" href={`/tin-cans-and-titans/${s.id}/`} tabindex="-1" aria-hidden="true"><CardImg img={s.id} alt="" lazy /></a>
+              <a class="tile-face tile-front" href={`/tin-cans-and-titans/${s.id}/`} tabindex="-1" aria-hidden="true"><CardLayers img={s.id} alt="" lazy /></a>
               <div class="tile-face tile-back" inert aria-hidden="true">
                 <span>Fate</span>
                 <p>{history(s.id)!.teaser}</p>

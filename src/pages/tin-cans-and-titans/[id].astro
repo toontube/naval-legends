@@ -27,7 +27,7 @@ const flav = ship && flavourLine(ship.id);
   <CardsLayout title={ship.name} description={`${ship.name}, ${ship.cls}: card stats and history.`} image={`/images/cards/render/${ship.id}.png`}>
     <p class="count"><a href="/tin-cans-and-titans/">All cards</a></p>
     <article class="ship">
-      <div class="render"><CardViewer img={ship.id} name={ship.name} history={history(ship.id)} /></div>
+      <div class="render"><CardViewer img={ship.id} name={ship.name} history={history(ship.id)} ship /></div>
       <div>
         <h1>{ship.name}</h1>
         <p class="meta">{ship.fac} · {ship.cls}</p>
