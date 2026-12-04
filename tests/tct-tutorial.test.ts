@@ -45,3 +45,22 @@ test('persona: production is always the Admiral; Drach lines show only in dev/pr
   assert.equal(drach.intro.pending, true);
   assert.equal(drach.resources.speaker, 'The Admiral'); // no Drach text written: falls back to neutral
 });
+
+test('opponent names come only from persona.ts: no hard-coded "Admiral" or "Drach" in UI text', () => {
+  const files = ['src/components/tct/PlayGame.tsx', 'src/components/tct/PersonaBadge.tsx', 'src/lib/tct/describe.ts', 'src/pages/tin-cans-and-titans/play.astro'];
+  for (const f of files) {
+    const code = fs.readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1')
+      .replace(/'(Admiral|Drach)'/g, ''); // bare Persona ids are code, not shown text
+    const hit = code.match(/['"`>][^'"`<{}\n]*\b(Admiral|Drach)\w*/);
+    assert.ok(!hit, `${f}: ${hit?.[0]}`);
+  }
+});
+
+test('persona display strings: production title is the Admiral, preview Drach reads "Play with Drachinifel"', async () => {
+  const { WHO } = await import('../src/lib/tct/persona.ts');
+  assert.equal(WHO[resolvePersona('Drach', 'production')].title, 'Play vs the Admiral');
+  assert.equal(WHO[resolvePersona('Drach', 'preview')].title, 'Play with Drachinifel');
+  assert.equal(WHO.Drach.speaker, 'Drach');
+  assert.equal(WHO.Admiral.speaker, 'The Admiral');
+  for (const w of Object.values(WHO)) for (const v of Object.values(w)) assert.ok(!/[—]/.test(String(v)));
+});
