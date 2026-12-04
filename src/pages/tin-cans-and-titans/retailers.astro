@@ -1,5 +1,7 @@
 ---
 import CardsLayout from '../../layouts/CardsLayout.astro';
+import HoneypotField from '../../components/HoneypotField.astro';
+import ConsentNote from '../../components/ConsentNote.astro';
 ---
 <CardsLayout title="Retailers" description="Stock TIN CANS & TITANS in your game store or online shop. Apply to become a retailer." tab="retailers">
   <h1>For game stores and online shops</h1>
@@ -53,8 +55,10 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
       <label><input type="radio" name="nights" value="yes" required /> Yes</label>
       <label><input type="radio" name="nights" value="no" /> No</label>
     </fieldset>
+    <HoneypotField />
     <button id="rt-btn">Send application</button>
     <p id="rt-msg" class="count" role="status"></p>
+    <ConsentNote />
   </form>
 
   <h2>Questions</h2>
@@ -71,22 +75,17 @@ import CardsLayout from '../../layouts/CardsLayout.astro';
   <script>
     // Same endpoint as the /tin-cans-and-titans/ sign-up (api/subscribe.ts), tagged and with the application fields.
     // The API answers 503 when it has nowhere to store an application, so success here means it was stored.
-    const form = document.getElementById('rt') as HTMLFormElement, msg = document.getElementById('rt-msg')!, btn = document.getElementById('rt-btn') as HTMLButtonElement;
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      const { email, ...details } = d;
-      btn.disabled = true;
+    import { wireSubscribeForm } from '../../scripts/subscribe-form';
+    const form = document.getElementById('rt') as HTMLFormElement, msg = document.getElementById('rt-msg')!;
+    wireSubscribeForm(form, (f) => {
+      const { email, hp: _hp, ...details } = Object.fromEntries(new FormData(f)) as Record<string, string>;
       msg.textContent = 'Sending...';
-      try {
-        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), source: 'retailer-application', details }) });
-        if (!r.ok) throw new Error(String(r.status));
+      return { email: email.trim(), source: 'retailers', details };
+    }, (result) => {
+      if (result.ok) {
         msg.textContent = 'Application received. We will reply by email.';
         form.querySelectorAll('input,select,button').forEach((el) => ((el as HTMLInputElement).disabled = true));
-      } catch {
-        msg.textContent = 'That did not go through. Please try again later.';
-        btn.disabled = false;
-      }
+      } else msg.textContent = result.message;
     });
   </script>
 </CardsLayout>

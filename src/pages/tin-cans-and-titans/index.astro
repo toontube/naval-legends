@@ -4,6 +4,8 @@ import CardAnatomy from '../../components/CardAnatomy.astro';
 import CardLayers from '../../components/CardLayers.astro';
 import { LAYERS, inset } from '../../lib/card-zones';
 import CardsLayout from '../../layouts/CardsLayout.astro';
+import HoneypotField from '../../components/HoneypotField.astro';
+import ConsentNote from '../../components/ConsentNote.astro';
 import { SHIPS, ABILITIES, SPECIALS, SPECIAL_GROUPS, specialCount, shipType, TYPE_NAME, navy, era, history } from '../../lib/cards';
 const navies = [...new Set(SHIPS.map(navy))].sort();
 const eras = [...new Set(SHIPS.map(era))].sort();
@@ -109,11 +111,14 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
   <form class="panel signup" id="signup">
     <label for="email">Get news when the game launches</label>
     <div><input id="email" type="email" required autocomplete="email" placeholder="you@example.com" /><button id="signup-btn">Notify me</button></div>
+    <HoneypotField />
     <p id="signup-msg" class="count" role="status"></p>
+    <ConsentNote />
   </form>
 
   <script>
     import { initTilt } from '../../scripts/tilt';
+    import { wireSubscribeForm } from '../../scripts/subscribe-form';
     import { initReveal, liftCard } from '../../scripts/card-motion';
     import { initHeroFan } from '../../scripts/hero-fan';
     initTilt();
@@ -146,19 +151,12 @@ const costs = [...new Set(SHIPS.map((s) => s.cost))].sort((a, b) => a - b);
     };
     document.querySelectorAll('.card-filters input, .card-filters select').forEach((e) => e.addEventListener('input', apply));
     // Same endpoint as the site footer (api/subscribe.ts -> the subscriber sheet), tagged with this game.
-    const form = document.getElementById('signup') as HTMLFormElement, msg = document.getElementById('signup-msg')!, btn = document.getElementById('signup-btn') as HTMLButtonElement;
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      btn.disabled = true;
-      try {
-        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('email').value.trim(), source: 'tin-cans-titans' }) });
-        if (!r.ok) throw new Error(String(r.status));
+    const form = document.getElementById('signup') as HTMLFormElement, msg = document.getElementById('signup-msg')!;
+    wireSubscribeForm(form, () => ({ email: $('email').value.trim(), source: 'tin-cans-titans' }), (result) => {
+      if (result.ok) {
         msg.textContent = "You're on the list. We'll email you when the game launches.";
         form.querySelector('div')!.hidden = true;
-      } catch {
-        msg.textContent = 'That did not go through. Check the address and try again.';
-        btn.disabled = false;
-      }
+      } else msg.textContent = result.message;
     });
   </script>
 </CardsLayout>

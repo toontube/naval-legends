@@ -8,6 +8,8 @@ import Navigation from '../../components/Navigation.astro';
 import Footer from '../../components/Footer.astro';
 import SEOHead from '../../components/SEOHead.astro';
 import { tagLabel } from '../../lib/tagLabel';
+import HoneypotField from '../../components/HoneypotField.astro';
+import ConsentNote from '../../components/ConsentNote.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -206,9 +208,11 @@ const ksStickyUrl = 'https://www.kickstarter.com/projects/mozuma/come-on-texas?r
           class="article-subscribe-input"
           id="article-subscribe-email"
         />
+        <HoneypotField />
         <button type="submit" class="article-subscribe-btn" id="article-subscribe-btn">Subscribe</button>
       </form>
-      <p class="article-subscribe-status" id="article-subscribe-status"></p>
+      <p class="article-subscribe-status" id="article-subscribe-status" role="status"></p>
+      <ConsentNote />
     </div>
   </main>
 
@@ -672,6 +676,7 @@ const ksStickyUrl = 'https://www.kickstarter.com/projects/mozuma/come-on-texas?r
 </style>
 
 <script>
+  import { wireSubscribeForm } from '../../scripts/subscribe-form';
   // Pretext CLS prevention
   async function measureArticle() {
     try {
@@ -798,33 +803,21 @@ const ksStickyUrl = 'https://www.kickstarter.com/projects/mozuma/come-on-texas?r
   if (localStorage.getItem('bz-subscribed')) {
     artSubBlock.innerHTML = '<p style="font-family:var(--font-body);font-size:0.9375rem;color:var(--accent);margin:0;text-align:center">You\'re in. New stories straight to your inbox.</p>';
   } else {
-    artSubForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = (document.getElementById('article-subscribe-email') as HTMLInputElement).value;
-      const btn = document.getElementById('article-subscribe-btn') as HTMLButtonElement;
-      btn.disabled = true;
+    const btn = document.getElementById('article-subscribe-btn') as HTMLButtonElement;
+    wireSubscribeForm(artSubForm, () => {
+      const email = (document.getElementById('article-subscribe-email') as HTMLInputElement).value.trim();
       btn.textContent = '...';
-
-      (window as any).gtag?.('event', 'subscribe', {
-        email_domain: email.split('@')[1],
-        location: 'article',
-      });
-
-      fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, source: 'article:' + slug })
-      }).then((r) => {
-        if (r.ok) {
-          localStorage.setItem('bz-subscribed', email);
-          artSubBlock.innerHTML = '<p style="font-family:var(--font-body);font-size:0.9375rem;color:var(--accent);margin:0;text-align:center">You\'re in. New stories straight to your inbox.</p>';
-        } else { throw new Error(); }
-      }).catch(() => {
-        artSubStatus.textContent = 'Something went wrong. Try again.';
+      (window as any).gtag?.('event', 'subscribe', { email_domain: email.split('@')[1], location: 'article' });
+      return { email, source: 'story', details: { slug: slug || '' } };
+    }, (result) => {
+      if (result.ok) {
+        localStorage.setItem('bz-subscribed', '1');
+        artSubBlock.innerHTML = '<p style="font-family:var(--font-body);font-size:0.9375rem;color:var(--accent);margin:0;text-align:center">You\'re in. New stories straight to your inbox.</p>';
+      } else {
+        artSubStatus.textContent = result.message;
         artSubStatus.style.color = '#ef4444';
-        btn.disabled = false;
         btn.textContent = 'Subscribe';
-      });
+      }
     });
   }
 </script>
