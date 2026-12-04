@@ -4,9 +4,10 @@
 import { legal, type State } from './engine.ts';
 import type { Level } from './bot.ts';
 import type { ShipDef } from './units.ts';
+import { EMPTY_TALLY, type Tally } from './endgame.ts';
 
 export const SAVE_KEY = 'tct-play-v3';
-export type Saved = { v: 3; mode: 'free'; game: State; step: number; dice: number; level: Level; started: number; log: string[] };
+export type Saved = { v: 3; mode: 'free'; game: State; step: number; dice: number; level: Level; started: number; log: string[]; tally: Tally };
 
 const isObj = (x: unknown): x is Record<string, any> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const strs = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) => typeof v === 'string');
@@ -26,6 +27,14 @@ export function parseSave(raw: string | null, defs: ShipDef[]): Saved | null {
     if (!ids.every((id) => typeof id === 'string' && current[id])) return null;
     const game = { ...g, defs: current } as State; // a stat change on a card applies to a resumed game too
     legal(game); // throws on a state the engine cannot read
-    return { v: 3, mode: 'free', game, step: 0, dice: 0, level: s.level, started: s.started, log: s.log };
+    return { v: 3, mode: 'free', game, step: 0, dice: 0, level: s.level, started: s.started, log: s.log, tally: parseTally(s.tally) };
   } catch { return null; }
+}
+
+// Kill marks are cosmetic: a missing or odd tally (older save) resumes the battle with no marks rather than failing.
+function parseTally(x: unknown): Tally {
+  if (!isObj(x) || !isObj(x.kills) || !isObj(x.side) || !isObj(x.launcher)) return EMPTY_TALLY;
+  const kills = Object.values(x.kills).every(strs), side = Object.values(x.side).every((v) => v === 'A' || v === 'B');
+  const launcher = Object.values(x.launcher).every((v) => typeof v === 'string');
+  return kills && side && launcher ? (x as Tally) : EMPTY_TALLY;
 }
