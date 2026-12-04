@@ -1,6 +1,4 @@
 ---
-// Rendered per request (not at build time) so the Daily card in the HTML is today's card.
-export const prerender = false;
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { ORG } from '../lib/seo';
 import '../styles/home.css';
@@ -14,13 +12,7 @@ import { getCollection } from 'astro:content';
 import { CAMPAIGN, liveCampaign, campaignLink } from '../data/campaign';
 
 // Campaign card: only while src/data/campaign.ts has a live campaign.
-const now = new Date();
-const campaign = liveCampaign(CAMPAIGN, now);
-// Cache at the edge until the next 00:00 UTC, when the Daily card turns over.
-const nextDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
-const ttl = Math.max(60, Math.floor((nextDay - now.getTime()) / 1000));
-Astro.response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
-Astro.response.headers.set('CDN-Cache-Control', `public, s-maxage=${ttl}`);
+const campaign = liveCampaign(CAMPAIGN, new Date());
 
 const dailyCards = await getCollection('daily');
 const sorted = dailyCards
@@ -67,7 +59,7 @@ const ships = [...new Map(
 
   <main id="main" class="home-main">
     <h1 class="sr-only">Bravo Zulu: one true naval history story every day</h1>
-    <DailyCard client:idle cards={sorted} nowIso={now.toISOString()} />
+    <DailyCard client:idle cards={sorted} />
 
     <div class="home-sections">
       <section class="home-section" aria-labelledby="start-here">
