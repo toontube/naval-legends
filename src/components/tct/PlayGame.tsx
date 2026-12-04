@@ -432,7 +432,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
         <Dispatch bus={bus} fast={speed === 'fast'} covered={!!shown} />
         <div className="tct-meta">
           {mLabel && <span className="tct-mission">{mLabel}</span>}
-          <span>Turn {game.turn}</span>
+          <span>Round {game.round}</span>
           {game.hold.A > 0 && <span className="tct-warn"><span aria-hidden="true">⚑ </span>You hold their Long {game.hold.A}/2</span>}
           {game.hold.B > 0 && <span className="tct-warn"><span aria-hidden="true">⚠ </span>{who.Name} holds your Long {game.hold.B}/2</span>}
           {!scripted && <button className="tct-btn ghost tct-speed" aria-pressed={speed === 'fast'} onClick={() => setSpeed(speed === 'fast' ? 'normal' : 'fast')}>Speed: {speed}</button>}
