@@ -16,8 +16,8 @@ import advanced from '../../data/cards/rules-advanced.html?raw';
     <button role="tab" id="tab-basic" aria-controls="basic" aria-selected="true">Basic</button>
     <button role="tab" id="tab-advanced" aria-controls="advanced" aria-selected="false">Advanced</button>
   </div>
-  <section class="rules-body" id="basic" role="tabpanel" aria-labelledby="tab-basic" set:html={basic} />
-  <section class="rules-body" id="advanced" role="tabpanel" aria-labelledby="tab-advanced" hidden set:html={advanced} />
+  <section class="rules-body" id="basic" role="tabpanel" aria-labelledby="tab-basic"><h2 class="sr-only">Basic rules</h2><Fragment set:html={basic} /></section>
+  <section class="rules-body" id="advanced" role="tabpanel" aria-labelledby="tab-advanced" hidden><h2 class="sr-only">Advanced rules</h2><Fragment set:html={advanced} /></section>
   <script>
     const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
     const show = (id: string) => tabs.forEach((t) => {

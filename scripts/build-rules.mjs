@@ -20,12 +20,21 @@ const CARD_NOTES = [
   ['<th>Gun Weight / Armour</th>', '<th>Gun Weight (PEN) / Armour (ARM)</th>'],
   ['top right of the card', 'top right of the card (top left on set 01 cards)'],
 ];
-const soon = (what) => `<div class="soon"><b>Coming soon.</b> ${what}</div>`;
+// Site edits made after the docs (approved by Max), kept here so a rebuild does not undo them.
+const SITE_EDITS = [[' (as the Axis nations started the European and Pacific theatres of WW2)', '']];
+// PROVISIONAL (Max approved, waiting on Drach, questions-for-drach.md Q9): the live game starts at 3 resources,
+// +1 each turn, capped at 12 (src/lib/tct/rules.config.ts STARTING_RESOURCES). Keep these in step with that file.
+const PROVISIONAL = '<p class="soon"><b>Provisional.</b> We changed the starting resources after playtests: at 1 resource nobody can afford a ship on the first two turns. Drachinifel has not confirmed this yet.</p>';
+const RESOURCES_BASIC = [/<p>Resources represent[^<]*?You start the game with 1 resource each,[^<]*<\/p>/, '<p>Resources represent the food, oil, funding and other supplies needed to keep a fleet operational. You start the game with 3 resources each. At the end of each turn you discard unspent resources, and at the start of the next turn you gain 1 more than the turn before (3 on turn 1, 4 on turn 2, 5 on turn 3), to a maximum of 12.</p>' + PROVISIONAL];
+// The Advanced draft gave the Axis a head start and the Allies +2 from turn 5. The live game uses one curve for both sides
+// until Drach confirms, so that paragraph and its table give way to the same rule.
+const RESOURCES_ADV = [/<p>Resources represent[^<]*?Allied deck, you start the game with 1 resource[^<]*<\/p>\s*(<p>Special cards[^<]*<\/p>)\s*<table[\s\S]*?<\/table>/, '<p>Resources represent the food, oil, funding and other supplies needed to keep a fleet operational. Both sides start the game with 3 resources. At the start of each turn any unused resources are discarded and you gain 1 more than the turn before (3 on turn 1, 4 on turn 2, 5 on turn 3), to a maximum of 12.</p>$1' + PROVISIONAL.replace('.</p>', '. The draft\'s Axis head start and the Allied +2 from turn 5 are on hold until he does.</p>')];
+const soon = (what) => `<div class="soon"><b>Not in the rules yet.</b> ${what}</div>`;
 const slug = (t) => t.toLowerCase().replace(/[^a-z]+/g, '-');
 
 function convert(docx, prefix) {
   let html = execFileSync('pandoc', [docx, '-t', 'html', '--wrap=none'], { encoding: 'utf8' });
-  for (const [a, b] of [...TYPOS, ...CARD_NOTES]) html = html.split(a).join(b);
+  for (const [a, b] of [...TYPOS, ...CARD_NOTES, ...SITE_EDITS]) html = html.split(a).join(b);
   html = html.replace(/ [–—] /g, ' - ').replace(/[–—]/g, '-');
   let section = '';
   html = html.replace(/<p>(?:<strong>)?([^<]+?)\s*(?:<\/strong>)?<\/p>/g, (m, text) => {
@@ -39,6 +48,7 @@ function convert(docx, prefix) {
     if (section === 'Special Abilities' && ABILITIES[t]) return `<p><a href="/tin-cans-and-titans/${ABILITIES[t]}/">${t}</a></p>`;
     return m;
   });
+  html = html.replace(...(prefix === 'basic' ? RESOURCES_BASIC : RESOURCES_ADV));
   return html.replace(/<table>/g, '<div class="scroll"><table>').replace(/<\/table>/g, '</table></div>');
 }
 
