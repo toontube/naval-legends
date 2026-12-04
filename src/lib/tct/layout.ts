@@ -13,6 +13,7 @@ export type Table = {
   unitW: number; unitH: number; // a ship on the board: the printed card art, 63:88 (its 2px frame sits outside)
   stats: 'beside' | 'over' | 'under'; // the real-text stats: beside the card (desktop), over its foot (tight
                      // desktop columns) or in a one-line strip under the whole card (phone)
+  salvoH: number;    // cols: a reserved slot under a column's two cards for the torpedo chip (0 in rows, where it sits beside them)
   stripH: number;    // the phone strip's height under each board card (0 elsewhere)
   stripW: number;    // the phone strip's width: at least the card, never under 100px (HP bar + gun + torpedoes at 12px)
   handW: number;     // a card in the hand
@@ -28,7 +29,8 @@ const RAIL = 168 + 10, SIDE_PAD = 16; // END TURN rail + its gap, table side pad
 const BAND_PAD = 10, FRAME = 4;       // band padding (5px top and bottom; phone 2px), card frame (2px each side)
 const STATS_W = 96 + 6;               // the stat strip beside a card, with its gap
 const STRIP_H = 18, STRIP_GAP = 2;    // phone: the one-line stat strip under a board card (12px text), and its gap
-const TILE_TEXT = 36;                 // phone hand tile: name line + stat line under the art
+const TILE_TEXT = 36;
+const SALVO_H = 26;                   // the torpedo chip (.75rem text, 4px padding, 1px border)                 // phone hand tile: name line + stat line under the art
 
 /** A card of width w, snapped so width and height both round to the printed 63:88. */
 const card = (w: number) => ({ unitW: w, unitH: Math.round(w * CARD_RATIO) });
@@ -52,7 +54,7 @@ export function tableLayout(vw: number, vh: number): Table {
   if (cols) {
     colW = Math.floor((vw - SIDE_PAD - RAIL - 3 * GAP) / 4);
     // Two whole cards stack in a column without overlap; a third overlaps (play.css), the last stays inside.
-    const fromH = Math.floor(Math.floor((roomH - 2 * FRAME - GAP) / 2) / CARD_RATIO);
+    const fromH = Math.floor(Math.floor((roomH - 2 * FRAME - GAP - SALVO_H - GAP) / 2) / CARD_RATIO);
     const besideW = colW - 12 - FRAME - STATS_W;
     statsBeside = besideW >= 0.75 * fromH;
     size = card(Math.max(24, Math.min(fromH, statsBeside ? besideW : colW - 12 - FRAME)));
@@ -62,7 +64,8 @@ export function tableLayout(vw: number, vh: number): Table {
   const inspectW = compact ? Math.round(vw * 0.7) : clamp(Math.round(vh * 0.42), 260, 380);
   const stats = compact ? 'under' : statsBeside ? 'beside' : 'over';
   const stripW = compact ? Math.max(size.unitW + 2, 100) : 0;
-  return { compact, cols, topH, bottomH, bandH, colW, headH, ...size, stats, stripH, stripW, handW, handPeek, handArtH, inspectW };
+  const salvoH = cols ? SALVO_H : 0;
+  return { compact, cols, topH, bottomH, bandH, colW, headH, ...size, stats, salvoH, stripH, stripW, handW, handPeek, handArtH, inspectW };
 }
 
 /** Desktop hover inspect: a hand card shows it on the right (Your Long is the left column); a ship shows it on the
