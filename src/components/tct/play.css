@@ -413,7 +413,8 @@ svg.tct-avatar{background:none;border-radius:50%}
 /* --- Dispatch strip: a typed signal slip sharing the top bar slot with the speech bubble (never over the board) --- */
 .tct-say:empty{display:none}
 .tct-dispatch{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:6px;height:40px}
-.tct-dispatch[data-covered] .tct-dl-strip,.tct-dispatch[data-covered] .tct-log-btn{display:none}
+.tct-dispatch[data-covered]{flex:none}
+.tct-dispatch[data-covered] .tct-dl-strip{display:none}
 .tct-dl-strip{position:relative;flex:1;min-width:0;height:100%;overflow:hidden;background:#f5efe0 repeating-linear-gradient(180deg,transparent 0 5px,rgba(15,39,66,.06) 5px 6px);border-top:1px solid var(--tct-brass);border-bottom:1px solid var(--tct-brass);border-left:3px solid #9aa7b8;color:#0f2742;font:600 .8rem/1 ui-monospace,"Courier Prime",SFMono-Regular,Menlo,monospace;text-transform:uppercase;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .tct-dl-strip[data-side=own]{border-left-color:#1e3a8a}.tct-dl-strip[data-side=enemy]{border-left-color:#9a3412}
 .tct-dl{position:absolute;inset:0;margin:0;display:flex;align-items:center;gap:8px;padding:0 8px;white-space:nowrap}

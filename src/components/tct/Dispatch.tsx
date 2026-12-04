@@ -1,5 +1,5 @@
 // The Dispatch strip: a typed signal slip in the top bar that shows one battle line at a time (never over the
-// cards), a Log popover with the whole game so far, and the screen-reader live regions. Lines arrive through
+// cards; a hint or speech bubble takes its slot, but the Log button always stays), a Log popover with the whole game so far, and the screen-reader live regions. Lines arrive through
 // `bus.current.post()` from PlayGame, already timed to the combat beat they belong to; this file only paces them.
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import { admit, dwellMs, plainText, type DispatchIcon, type DispatchLine } from '../../lib/tct/dispatch';
@@ -65,7 +65,6 @@ export function Dispatch({ bus, fast, covered }: { bus: MutableRefObject<Dispatc
     };
     return () => { clearTimeout(st.timer); clearTimeout(st.gone); bus.current = null; };
   }, [bus]);
-  useEffect(() => { if (covered) setOpen(false); }, [covered]);
 
   const close = () => { setOpen(false); btn.current?.focus(); };
   const turns = [...new Set(history.map((l) => l.turn))].reverse();
