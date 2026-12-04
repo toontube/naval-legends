@@ -2,26 +2,28 @@
 // state only, so the end screen shows what really happened and the tests need no DOM.
 import type { GameEvent, Side, State } from './engine.ts';
 
-/** kills: killer uid -> card ids it sank. side: killer uid -> side. launcher: salvo id -> uid that launched it. */
-export type Tally = { kills: Record<string, string[]>; side: Record<string, Side>; launcher: Record<string, string> };
-export const EMPTY_TALLY: Tally = { kills: {}, side: {}, launcher: {} };
+/** kills: killer uid -> card ids it sank. by: killer uid -> its side and card (kept after it sinks). launcher: salvo id -> uid. */
+export type Tally = { kills: Record<string, string[]>; by: Record<string, { side: Side; id: string }>; launcher: Record<string, string> };
+export const EMPTY_TALLY: Tally = { kills: {}, by: {}, launcher: {} };
 
 /** Folds one action's events into the tally. `before` is every unit on the board before the action (uid -> id, side). */
 export function tally(t: Tally, events: GameEvent[], before: Record<string, { id: string; side: Side }>): Tally {
-  const kills = { ...t.kills }, side = { ...t.side }, launcher = { ...t.launcher };
+  const kills = { ...t.kills }, by = { ...t.by }, launcher = { ...t.launcher };
   const lastBy: Record<string, string | undefined> = {};
   for (const e of events) {
-    if (e.e === 'launched') launcher[e.salvo] = e.uid;
+    // Remember who launched: the salvo can still sink something after its ship is gone.
+    if (e.e === 'launched') { launcher[e.salvo] = e.uid; if (before[e.uid]) by[e.uid] = before[e.uid]; }
     else if (e.e === 'hit') lastBy[e.target] = e.uid;
     else if (e.e === 'torpHit') lastBy[e.target] = e.salvo ? launcher[e.salvo] : undefined;
     else if (e.e === 'sunk') {
-      const by = lastBy[e.uid], victim = before[e.uid];
-      if (!by || !victim) continue;
-      kills[by] = [...(kills[by] ?? []), victim.id];
-      side[by] = before[by]?.side ?? side[by] ?? (victim.side === 'A' ? 'B' : 'A');
+      const killer = lastBy[e.uid], victim = before[e.uid];
+      const who = killer ? before[killer] ?? by[killer] : undefined;
+      if (!killer || !victim || !who) continue;
+      kills[killer] = [...(kills[killer] ?? []), victim.id];
+      by[killer] = who;
     }
   }
-  return { kills, side, launcher };
+  return { kills, by, launcher };
 }
 
 export const unitsBefore = (s: State) => Object.fromEntries(s.units.map((u) => [u.uid, { id: u.id, side: u.side }]));
@@ -32,15 +34,15 @@ export type Summary = { sunk: number; lost: number; turns: number; mvp: { name: 
 export function summary(s: State, t: Tally): Summary {
   let sunk = 0, lost = 0, best: { uid: string; kills: number } | null = null;
   for (const [uid, ids] of Object.entries(t.kills)) {
-    if (t.side[uid] === 'A') {
+    if (t.by[uid]?.side === 'A') {
       sunk += ids.length;
       if (!best || ids.length > best.kills) best = { uid, kills: ids.length };
     } else lost += ids.length;
   }
-  const mvpId = best && (s.units.find((u) => u.uid === best!.uid)?.id ?? null);
+  const mvp = best ? s.defs[t.by[best.uid].id] : undefined;
   return {
     sunk, lost, turns: Math.ceil(s.turn / 2),
-    mvp: best ? { name: mvpId ? s.defs[mvpId].name : 'A ship now lost', kills: best.kills } : null,
+    mvp: best && mvp ? { name: mvp.name, kills: best.kills } : null,
     afloat: s.units.filter((u) => u.side === 'A').map((u) => u.uid),
   };
 }

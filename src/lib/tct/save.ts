@@ -33,8 +33,8 @@ export function parseSave(raw: string | null, defs: ShipDef[]): Saved | null {
 
 // Kill marks are cosmetic: a missing or odd tally (older save) resumes the battle with no marks rather than failing.
 function parseTally(x: unknown): Tally {
-  if (!isObj(x) || !isObj(x.kills) || !isObj(x.side) || !isObj(x.launcher)) return EMPTY_TALLY;
-  const kills = Object.values(x.kills).every(strs), side = Object.values(x.side).every((v) => v === 'A' || v === 'B');
+  if (!isObj(x) || !isObj(x.kills) || !isObj(x.by) || !isObj(x.launcher)) return EMPTY_TALLY;
+  const kills = Object.values(x.kills).every(strs), by = Object.values(x.by).every((v) => isObj(v) && (v.side === 'A' || v.side === 'B') && typeof v.id === 'string');
   const launcher = Object.values(x.launcher).every((v) => typeof v === 'string');
-  return kills && side && launcher ? (x as Tally) : EMPTY_TALLY;
+  return kills && by && launcher ? (x as Tally) : EMPTY_TALLY;
 }

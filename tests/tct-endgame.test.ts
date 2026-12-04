@@ -13,7 +13,7 @@ test('a gun kill is credited to the ship that fired the last hit', () => {
     { e: 'sunk', uid: 'u9' },
   ] as any, { u9: { id: 'bismarck', side: 'B' }, u1: { id: 'iowa', side: 'A' }, u2: { id: 'belfast', side: 'A' } });
   assert.deepEqual(t.kills, { u1: ['bismarck'] });
-  assert.equal(t.side.u1, 'A');
+  assert.deepEqual(t.by.u1, { side: 'A', id: 'iowa' });
 });
 
 test('a torpedo kill is credited to the ship that launched the salvo, even turns later', () => {
@@ -30,7 +30,7 @@ test('tally never mutates the previous tally', () => {
 
 test('summary: enemy ships sunk, turns each, MVP is the own ship with most kills, survivors listed', () => {
   const st = s([{ uid: 'u1', id: 'iowa', side: 'A', hp: 4 }, { uid: 'u3', id: 'belfast', side: 'A', hp: 2 }], 9);
-  const sum = summary(st, { kills: { u1: ['bismarck', 'x'], u3: ['y'], u9: ['belfast'] }, side: { u1: 'A', u3: 'A', u9: 'B' }, launcher: {} });
+  const sum = summary(st, { kills: { u1: ['bismarck', 'x'], u3: ['y'], u9: ['belfast'] }, by: { u1: { side: 'A', id: 'iowa' }, u3: { side: 'A', id: 'belfast' }, u9: { side: 'B', id: 'bismarck' } }, launcher: {} });
   assert.equal(sum.sunk, 3);
   assert.equal(sum.lost, 1);
   assert.equal(sum.turns, 5);
@@ -59,4 +59,16 @@ test('Send needs at least one answer', () => {
   assert.equal(canSendFeedback({ fun: 0, confusing: [], buy: null, text: '  ' }), false);
   assert.equal(canSendFeedback({ fun: 0, confusing: ['nothing'], buy: null, text: '' }), true);
   assert.equal(canSendFeedback({ fun: 5, confusing: [], buy: null, text: '' }), true);
+});
+
+test('the MVP keeps its name after it was sunk itself', () => {
+  const sum = summary(s([]), { kills: { u1: ['bismarck'] }, by: { u1: { side: 'A', id: 'iowa' } }, launcher: {} });
+  assert.deepEqual(sum.mvp, { name: 'USS Iowa', kills: 1 });
+});
+
+test('a torpedo kill still counts when the launcher sank before its salvo hit', () => {
+  let t = tally(EMPTY_TALLY, [{ e: 'launched', uid: 'u2', count: 1, salvo: 's1' }] as any, { u2: { id: 'belfast', side: 'A' } });
+  t = tally(t, [{ e: 'hit', uid: 'u9', target: 'u2', weapon: 'main', dmg: 99, base: 99, mod: 0 }, { e: 'sunk', uid: 'u2' }] as any, { u2: { id: 'belfast', side: 'A' }, u9: { id: 'bismarck', side: 'B' } });
+  t = tally(t, [{ e: 'torpHit', target: 'u9', dmg: 9, salvo: 's1' }, { e: 'sunk', uid: 'u9' }] as any, { u9: { id: 'bismarck', side: 'B' } });
+  assert.deepEqual(t.kills.u2, ['bismarck']);
 });

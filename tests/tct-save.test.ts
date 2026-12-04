@@ -47,8 +47,8 @@ test('the tutorial is never resumed: it always starts clean', () => {
 });
 
 test('kill marks survive a reload; a save without them (or a broken one) resumes with none', () => {
-  const t = { kills: { u1: ['bismarck'] }, side: { u1: 'A' }, launcher: {} };
+  const t = { kills: { u1: ['bismarck'] }, by: { u1: { side: 'A', id: 'iowa' } }, launcher: {} };
   assert.deepEqual(parseSave(JSON.stringify({ ...good(), tally: t }), defs)?.tally, t);
   assert.deepEqual(parseSave(JSON.stringify(good()), defs)?.tally.kills, {});
-  assert.deepEqual(parseSave(JSON.stringify({ ...good(), tally: { kills: { u1: 'x' }, side: {}, launcher: {} } }), defs)?.tally.kills, {});
+  assert.deepEqual(parseSave(JSON.stringify({ ...good(), tally: { kills: { u1: 'x' }, by: {}, launcher: {} } }), defs)?.tally.kills, {});
 });
