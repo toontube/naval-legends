@@ -328,27 +328,57 @@ svg.tct-avatar{background:none;border-radius:50%}
 /* ===== end table card size ===== */
 
 /* ===== UX pass 4 (ezra/tct-ux-4, 2026-12-04): readable table cards =====
-   Landscape: the four bands sit 2x2 (enemy row on top, Long left, Short right) so a card is 200px+ tall at 1440x779.
-   The hand shows each whole card at rest (name, cost, stat row); hover lifts and enlarges it over the board.
-   Band labels are horizontal, in the band's top-left corner. Sizes still come from the viewport only (layout.ts). */
-.tct-board{grid-template-rows:repeat(var(--tct-rows,4),var(--tct-band))}
-.tct-table[data-rows="2"] .tct-board{grid-template-columns:1fr 1fr;max-width:none}
-.tct-table[data-rows="2"] .tct-band[data-band="3"]{grid-area:1/1}
-.tct-table[data-rows="2"] .tct-band[data-band="2"]{grid-area:1/2}
-.tct-table[data-rows="2"] .tct-band[data-band="0"]{grid-area:2/1}
-.tct-table[data-rows="2"] .tct-band[data-band="1"]{grid-area:2/2}
-.tct-table[data-rows="2"] .tct-result{top:calc(var(--tct-band) + 2px)}
-.tct-band,.tct-table[data-compact] .tct-band{padding:5px 8px}
-.tct.tct-table .tct-band h2{position:absolute;display:block;margin:0;left:6px;top:4px;transform:none;writing-mode:horizontal-tb;font:600 13px/1 var(--font-ui);text-transform:uppercase;letter-spacing:.05em;line-height:1;padding:3px 7px;border-radius:5px;background:rgba(5,8,12,.72);color:#dbe4f0;z-index:3}
-.tct.tct-table .tct-band.enemy h2{color:#f3c4c4}
-.tct.tct-table .tct-band h2::after,.tct.tct-table .tct-band h2::before{content:none}
-.tct-table[data-rows="2"] .tct-units{align-items:flex-end}
-/* A crowded half-width band: ships shrink to their card and then overlap (the later ship on top), never spill out. */
-.tct-table[data-rows="2"] .tct-unit{min-width:0}
-.tct-table[data-rows="2"] .tct-unit:last-child:not(:first-child) .tct-unit-btn{justify-content:flex-end}
+   The hand shows each whole card at rest (name, cost, stat row); hover lifts and enlarges it over the board. */
 .tct-hand{margin-top:-18px;padding-top:0;height:calc(var(--tct-bottom) + 18px);z-index:6}
 .tct-card .tct-face{transform-origin:50% 100%}
 @media(hover:hover){
   .tct-card:hover .tct-face,.tct-card:focus-visible .tct-face{transform:translateY(-14px) scale(1.6)}
 }
+
+/* UX pass 4b (Max, 2026-12-04): "cards should be shown as a card and not like a square".
+   Every card is the whole printed card at 63:88, never cropped and never squeezed: the art box is exactly
+   --tct-unit-w x --tct-unit-h (layout.ts) and the 2px frame sits OUTSIDE it (content-box), so the art fills it with
+   no crop. A crowded band never shrinks a card: the slots shrink and the cards overlap (later on top), and the last
+   card keeps its full size so it stays inside the band.
+   Landscape (data-layout=cols): four full-height columns, Your Long | Your Short | Enemy Short | Enemy Long, ships
+   stacked in each. Portrait (rows): four stacked rows, Enemy Long on top. Each band has a label strip above its cards. */
+.tct-card img,.tct-inspect-card img{aspect-ratio:63/88;object-fit:fill;height:auto}
+.tct-unit-btn img{object-fit:fill;object-position:center}
+.tct-unit-btn .tct-face{box-sizing:content-box;width:var(--tct-unit-w);height:var(--tct-unit-h)}
+.tct-unit-btn .tct-vis{flex:none;width:auto;height:auto}
+.tct-unit,.tct-table[data-compact] .tct-unit{position:relative;min-width:0;min-height:0}
+.tct-unit-btn{width:auto;height:auto;flex:none}
+.tct-unit.sel,.tct-unit:hover,.tct-unit:focus-within{z-index:4}
+.tct-table[data-stats=over] .tct-ustats{position:absolute;left:4px;right:4px;bottom:4px;gap:1px;padding:2px 4px;font-size:12px;pointer-events:none}
+.tct-table[data-stats=over] .tct-ustat small{font-size:12px}
+.tct-table[data-compact] .tct-unit-btn .tct-face{border-width:1px}
+.tct-table[data-compact] .tct-ustats{left:1px;right:1px;bottom:1px}
+
+.tct-board{grid-template-rows:repeat(4,var(--tct-band))}
+.tct-band,.tct-table[data-compact] .tct-band{display:grid;grid-template-rows:var(--tct-head) minmax(0,1fr);padding:0 6px 5px}
+.tct-table[data-compact] .tct-band{padding:0 4px 2px}
+.tct.tct-table .tct-band h2{position:static;align-self:center;justify-self:start;display:block;margin:0;transform:none;writing-mode:horizontal-tb;font:600 13px/1 var(--font-ui);text-transform:uppercase;letter-spacing:.05em;padding:0 2px;background:none;color:#dbe4f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tct-table[data-compact].tct.tct-table .tct-band h2,.tct.tct-table[data-compact] .tct-band h2{font-size:11px}
+.tct.tct-table .tct-band.enemy h2{color:#f3c4c4}
+.tct.tct-table .tct-band h2::after,.tct.tct-table .tct-band h2::before{content:none}
+.tct-units{min-height:0;min-width:0;height:auto}
+
+/* Rows: ships side by side; a crowded row overlaps horizontally. */
+.tct-table[data-layout=rows] .tct-units{flex-direction:row;align-items:center;justify-content:center}
+.tct-table[data-layout=rows] .tct-unit{flex:0 1 auto;height:auto}
+.tct-table[data-layout=rows] .tct-unit:last-child{flex-shrink:0}
+
+/* Columns: the line of range left to right, ships stacked; a crowded column overlaps vertically. */
+.tct-table[data-layout=cols] .tct-board{grid-template-rows:var(--tct-band);grid-template-columns:repeat(4,minmax(0,1fr));max-width:none}
+.tct-table[data-layout=cols] .tct-band[data-band="0"]{grid-area:1/1}
+.tct-table[data-layout=cols] .tct-band[data-band="1"]{grid-area:1/2}
+.tct-table[data-layout=cols] .tct-band[data-band="2"]{grid-area:1/3}
+.tct-table[data-layout=cols] .tct-band[data-band="3"]{grid-area:1/4}
+.tct-table[data-layout=cols] .tct-band{background:linear-gradient(90deg,rgba(30,58,95,.38),rgba(30,58,95,.16))}
+.tct-table[data-layout=cols] .tct-band.enemy{background:linear-gradient(90deg,rgba(127,29,29,.16),rgba(127,29,29,.3))}
+.tct-table[data-layout=cols] .tct-units{flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tct-table[data-layout=cols] .tct-unit{flex:0 1 auto;width:auto;height:auto}
+.tct-table[data-layout=cols] .tct-unit:last-child{flex-shrink:0}
+.tct-table[data-layout=cols] .tct-result{top:50%}
+.tct-table[data-stats=beside] .tct-ustats{flex:0 0 96px;width:96px;align-self:flex-start;justify-content:flex-start;padding:6px 8px}
 /* ===== end UX pass 4 ===== */
