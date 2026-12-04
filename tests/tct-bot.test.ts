@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { toShipDef } from '../src/lib/tct/units.ts';
+import { toShipDef, STARTER } from '../src/lib/tct/units.ts';
 import { apply, newGame, legal, type State, type Action } from '../src/lib/tct/engine.ts';
 import { botAction } from '../src/lib/tct/bot.ts';
 import { simulate } from '../src/lib/tct/sim.ts';
@@ -42,12 +42,22 @@ test('with no enemy afloat, the bot advances toward the enemy Long to hold it', 
   assert.deepEqual(botAction(s), { t: 'move', uid: uid(s, 'yukikaze'), to: 1 });
 });
 
-test('200 bot games all finish with a winner, in a playable number of rounds', () => {
+test('free-play starter decks use only the 8 printed ships of their own faction, 15 to 20 cards, mostly cheap', () => {
+  const byId = Object.fromEntries(defs.map((d: any) => [d.id, d]));
+  for (const fac of ['Allied', 'Axis'] as const) {
+    const deck = STARTER[fac];
+    assert.ok(deck.length >= 15 && deck.length <= 20, `${fac} has ${deck.length} cards`);
+    assert.ok(deck.every((id) => byId[id]?.fac === fac), `${fac} deck has a ship from the wrong faction or an unknown id`);
+    assert.ok(deck.filter((id) => byId[id].cost <= 3).length >= deck.length / 3, `${fac} needs cheap ships for the early rounds`);
+  }
+});
+
+test('200 bot games with the starter decks all finish, and neither seat nor faction runs away with it', () => {
   const r = simulate(defs, 200);
   assert.equal(r.draws, 0);
-  assert.ok(r.avgRounds >= 6 && r.avgRounds <= 16, `avg rounds ${r.avgRounds}`);
-  // KNOWN (2026-12-04): with Drach's Basic rules (guns always hit, resources per round) and the 3-ship Quickstart
-  // decks, the bot mirror is decided by who moves first (200 of 200). Balance waits on the full US stats; the old
-  // "first player under 75%" gate came from our provisional 3+ to-hit roll, which Drach removed.
-  assert.equal(r.alliedWins + r.axisWins, r.games);
+  assert.ok(r.avgRounds >= 6 && r.avgRounds <= 22, `avg rounds ${r.avgRounds}`);
+  // Tuned 2026-12-04 (PR #42): copy counts in STARTER chosen by bot self-play. Target 45-60% first player; across three
+  // seed sets it lands at 58-61%, so the gate is 65% to catch a regression without failing on seed noise.
+  assert.ok(r.firstPlayerWins <= 130, `first player won ${r.firstPlayerWins}/200`);
+  assert.ok(r.alliedWins >= 80 && r.alliedWins <= 120, `Allied won ${r.alliedWins}/200`);
 });

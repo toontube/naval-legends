@@ -1,12 +1,12 @@
 // Bot vs bot simulation, used by scripts/tct-sim.ts and a smoke test.
 import { apply, newGame, seeded, type Side, type State } from './engine.ts';
 import { botAction, type Level } from './bot.ts';
-import { QUICKSTART, type ShipDef } from './units.ts';
+import { STARTER, type ShipDef } from './units.ts';
 
 export function playOut(defs: ShipDef[], seed: number, first: Side, levels: Record<Side, Level> = { A: 'admiral', B: 'admiral' }) {
   const rng = seeded(seed);
-  let s: State = newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first });
-  for (let i = 0; i < 5000 && !s.winner; i++) s = apply(s, botAction(s, levels[s.active]), rng).state;
+  let s: State = newGame(defs, { A: STARTER.Allied, B: STARTER.Axis }, { first, rng }); // decks shuffled, as in free play
+  for (let i = 0; i < 8000 && !s.winner; i++) s = apply(s, botAction(s, levels[s.active]), rng).state;
   return { winner: s.winner, rounds: s.round, turns: s.turn };
 }
 export function simulate(defs: ShipDef[], games = 200) {
