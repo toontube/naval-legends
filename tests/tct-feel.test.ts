@@ -6,7 +6,7 @@ import { apply, newGame, legal, scriptedDice, type State, type Action } from '..
 import { stepSpring, settled, handCurve, swayDelay, SWAY_SECONDS, leanFromVelocity, dropPlan, dropBands, flagships, fxBeats, shakeAmp, dieTumble, MAX_SHAKE, FAN_DROP } from '../src/lib/tct/feel.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
-const qs = () => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A' });
+const qs = () => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A', turn: 5 }); // round 3: 3 resources
 const run = (s: State, acts: Action[], dice: number[] = []) => { const r = scriptedDice(dice); return acts.reduce((st, a) => apply(st, a, r).state, s); };
 
 test('a spring released from an offset comes to rest on its target', () => {
@@ -95,16 +95,16 @@ test('drop: an enemy ship, or a ship after it fired, cannot be dragged', () => {
 });
 
 test('flagships are each side\'s highest cost ship on the board', () => {
-  const s = run(qs(), [{ t: 'play', id: 'uss-fletcher' }, { t: 'end' }, { t: 'play', id: 'yukikaze' }, { t: 'end' }, { t: 'play', id: 'hms-belfast' }]);
+  const s = run(qs(), [{ t: 'play', id: 'uss-fletcher' }, { t: 'end' }, { t: 'play', id: 'yukikaze' }, { t: 'end' }, { t: 'end' }, { t: 'end' }, { t: 'play', id: 'hms-belfast' }]); // round 5
   const f = flagships(s);
   const belfast = s.units.find((u) => u.id === 'hms-belfast')!.uid;
   const yuki = s.units.find((u) => u.id === 'yukikaze')!.uid;
   assert.deepEqual([...f].sort(), [belfast, yuki].sort());
 });
 
-test('fx beats: a shot carries its die roll and result; a sinking follows the hit that caused it', () => {
+test('fx beats: a hit shows no die (Basic guns always hit); a sinking follows the hit that caused it', () => {
   const beats = fxBeats([
-    { e: 'hit', uid: 'u1', target: 'u2', weapon: 'main', dmg: 4, base: 5, mod: -1, roll: 5 },
+    { e: 'hit', uid: 'u1', target: 'u2', weapon: 'main', dmg: 4, base: 5, mod: -1 },
     { e: 'sunk', uid: 'u2' },
     { e: 'miss', uid: 'u3', target: 'u1', weapon: 'sec', roll: 2, need: 3 },
     { e: 'launched', uid: 'u4', count: 2, salvo: 't1' },
@@ -113,7 +113,7 @@ test('fx beats: a shot carries its die roll and result; a sinking follows the hi
     { e: 'turn', side: 'A', round: 2, resources: 4 },
   ]);
   assert.deepEqual(beats.map((b) => b.kind), ['shot', 'sink', 'shot', 'torp', 'torp']);
-  assert.deepEqual(beats[0], { kind: 'shot', from: 'u1', to: 'u2', hit: true, dmg: 4, roll: 5, need: 3 });
+  assert.deepEqual(beats[0], { kind: 'shot', from: 'u1', to: 'u2', hit: true, dmg: 4, roll: null, need: 0 }); // Basic: no gun die
   assert.deepEqual(beats[2], { kind: 'shot', from: 'u3', to: 'u1', hit: false, dmg: 0, roll: 2, need: 3 });
   assert.deepEqual(beats[4], { kind: 'torp', to: 'u2', hit: true, dmg: 2, roll: 1, need: 5 });
 });
@@ -135,11 +135,10 @@ test('the die tumbles through other faces and always lands on the rolled face', 
   }
 });
 
-test('the engine reports the gun roll on a hit, so the die can show it (rules unchanged)', () => {
+test('a gun hit rolls no die (Drach Q8: Basic guns always hit)', () => {
   const s = run(qs(), [{ t: 'play', id: 'uss-fletcher' }, { t: 'end' }, { t: 'play', id: 'yukikaze' }, { t: 'end' }]);
   const f = s.units.find((u) => u.side === 'A')!.uid;
   const y = s.units.find((u) => u.side === 'B')!.uid;
-  const r = apply(run(s, [{ t: 'activate', uid: f }]), { t: 'fire', uid: f, weapon: 'main', target: y }, scriptedDice([4]));
-  const hit = r.events.find((e) => e.e === 'hit');
-  assert.ok(hit && hit.e === 'hit' && hit.roll === 4);
+  const r = apply(run(s, [{ t: 'activate', uid: f }]), { t: 'fire', uid: f, weapon: 'main', target: y }, scriptedDice([]));
+  assert.deepEqual(r.events.map((e) => e.e), ['hit']);
 });

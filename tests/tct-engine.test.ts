@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { toShipDef, QUICKSTART } from '../src/lib/tct/units.ts';
 import { apply, newGame, legal, damage, scriptedDice, type State, type Action, type Rng } from '../src/lib/tct/engine.ts';
-import { PEN_VS_ARM, WEIGHTS } from '../src/lib/tct/tables.ts';
+import { PEN_VS_ARM, WEIGHTS, calibreDamage } from '../src/lib/tct/tables.ts';
 import { RULES } from '../src/lib/tct/rules.config.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
@@ -12,8 +12,8 @@ const qs = () => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis });
 const noDice: Rng = () => { throw new Error('no dice expected'); };
 const run = (s: State, acts: Action[], rng: Rng = noDice) => acts.reduce((st, a) => apply(st, a, rng).state, s);
 const end: Action = { t: 'end' };
-// Skip to the turn where the active side has `n` resources (turn clock: resources = STARTING_RESOURCES + turn - 1).
-const toTurn = (n: number) => run(qs(), Array.from({ length: n - RULES.STARTING_RESOURCES }, () => end));
+// Skip to side A's turn in round n, where both players have n resources (Drach Q16: resources = round, from 1).
+const toTurn = (n: number) => run(qs(), Array.from({ length: 2 * n - 2 }, () => end));
 const uidOf = (s: State, id: string) => s.units.find((u) => u.id === id)!.uid;
 
 test('PEN vs ARM table matches every cell of the published Basic rules table', () => {
@@ -34,17 +34,20 @@ test('card parser reads batteries, weights and split torpedo mounts', () => {
   assert.equal(byId('uss-fletcher').sec, null);
 });
 
-test('damage = floor(calibre / divisor) + PEN vs ARM, never below the minimum', () => {
+test('damage = calibre table + PEN vs ARM, never below the minimum', () => {
   const iowaOnBismarck = damage(byId('uss-iowa').main!, byId('bismarck'));
-  assert.equal(iowaOnBismarck.dmg, Math.floor(16 / RULES.CALIBRE_DIVISOR) - 1);
+  assert.equal(iowaOnBismarck.dmg, calibreDamage(16) - 1);
+  assert.throws(() => calibreDamage(120), /no damage row/);
   assert.equal(damage(byId('uss-fletcher').main!, byId('bismarck')).dmg, RULES.MIN_DAMAGE);
 });
 
-test('resources follow the configured clock, are capped and unspent ones are lost', () => {
+test('resources per round from 1, both players the same, capped, unspent ones lost', () => {
   let s = qs();
-  assert.equal(s.resources, RULES.STARTING_RESOURCES);
+  assert.equal(s.resources, 1);
   s = run(s, [end]);
-  assert.equal(s.resources, RULES.STARTING_RESOURCES + (RULES.RESOURCE_CLOCK === 'turn' ? 1 : 0));
+  assert.equal(s.resources, 1); // second player, same round
+  s = run(s, [end]);
+  assert.equal(s.resources, 2);
   s = run(s, Array.from({ length: 30 }, () => end));
   assert.equal(s.resources, RULES.MAX_RESOURCES);
 });
@@ -62,27 +65,19 @@ test('activation costs 1; speed 7 moves two bands; cannot enter or pass an enemy
   let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, { t: 'play', id: 'yukikaze' }, end]); // A turn 5
   const f = uidOf(s, 'uss-fletcher');
   s = run(s, [{ t: 'activate', uid: f }]);
-  assert.equal(s.resources, 4);
+  assert.equal(s.resources, 3); // round 4: 4 resources, minus 1
   assert.throws(() => apply(s, { t: 'move', uid: f, to: 3 }, noDice)); // Yukikaze holds band 3
   s = run(s, [{ t: 'move', uid: f, to: 2 }]);
   assert.equal(s.units.find((u) => u.uid === f)!.band, 2);
   assert.throws(() => apply(s, { t: 'move', uid: f, to: 1 }, noDice)); // one move per activation
 });
 
-test('move then fire: once a ship fires it may not move', () => {
+test('guns always hit with no die (Basic); once a ship fires it may not move', () => {
   let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, { t: 'play', id: 'yukikaze' }, end]);
   const f = uidOf(s, 'uss-fletcher'), y = uidOf(s, 'yukikaze');
-  s = run(s, [{ t: 'activate', uid: f }, { t: 'fire', uid: f, weapon: 'main', target: y }], scriptedDice([6]));
+  s = run(s, [{ t: 'activate', uid: f }, { t: 'fire', uid: f, weapon: 'main', target: y }]); // noDice: a roll would throw
   assert.equal(s.units.find((u) => u.uid === y)!.hp, 3 - damage(byId('uss-fletcher').main!, byId('yukikaze')).dmg);
   assert.ok(!legal(s).some((a) => a.t === 'move'));
-});
-
-test('a roll under GUN_HIT_ON misses and deals nothing', { skip: RULES.GUN_HIT_ON <= 1 }, () => {
-  let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, { t: 'play', id: 'yukikaze' }, end]);
-  const f = uidOf(s, 'uss-fletcher'), y = uidOf(s, 'yukikaze');
-  const r = apply(run(s, [{ t: 'activate', uid: f }]), { t: 'fire', uid: f, weapon: 'main', target: y }, scriptedDice([RULES.GUN_HIT_ON - 1]));
-  assert.equal(r.events[0].e, 'miss');
-  assert.equal(r.state.units.find((u) => u.uid === y)!.hp, 3);
 });
 
 test('secondary and Short-range main reach only the adjacent band; long main reaches any band', () => {
@@ -97,24 +92,28 @@ test('torpedoes: dodge roll by speed, each hit deals 1D6, a salvo travels on', (
   let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, { t: 'play', id: 'yukikaze' }, end]);
   const f = uidOf(s, 'uss-fletcher');
   s = run(s, [{ t: 'activate', uid: f }, { t: 'move', uid: f, to: 2 }]);
-  // 10 tubes -> 3 torpedoes into band 3. Yukikaze (SPD 7) evades on 4+: evade, evade, then hit for 2.
-  const r = apply(s, { t: 'torp', uid: f, mount: 0 }, scriptedDice([4, 6, 1, 2]));
+  // 10 tubes (central launcher) -> 3 torpedoes into band 3. Yukikaze (SPD 7) evades on 4+: evade, evade, then hit
+  // for 1 on the die +1 because Yukikaze has no TDS.
+  const r = apply(s, { t: 'torp', uid: f, mount: 0 }, scriptedDice([4, 6, 1, 1]));
   assert.deepEqual(r.events.map((e) => e.e), ['launched', 'evaded', 'evaded', 'torpHit']);
+  assert.equal((r.events[3] as any).dmg, 2);
   assert.equal(r.state.units.find((u) => u.id === 'yukikaze')!.hp, 1);
   assert.equal(RULES.EVADE(2), 6); assert.equal(RULES.EVADE(5), 5); assert.equal(RULES.EVADE(7), 4);
 });
 
-test('split port/starboard mounts: only one side per turn, each used once', () => {
+test('split port/starboard mounts: each side fires one salvo per turn, each used once', () => {
   let s = run(toTurn(5), [{ t: 'play', id: 'hms-belfast' }, end, end]);
   const b = uidOf(s, 'hms-belfast');
   s = run(s, [{ t: 'activate', uid: b }, { t: 'torp', uid: b, mount: 0 }]);
+  assert.deepEqual(legal(s).filter((a) => a.t === 'torp'), [{ t: 'torp', uid: b, mount: 1 }]);
+  s = run(s, [{ t: 'torp', uid: b, mount: 1 }]);
   assert.ok(!legal(s).some((a) => a.t === 'torp'));
 });
 
 test('annihilation: sinking the last ship with an empty hand wins', () => {
   let s = newGame(defs, { A: ['uss-iowa'], B: ['yukikaze'] }, { turn: 23 });
   s = run(s, [{ t: 'play', id: 'uss-iowa' }, end, { t: 'play', id: 'yukikaze' }, end]);
-  const r = apply(run(s, [{ t: 'activate', uid: uidOf(s, 'uss-iowa') }]), { t: 'fire', uid: uidOf(s, 'uss-iowa'), weapon: 'main', target: uidOf(s, 'yukikaze') }, scriptedDice([6]));
+  const r = apply(run(s, [{ t: 'activate', uid: uidOf(s, 'uss-iowa') }]), { t: 'fire', uid: uidOf(s, 'uss-iowa'), weapon: 'main', target: uidOf(s, 'yukikaze') }, noDice);
   assert.deepEqual(r.state.winner, { side: 'A', how: 'annihilation' });
   assert.deepEqual(legal(r.state), []);
 });
@@ -140,9 +139,31 @@ test('malformed actions throw instead of passing silently', () => {
   assert.throws(() => apply(s, { t: 'play', id: 'nope' }, noDice), /cannot play/);
 });
 
-test('free battle turn 1: the opening player can afford a ship at once (Max: start at 3)', () => {
-  for (const first of ['A', 'B'] as const) {
-    const s = newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first });
-    assert.ok(legal(s).some((a) => a.t === 'play'), `first=${first}: no ship playable on turn 1`);
-  }
+test('deck: shuffle with the rng, draw 7 to open, draw 1 at the start of each turn', () => {
+  const deck = ['uss-fletcher', 'uss-fletcher', 'uss-fletcher', 'hms-belfast', 'hms-belfast', 'uss-iowa', 'uss-iowa', 'uss-iowa', 'hms-warspite'];
+  const s = newGame(defs, { A: deck, B: deck }, { rng: scriptedDice([1, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6, 1, 2, 3, 4]) });
+  assert.equal(s.hand.A.length, 7);
+  assert.equal(s.deck.A.length, 2);
+  assert.deepEqual([...s.hand.A, ...s.deck.A].sort(), [...deck].sort());
+  const r = apply(s, end, noDice);
+  assert.equal(r.state.hand.B.length, 8);
+  assert.deepEqual(r.events.map((e) => e.e), ['turn', 'drew']);
+});
+
+test('run out of cards: you lose only when no ships in play, none in hand and the deck is empty', () => {
+  let s = newGame(defs, { A: ['uss-iowa'], B: ['yukikaze', 'yukikaze', 'yukikaze', 'yukikaze', 'yukikaze', 'yukikaze', 'yukikaze', 'bismarck'] }, { turn: 23 });
+  assert.deepEqual(s.deck.B, ['bismarck']);
+  s = run(s, [{ t: 'play', id: 'uss-iowa' }, end, { t: 'play', id: 'yukikaze' }, end]);
+  const iowa = uidOf(s, 'uss-iowa');
+  s = run(s, [{ t: 'activate', uid: iowa }, { t: 'fire', uid: iowa, weapon: 'main', target: uidOf(s, 'yukikaze') }]);
+  assert.equal(s.winner, undefined); // B still holds ships in hand
+});
+
+test('enemy Long: you may not enter it while an enemy card is there (Drach Q12)', () => {
+  let s = newGame(defs, { A: ['uss-fletcher'], B: ['yukikaze'] }, { turn: 23 });
+  s = run(s, [{ t: 'play', id: 'uss-fletcher' }, end, { t: 'play', id: 'yukikaze' }, end]);
+  const f = uidOf(s, 'uss-fletcher');
+  s = run(s, [{ t: 'activate', uid: f }, { t: 'move', uid: f, to: 2 }, end, end, { t: 'activate', uid: f }]);
+  assert.ok(legal(s).some((a) => a.t === 'move'), 'Fletcher can still move');
+  assert.ok(!legal(s).some((a) => a.t === 'move' && a.to === 3), 'Yukikaze sits in the enemy Long');
 });

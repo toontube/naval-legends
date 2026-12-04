@@ -44,7 +44,7 @@ test('mission 2 (close the range) replays through the engine to a guaranteed win
   for (const k of ['activated', 'moved', 'launched', 'torpHit', 'sunk']) assert.ok(kinds.includes(k as any), `teaches ${k}`);
 });
 
-test('mission 3 is the full Quickstart, you move first with 3 resources, and the Cadet bot can finish it', () => {
+test('mission 3 is the full Quickstart, opening in round 3 with 3 resources, and the Cadet bot can finish it', () => {
   const m = mission(3);
   let s = m.start(defs);
   assert.equal(m.free, true);
@@ -68,12 +68,10 @@ test('every mission line exists, has at most 12 words and no em dashes; Drach li
   }
 });
 
-test('mission lines match the current rules: start at 3, +1 a turn, 3+ to hit, evade on 4+ for speed 7', async () => {
+test('mission lines match the current rules: guns always hit, evade on 4+ for speed 7', async () => {
   const { RULES } = await import('../src/lib/tct/rules.config.ts');
-  assert.equal(RULES.STARTING_RESOURCES, 3);
-  assert.equal(RULES.GUN_HIT_ON, 3);
   assert.equal(RULES.EVADE(7), 4);
-  assert.match(byId['m1-fire'].admiral, /3 or more hits/);
+  assert.match(byId['m1-fire'].admiral, /always hit/);
   assert.match(byId['m2-torp'].admiral, /4 or more/);
   assert.equal(RULES.MOVE_BANDS(7), 2);
   assert.match(byId['m2-move'].admiral, /two bands/);

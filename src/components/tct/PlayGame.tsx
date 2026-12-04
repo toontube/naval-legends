@@ -251,7 +251,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     const f = first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : first;
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
-    setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f }));
+    setGame(newGame(defs, { A: QUICKSTART[fac], B: QUICKSTART[enemy] }, { first: f, rng: live }));
     setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); resetDispatch();
     navigated.current = true; wantFocus.current = true;
   }

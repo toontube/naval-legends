@@ -21,10 +21,12 @@ function atSea(s: State, id: string, side: Side, band: Band, hp?: number) {
   s.hand[side].splice(s.hand[side].indexOf(id), 1);
   const d = s.defs[id];
   s.units.push({ uid: `u${s.nextId++}`, id, side, band, hp: hp ?? d.hp, playedTurn: 0, active: false, moved: false,
-    fired: [], torpedoed: false, mountsUsed: d.mounts.map(() => false), mountTurn: 0 });
+    fired: [], torpedoed: false, mountsUsed: d.mounts.map(() => false) });
 }
 const end: Action = { t: 'end' };
-const duel = (defs: ShipDef[]) => newGame(defs, { A: ['uss-fletcher'], B: ['yukikaze'] }, {});
+// Missions open in round 3 (3 resources) so the 3-cost destroyers can act. Free play starts at round 1 per the rules.
+const ROUND_3 = 5;
+const duel = (defs: ShipDef[]) => newGame(defs, { A: ['uss-fletcher'], B: ['yukikaze'] }, { turn: ROUND_3 });
 
 export const MISSIONS: Mission[] = [
   {
@@ -39,7 +41,7 @@ export const MISSIONS: Mission[] = [
       { line: 'm1-activate', you: { t: 'activate', uid: 'u2' } },
       { line: 'm1-fire', you: { t: 'fire', uid: 'u2', weapon: 'main', target: 'u1' } },
     ],
-    dice: [5], // Fletcher's shot hits
+    dice: [], // Basic guns always hit
     done: 'm1-done',
   },
   {
@@ -51,12 +53,12 @@ export const MISSIONS: Mission[] = [
       { line: 'm2-move', you: { t: 'move', uid: 'u2', to: 2 } },
       { line: 'm2-torp', you: { t: 'torp', uid: 'u2', mount: 0 } },
     ],
-    dice: [2, 3], // the first torpedo is not dodged (needs 4+), and its damage die rolls 3: Yukikaze sinks
+    dice: [2, 3], // the first torpedo is not dodged (needs 4+), damage 3 +1 (Yukikaze has no TDS): she sinks
     done: 'm2-done',
   },
   {
     id: 3, title: 'Win the battle', goal: 'Sink every enemy ship, or hold their Long',
-    start: (defs) => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A' }),
+    start: (defs) => newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { first: 'A', turn: ROUND_3 }),
     steps: [], dice: [], intro: 'm3-intro', done: 'm3-done', free: true,
   },
 ];

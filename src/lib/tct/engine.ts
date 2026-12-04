@@ -1,19 +1,19 @@
 // TIN CANS & TITANS Basic rules engine. Pure: no DOM, no Math.random. Dice come from the injected rng.
 // One reducer, apply(state, action, rng) -> { state, events }. Illegal actions throw; use legal() to ask first.
 import { RULES } from './rules.config.ts';
-import { PEN_VS_ARM } from './tables.ts';
+import { PEN_VS_ARM, calibreDamage } from './tables.ts';
 import type { Battery, Faction, ShipDef } from './units.ts';
 
 export type Side = 'A' | 'B';
 export type Band = 0 | 1 | 2 | 3; // 0 = A Long, 1 = A Short, 2 = B Short, 3 = B Long
 export type Weapon = 'main' | 'sec';
 export type Unit = { uid: string; id: string; side: Side; band: Band; hp: number; playedTurn: number;
-  active: boolean; moved: boolean; fired: Weapon[]; torpedoed: boolean; mountsUsed: boolean[]; mountTurn: number };
+  active: boolean; moved: boolean; fired: Weapon[]; torpedoed: boolean; mountsUsed: boolean[] };
 export type Salvo = { id: string; side: Side; band: number; count: number; travelLeft: number };
 export type State = {
   defs: Record<string, ShipDef>; fac: Record<Side, Faction>;
   turn: number; round: number; first: Side; active: Side; resources: number;
-  hand: Record<Side, string[]>; units: Unit[]; salvos: Salvo[];
+  deck: Record<Side, string[]>; hand: Record<Side, string[]>; units: Unit[]; salvos: Salvo[];
   hold: Record<Side, number>; nextId: number; activeUid?: string;
   winner?: { side: Side; how: 'annihilation' | 'hold-long' };
 };
@@ -21,9 +21,9 @@ export type Action =
   | { t: 'play'; id: string } | { t: 'activate'; uid: string } | { t: 'move'; uid: string; to: Band }
   | { t: 'fire'; uid: string; weapon: Weapon; target: string } | { t: 'torp'; uid: string; mount: number } | { t: 'end' };
 export type GameEvent =
-  | { e: 'turn'; side: Side; round: number; resources: number } | { e: 'played'; side: Side; uid: string; id: string }
+  | { e: 'turn'; side: Side; round: number; resources: number } | { e: 'drew'; side: Side; id: string } | { e: 'played'; side: Side; uid: string; id: string }
   | { e: 'activated'; uid: string } | { e: 'moved'; uid: string; from: Band; to: Band }
-  | { e: 'hit'; uid: string; target: string; weapon: Weapon; dmg: number; base: number; mod: number; roll?: number }
+  | { e: 'hit'; uid: string; target: string; weapon: Weapon; dmg: number; base: number; mod: number }
   | { e: 'miss'; uid: string; target: string; weapon: Weapon; roll: number; need: number } | { e: 'sunk'; uid: string } | { e: 'launched'; uid: string; count: number; salvo: string }
   | { e: 'evaded'; target: string; roll: number; need: number } | { e: 'torpHit'; target: string; dmg: number; roll?: number; need?: number; salvo?: string }
   | { e: 'holding'; side: Side; count: number } | { e: 'win'; side: Side; how: 'annihilation' | 'hold-long' };
@@ -35,23 +35,41 @@ export const ownLong = (s: Side): Band => (s === 'A' ? 0 : 3);
 export const enemyLong = (s: Side): Band => (s === 'A' ? 3 : 0);
 export const d6 = (rng: Rng) => 1 + Math.floor(rng() * 6);
 export const def = (s: State, u: Unit) => s.defs[u.id];
-// STARTING_RESOURCES on the first turn, +1 per clock tick, capped: 3, 4, 5, ... 12.
-export const resourcesFor = (turn: number, round: number) =>
-  Math.min(RULES.MAX_RESOURCES, RULES.STARTING_RESOURCES - 1 + (RULES.RESOURCE_CLOCK === 'turn' ? turn : round));
+// Drach 2026-12-04 (Q16): resources per ROUND, both players get the same value: 1, 2, 3, ... capped at 12.
+export const resourcesFor = (_turn: number, round: number) => Math.min(RULES.MAX_RESOURCES, round);
+// Fisher-Yates with the injected rng (no Math.random in the engine).
+export function shuffle<T>(xs: T[], rng: Rng): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+// Top card of the deck goes to the hand. An empty deck draws nothing.
+function draw(s: State, side: Side, ev?: GameEvent[]) {
+  const id = s.deck[side].shift();
+  if (id === undefined) return;
+  s.hand[side].push(id);
+  ev?.push({ e: 'drew', side, id });
+}
 
-export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number } = {}): State {
+// `fleets` are the two decks. With opts.rng each deck is shuffled; without it the listed order is the draw order
+// (tutorials and tests). Each player then draws OPENING_HAND cards (Drach Q18).
+export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number; rng?: Rng } = {}): State {
   const map = Object.fromEntries(defs.map((d) => [d.id, d]));
   for (const id of [...fleets.A, ...fleets.B]) if (!map[id]) throw new Error(`unknown ship ${id}`);
   const first = opts.first ?? 'A';
   const turn = opts.turn ?? 1; // tests may start later; first player always opens
   const round = Math.ceil(turn / 2);
-  return { defs: map, fac: { A: map[fleets.A[0]].fac, B: map[fleets.B[0]].fac }, turn, round, first, active: first,
-    resources: resourcesFor(turn, round), hand: { A: [...fleets.A], B: [...fleets.B] }, units: [], salvos: [], hold: { A: 0, B: 0 }, nextId: 1 };
+  const deck = (xs: string[]) => (opts.rng ? shuffle(xs, opts.rng) : [...xs]);
+  const s: State = { defs: map, fac: { A: map[fleets.A[0]].fac, B: map[fleets.B[0]].fac }, turn, round, first, active: first,
+    resources: resourcesFor(turn, round), deck: { A: deck(fleets.A), B: deck(fleets.B) }, hand: { A: [], B: [] },
+    units: [], salvos: [], hold: { A: 0, B: 0 }, nextId: 1 };
+  for (const side of ['A', 'B'] as Side[]) for (let i = 0; i < RULES.OPENING_HAND; i++) draw(s, side);
+  return s;
 }
 
-// Damage of one battery on one target: floor(calibre / divisor) + PEN vs ARM, at least MIN_DAMAGE.
+// Damage of one battery on one target: calibre-to-damage table + PEN vs ARM, at least MIN_DAMAGE. Guns always hit (Basic).
 export function damage(b: Battery, target: ShipDef) {
-  const base = Math.floor(b.calibre / RULES.CALIBRE_DIVISOR);
+  const base = calibreDamage(b.calibre);
   const mod = PEN_VS_ARM[b.pen][target.arm];
   return { base, mod, dmg: Math.max(RULES.MIN_DAMAGE, base + mod) };
 }
@@ -88,7 +106,7 @@ export const canFire = (s: State, u: Unit, w: Weapon, t: Unit) => {
     (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 };
 export const canTorp = (s: State, u: Unit, mount: number) =>
-  s.activeUid === u.uid && Number.isInteger(mount) && mount >= 0 && mount < def(s, u).mounts.length && !u.mountsUsed[mount] && u.mountTurn !== s.turn &&
+  s.activeUid === u.uid && Number.isInteger(mount) && mount >= 0 && mount < def(s, u).mounts.length && !u.mountsUsed[mount] &&
   (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 
 // Every legal action right now. The UI and the bot both use this; the reducer enforces the same checks.
@@ -122,7 +140,8 @@ function hurt(s: State, target: Unit, dmg: number, ev: GameEvent[]) {
 }
 function checkAnnihilation(s: State, ev: GameEvent[]) {
   for (const side of ['A', 'B'] as Side[]) {
-    if (!s.winner && s.hand[side].length === 0 && !s.units.some((u) => u.side === side)) {
+    // Drach Q15: lose when you have no ships in play and none in hand after your final draw (deck empty).
+    if (!s.winner && s.hand[side].length === 0 && s.deck[side].length === 0 && !s.units.some((u) => u.side === side)) {
       s.winner = { side: other(side), how: 'annihilation' };
       ev.push({ e: 'win', side: other(side), how: 'annihilation' });
     }
@@ -142,7 +161,8 @@ function advanceSalvo(s: State, sv: Salvo, rng: Rng, ev: GameEvent[]) {
     left -= 1;
     if (roll >= need) { ev.push({ e: 'evaded', target: t.uid, roll, need }); continue; }
     sv.count -= 1;
-    const dmg = 1 + Math.floor(rng() * RULES.TORPEDO_DAMAGE_DIE);
+    // Drach Q23: a ship with no torpedo defence system (TDS) takes +1 damage from a torpedo hit.
+    const dmg = 1 + Math.floor(rng() * RULES.TORPEDO_DAMAGE_DIE) + (def(s, t).tds ? 0 : RULES.NO_TDS_TORPEDO_BONUS);
     ev.push({ e: 'torpHit', target: t.uid, dmg, roll, need, salvo: sv.id });
     hurt(s, t, dmg, ev);
   }
@@ -161,7 +181,7 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       s.resources -= s.defs[a.id].cost;
       const uid = `u${s.nextId++}`;
       s.units.push({ uid, id: a.id, side, band: ownLong(side), hp: s.defs[a.id].hp, playedTurn: s.turn, active: false, moved: false,
-        fired: [], torpedoed: false, mountsUsed: s.defs[a.id].mounts.map(() => false), mountTurn: 0 });
+        fired: [], torpedoed: false, mountsUsed: s.defs[a.id].mounts.map(() => false) });
       ev.push({ e: 'played', side, uid, id: a.id });
       break;
     }
@@ -187,21 +207,17 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       const t = unit(s, a.target);
       if (!canFire(s, u, a.weapon, t)) throw new Error(`cannot fire ${a.weapon} at ${a.target}`);
       u.fired.push(a.weapon);
-      let roll: number | undefined;
-      if (RULES.GUN_HIT_ON > 1) {
-        roll = d6(rng);
-        if (roll < RULES.GUN_HIT_ON) { ev.push({ e: 'miss', uid: u.uid, target: t.uid, weapon: a.weapon, roll, need: RULES.GUN_HIT_ON }); break; }
-      }
+      // Drach Q8: Basic rules have no roll to hit. Guns always hit.
       const { dmg, base, mod } = damage(def(s, u)[a.weapon]!, def(s, t));
-      ev.push({ e: 'hit', uid: u.uid, target: t.uid, weapon: a.weapon, dmg, base, mod, ...(roll === undefined ? {} : { roll }) });
+      ev.push({ e: 'hit', uid: u.uid, target: t.uid, weapon: a.weapon, dmg, base, mod });
       hurt(s, t, dmg, ev);
       break;
     }
     case 'torp': {
       const u = unit(s, a.uid);
       if (!canTorp(s, u, a.mount)) throw new Error(`cannot launch mount ${a.mount}`);
+      // Drach Q21: each launcher (port, starboard or one central mount) fires its whole salvo once.
       u.mountsUsed[a.mount] = true;
-      u.mountTurn = s.turn;
       u.torpedoed = true;
       const count = Math.ceil(def(s, u).mounts[a.mount] / RULES.TUBES_PER_TORPEDO);
       const sv: Salvo = { id: `t${s.turn}-${u.uid}`, side, band: u.band, count, travelLeft: RULES.TORPEDO_TRAVEL };
@@ -228,6 +244,8 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       s.activeUid = undefined;
       for (const u of s.units) Object.assign(u, { active: false, moved: false, fired: [], torpedoed: false });
       ev.push({ e: 'turn', side: s.active, round: s.round, resources: s.resources });
+      draw(s, s.active, ev); // Drach Q18: draw 1 at the start of each turn
+      checkAnnihilation(s, ev);
       for (const sv of s.salvos.filter((x) => x.side === s.active)) advanceSalvo(s, sv, rng, ev);
       break;
     }

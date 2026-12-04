@@ -30,7 +30,7 @@ test('popsFrom turns hits, misses, dodges and sinkings into a short label on the
 test('reachOf lists the bands the selected ship can move to and the ships it can hit, from the legal actions', () => {
   // Fletcher (u1) is active in your Long, Yukikaze (u2) in the enemy Long.
   const rng = scriptedDice([]);
-  let s = newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, {});
+  let s = newGame(defs, { A: QUICKSTART.Allied, B: QUICKSTART.Axis }, { turn: 5 }); // round 3: 3 resources
   const opening: Action[] = [{ t: 'play', id: 'uss-fletcher' }, { t: 'end' }, { t: 'play', id: 'yukikaze' }, { t: 'end' }, { t: 'activate', uid: 'u1' }];
   for (const a of opening) s = apply(s, a, rng).state;
   const r = reachOf(legal(s), 'u1');
