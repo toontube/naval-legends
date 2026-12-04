@@ -25,7 +25,7 @@ The second torpedo hit the stern. It destroyed the rudder and two of the four pr
 Faulkner was now commanding a cruiser that could only travel in wide, looping circles.
 
 <figure>
-<img src="/images/hms-edinburgh-damage.jpg" alt="HMS Edinburgh stern torpedo damage, May 1942" />
+<img src="/images/hms-edinburgh-damage.jpg" alt="HMS Edinburgh stern torpedo damage, May 1942" width="800" height="566" loading="lazy" decoding="async" />
 <figcaption>The cruiser's wrecked stern after U-456's torpedo destroyed the rudder and two propellers. Photo: Imperial War Museums (MH 23866), public domain.</figcaption>
 </figure>
 
@@ -64,7 +64,7 @@ In September 1981, Jessop's divers descended to the wreck. They cut through the 
 They found the first gold bar on September 15. Over the following weeks, they pulled out 431 of the 465 bars. When Arctic storms forced them to stop in early October, the recovered gold was worth £45 million.
 
 <figure>
-<img src="/images/edinburgh-salvage-crew.jpg" alt="Keith Jessop's salvage crew with gold bars recovered from HMS Edinburgh, 1981" />
+<img src="/images/edinburgh-salvage-crew.jpg" alt="Keith Jessop's salvage crew with gold bars recovered from HMS Edinburgh, 1981" width="1600" height="1066" loading="lazy" decoding="async" />
 <figcaption>Jessop's crew with some of the 431 gold bars pulled from Edinburgh's wreck, 800 feet down in the Barents Sea. Photo: The Times.</figcaption>
 </figure>
 

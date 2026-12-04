@@ -1,10 +1,10 @@
 ---
 import '../styles/global.css';
-import KSBanner from '../components/KSBanner.astro';
+import CampaignBanner from '../components/CampaignBanner.astro';
 
 interface Props {
   class?: string;
-  /** Site-wide Kickstarter banner. Off for sections it does not apply to. */
+  /** Site-wide campaign banner (src/data/campaign.ts). Off for sections it does not apply to. */
   banner?: boolean;
   /** Pin the page to the dark theme and ignore the visitor's saved choice (the choice itself is kept for the rest of the site). */
   darkOnly?: boolean;
@@ -21,6 +21,7 @@ const { class: className, banner = true, darkOnly = false } = Astro.props;
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title="Bravo Zulu" href="/rss.xml" />
 
   <!-- Fonts: preload critical, lazy-load rest -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -62,7 +63,7 @@ const { class: className, banner = true, darkOnly = false } = Astro.props;
 </head>
 <body class={className}>
   <a href="#main" class="skip-link">Skip to content</a>
-  {banner && <KSBanner />}
+  {banner && <CampaignBanner />}
   <slot />
 
   {!darkOnly && (

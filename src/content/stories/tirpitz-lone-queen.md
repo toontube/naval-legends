@@ -61,7 +61,7 @@ Tirpitz had fired her main guns at an enemy for one morning in three and a half 
 
 Compare her sister's single week in the Atlantic. Tirpitz made a different trade. The fear of her reached as far as France: the 1942 [St Nazaire raid](/stories/hms-campbeltown-st-nazaire/) rammed a destroyer into the only Atlantic dry dock big enough to take her. She stayed home and made the other side spend.
 
-<figure><img src="/images/tirpitz-lone-queen.jpg" alt="Battleship Tirpitz partly hidden by a smokescreen at Kaafjord during a Fleet Air Arm attack in 1944" /><figcaption>Tirpitz partly covered by a smokescreen at Kåfjord, photographed during a Fleet Air Arm attack in 1944. Imperial War Museum A 22634, public domain, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/tirpitz-lone-queen.jpg" alt="Battleship Tirpitz partly hidden by a smokescreen at Kaafjord during a Fleet Air Arm attack in 1944" width="1271" height="689" loading="lazy" decoding="async" /><figcaption>Tirpitz partly covered by a smokescreen at Kåfjord, photographed during a Fleet Air Arm attack in 1944. Imperial War Museum A 22634, public domain, via Wikimedia Commons.</figcaption></figure>
 
 ## What is left
 

@@ -68,6 +68,8 @@ const { active, showThemeToggle = false } = Astro.props;
     letter-spacing: -0.01em;
     white-space: nowrap;
     flex-shrink: 0;
+    display: inline-block;
+    padding-block: 0.25rem; /* 24px+ tap target (WCAG 2.5.8) */
   }
 
   @media (max-width: 400px) {
@@ -99,6 +101,8 @@ const { active, showThemeToggle = false } = Astro.props;
     transition: color 0.2s;
     padding: 0.25rem;
     line-height: 1;
+    min-width: 32px;
+    min-height: 32px;
   }
 
   .theme-toggle:hover {

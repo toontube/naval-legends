@@ -69,7 +69,7 @@ On 7 August 2015 Allen's team went back with the yacht M/Y Octopus and a remotel
 
 After conservation the bell was unveiled by Princess Anne on 24 May 2016, 75 years to the day after the sinking. It is on display at the National Museum of the Royal Navy in Portsmouth, the city where Briggs died. Hood is still on any list of the [worst naval disasters](/stories/worst-naval-disasters/), and the bell is the largest piece of her anyone can go and look at.
 
-<figure><img src="/images/hms-hood-three-survivors.jpg" alt="Battlecruiser HMS Hood at sea in 1924" /><figcaption>HMS Hood, 17 March 1924. Photograph by Allan C. Green, restoration by Adam Cuerden. Public domain, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/hms-hood-three-survivors.jpg" alt="Battlecruiser HMS Hood at sea in 1924" width="1600" height="1020" loading="lazy" decoding="async" /><figcaption>HMS Hood, 17 March 1924. Photograph by Allan C. Green, restoration by Adam Cuerden. Public domain, via Wikimedia Commons.</figcaption></figure>
 
 ---
 

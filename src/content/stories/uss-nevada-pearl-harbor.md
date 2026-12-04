@@ -77,7 +77,7 @@ The cold and the dark have preserved her paint. On her stern, the robot photogra
 
 Back in Pearl Harbor, the spot where her crew ran her aground is still called Hospital Point. Every ship leaving the harbor passes it.
 
-<figure><img src="/images/uss-nevada-pearl-harbor.jpg" alt="USS Nevada beached and burning at Hospital Point, Pearl Harbor, December 7, 1941, with the tug Hoga alongside" /><figcaption>USS Nevada beached at Hospital Point at 9:25 on December 7, 1941, with the tug Hoga alongside. US Navy photograph 80-G-19940, National Archives, public domain.</figcaption></figure>
+<figure><img src="/images/uss-nevada-pearl-harbor.jpg" alt="USS Nevada beached and burning at Hospital Point, Pearl Harbor, December 7, 1941, with the tug Hoga alongside" width="1600" height="1263" loading="lazy" decoding="async" /><figcaption>USS Nevada beached at Hospital Point at 9:25 on December 7, 1941, with the tug Hoga alongside. US Navy photograph 80-G-19940, National Archives, public domain.</figcaption></figure>
 
 ---
 

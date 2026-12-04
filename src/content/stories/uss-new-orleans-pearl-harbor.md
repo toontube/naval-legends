@@ -69,7 +69,7 @@ Her bow sat on the floor of [Iron Bottom Sound](/stories/ironbottom-sound/) for 
 The bow is still down there. So are the men who were standing near Turret No. 2.
 
 
-<figure><img src="/images/uss-new-orleans-pearl-harbor.jpg" alt="USS New Orleans underway off Hawaii, July 8, 1942" /><figcaption>USS New Orleans during exercises off Hawaii, July 8, 1942. Seven months after Pearl Harbor, five months before Tassafaronga took her bow. US Navy photograph 80-G-10115, public domain.</figcaption></figure>
+<figure><img src="/images/uss-new-orleans-pearl-harbor.jpg" alt="USS New Orleans underway off Hawaii, July 8, 1942" width="1600" height="1200" loading="lazy" decoding="async" /><figcaption>USS New Orleans during exercises off Hawaii, July 8, 1942. Seven months after Pearl Harbor, five months before Tassafaronga took her bow. US Navy photograph 80-G-10115, public domain.</figcaption></figure>
 
 ---
 

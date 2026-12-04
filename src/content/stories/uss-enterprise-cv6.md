@@ -41,7 +41,7 @@ The bomb went off below the deck. The explosion threw most of the forward elevat
 
 The casualty count varies too. The most common figure is 14 killed and 68 wounded. One Japanese-language-based account says 13 killed. Pacific Wrecks gives 34 wounded. All agree on the main point: damage control had the fires out in about 30 minutes, the ship stayed in formation, and the damage was bad enough that she had to return to the United States for repairs. Enterprise was out of the war.
 
-<figure><img src="/images/uss-enterprise-cv6.jpg" alt="USS Enterprise (CV-6) hit by a kamikaze on 14 May 1945" /><figcaption>Enterprise is hit by Tomiyasu's Zero on 14 May 1945, photographed from USS Bataan (CVL-29). US Navy photo 80-G-323565. Public domain.</figcaption></figure>
+<figure><img src="/images/uss-enterprise-cv6.jpg" alt="USS Enterprise (CV-6) hit by a kamikaze on 14 May 1945" width="1600" height="1186" loading="lazy" decoding="async" /><figcaption>Enterprise is hit by Tomiyasu's Zero on 14 May 1945, photographed from USS Bataan (CVL-29). US Navy photo 80-G-323565. Public domain.</figcaption></figure>
 
 ## The name that took 50 years
 

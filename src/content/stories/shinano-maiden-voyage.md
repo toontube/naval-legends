@@ -83,4 +83,4 @@ The Yamato Museum in Kure, where Shinano was headed the night she sank, now hous
 - [IJN Shinano (1944) (Naval Encyclopedia)](https://naval-encyclopedia.com/ww2/japan/shinano.php)
 - Enright, Joseph F., and James W. Ryan. *Shinano! The Sinking of Japan's Secret Supership.* St. Martin's Press, 1987.
 
-<figure><img src="/images/shinano.jpg" alt="IJN Shinano underway during sea trials, November 11, 1944" /><figcaption>Shinano during sea trials, November 11, 1944. Photographed by Hiroshi Arakawa. One of only three known photographs. Yamato Museum, Kure. Public domain.</figcaption></figure>
+<figure><img src="/images/shinano.jpg" alt="IJN Shinano underway during sea trials, November 11, 1944" width="1600" height="819" loading="lazy" decoding="async" /><figcaption>Shinano during sea trials, November 11, 1944. Photographed by Hiroshi Arakawa. One of only three known photographs. Yamato Museum, Kure. Public domain.</figcaption></figure>

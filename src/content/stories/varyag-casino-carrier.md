@@ -35,7 +35,7 @@ Ukraine had one condition: any equipment with military value would be stripped b
 Before the ship left Ukraine, Xu loaded 40 tonnes of carrier design documents into eight trucks and shipped them to China. Blueprints, engineering specifications, construction records, carrier deck simulator plans, and training syllabi for carrier-based flight crews. Forty tonnes of paper is roughly 8 million pages.
 
 <figure>
-  <img src="/images/varyag-refitting.jpg" alt="Varyag during refitting at Dalian shipyard, China" />
+  <img src="/images/varyag-refitting.jpg" alt="Varyag during refitting at Dalian shipyard, China" width="1200" height="900" loading="lazy" decoding="async" />
   <figcaption>Varyag at Dalian shipyard during her nine-year transformation into Liaoning.</figcaption>
 </figure>
 
@@ -76,7 +76,7 @@ Dalian Shipbuilding Industry Company spent nine years rebuilding the hull into a
 Sea trials began in August 2011. On September 25, 2012, the ship was commissioned into the People's Liberation Army Navy as Liaoning, hull number 16. China's first aircraft carrier.
 
 <figure>
-  <img src="/images/liaoning-operational.jpg" alt="Liaoning (CV-16) underway, 2021" />
+  <img src="/images/liaoning-operational.jpg" alt="Liaoning (CV-16) underway, 2021" width="1200" height="800" loading="lazy" decoding="async" />
   <figcaption>Liaoning at sea, 2021. The former casino that never existed.</figcaption>
 </figure>
 

@@ -15,7 +15,7 @@ On the morning of December 7, 1941, USS Phoenix was moored northeast of Ford Isl
 Phoenix got underway.
 
 <figure>
-  <img src="/images/uss-phoenix-channel.jpg" alt="USS Phoenix steaming down the channel at Pearl Harbor on December 7, 1941" />
+  <img src="/images/uss-phoenix-channel.jpg" alt="USS Phoenix steaming down the channel at Pearl Harbor on December 7, 1941" width="500" height="396" loading="lazy" decoding="async" />
   <figcaption>USS Phoenix steaming down the Pearl Harbor channel, December 7, 1941. U.S. Navy photograph, National Archives (NH 50766).</figcaption>
 </figure>
 
@@ -60,7 +60,7 @@ After Belgrano sank, the Argentine surface fleet returned to port and stayed the
 ## "GOTCHA"
 
 <figure>
-  <img src="/images/uss-phoenix-pearl-harbor.png" alt="The Sun front page, May 4 1982: GOTCHA, Our lads sink gunboat and hole cruiser" />
+  <img src="/images/uss-phoenix-pearl-harbor.png" alt="The Sun front page, May 4 1982: GOTCHA, Our lads sink gunboat and hole cruiser" width="278" height="360" loading="lazy" decoding="async" />
   <figcaption>The Sun, May 4, 1982. First edition. Editor Kelvin MacKenzie pulled the headline after casualty numbers came in.</figcaption>
 </figure>
 

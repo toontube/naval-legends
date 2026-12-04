@@ -80,4 +80,4 @@ You can stand on the floor of that hall and look up at the upper gun deck where 
 - [New Clues Emerge in Centuries-Old Swedish Shipwreck (The World, PRX, 2013)](https://theworld.org/stories/2013/08/15/new-clues-emerge-centuries-old-swedish-shipwreck)
 - Hocker, Fred. *Vasa: A Swedish Warship.* Medströms Bokförlag, 2011.
 
-<figure><img src="/images/vasa-maiden-voyage.jpg" alt="The warship Vasa on display in the Vasa Museum, Stockholm" /><figcaption>Vasa in the Vasa Museum, Stockholm. Photo by Padaguan, CC BY-SA 4.0, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/vasa-maiden-voyage.jpg" alt="The warship Vasa on display in the Vasa Museum, Stockholm" width="1600" height="898" loading="lazy" decoding="async" /><figcaption>Vasa in the Vasa Museum, Stockholm. Photo by Padaguan, CC BY-SA 4.0, via Wikimedia Commons.</figcaption></figure>

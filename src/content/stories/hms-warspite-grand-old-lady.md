@@ -77,7 +77,7 @@ At Prussia Cove there is a memorial put up by the HMS Warspite Association and u
 
 For the other side of the circling at Windy Corner, start with [the Battle of Jutland](/stories/battle-of-jutland/). For another big ship that outlived her war and still ended up on a reef, see [Prinz Eugen at Bikini](/stories/prinz-eugen-bikini/).
 
-<figure><img src="/images/hms-warspite-grand-old-lady.jpg" alt="HMS Warspite's 15-inch guns firing on Catania, Sicily, seen from the bridge in July 1943" /><figcaption>HMS Warspite's 15-inch guns firing on Catania, Sicily, July 1943. Imperial War Museum photograph, public domain, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/hms-warspite-grand-old-lady.jpg" alt="HMS Warspite's 15-inch guns firing on Catania, Sicily, seen from the bridge in July 1943" width="1024" height="715" loading="lazy" decoding="async" /><figcaption>HMS Warspite's 15-inch guns firing on Catania, Sicily, July 1943. Imperial War Museum photograph, public domain, via Wikimedia Commons.</figcaption></figure>
 
 ---
 

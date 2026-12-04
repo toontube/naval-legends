@@ -75,7 +75,7 @@ Bismarck is still in the North Atlantic, upright, 4,790 metres down, with her te
 
 The total British effort to catch her came down to one torpedo from one biplane, dropped by a squadron that had attacked their own cruiser earlier the same day. For a carrier that later ran into its own command trouble, see [HMS Glorious and the captain who sailed her home with no planes in the air](/stories/hms-glorious-doyly-hughes/). Hood's loss still sits on the list of the [worst naval disasters](/stories/worst-naval-disasters/).
 
-<figure><img src="/images/bismarck-last-battle.jpg" alt="German battleship Bismarck photographed at sea in 1940 or 1941" /><figcaption>Battleship Bismarck. Bundesarchiv, Bild 193-04-1-26, photographer unknown. CC BY-SA 3.0 DE, via Wikimedia Commons.</figcaption></figure>
+<figure><img src="/images/bismarck-last-battle.jpg" alt="German battleship Bismarck photographed at sea in 1940 or 1941" width="1600" height="784" loading="lazy" decoding="async" /><figcaption>Battleship Bismarck. Bundesarchiv, Bild 193-04-1-26, photographer unknown. CC BY-SA 3.0 DE, via Wikimedia Commons.</figcaption></figure>
 
 ---
 

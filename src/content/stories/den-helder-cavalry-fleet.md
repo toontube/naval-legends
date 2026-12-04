@@ -64,7 +64,7 @@ Lahure went on to serve through the Napoleonic Wars and died in 1853 at 85. De W
 
 Den Helder is still the main base of the Royal Netherlands Navy, the service that lost [Karel Doorman and his squadron in the Java Sea](/stories/karel-doorman-java-sea/) in 1942. Winters that cold are rare on the Dutch coast now. Nobody is riding horses across the Nieuwediep to board anything.
 
-<figure><img src="/images/den-helder-cavalry.jpg" alt="Painting by Charles Louis Mozin showing French hussars capturing Dutch ships frozen in ice at Den Helder, 1795" /><figcaption>Charles Louis Mozin, "The capture of the Dutch fleet in the waters of Texel," 1836. Oil on canvas, 268 x 192 cm. Palace of Versailles. Public domain.</figcaption></figure>
+<figure><img src="/images/den-helder-cavalry.jpg" alt="Painting by Charles Louis Mozin showing French hussars capturing Dutch ships frozen in ice at Den Helder, 1795" width="1132" height="1600" loading="lazy" decoding="async" /><figcaption>Charles Louis Mozin, "The capture of the Dutch fleet in the waters of Texel," 1836. Oil on canvas, 268 x 192 cm. Palace of Versailles. Public domain.</figcaption></figure>
 
 ---
 

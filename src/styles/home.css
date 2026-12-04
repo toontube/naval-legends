@@ -38,7 +38,18 @@ body.home {
 
   .home-lede a,
   .home-more {
-    color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  /* Links inside text are underlined, not told apart by colour alone (WCAG 1.4.1). */
+  .home-lede a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .home-more {
+    display: inline-block;
+    padding-block: 0.25rem; /* 24px+ tap target (WCAG 2.5.8) */
   }
 
   .home-grid {
@@ -105,44 +116,14 @@ body.home {
   }
 
   .home-ships a:hover {
-    color: var(--accent);
+    color: var(--accent-text);
   }
 
   .home-ks {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    align-items: center;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 1.5rem;
-  }
-
-  @media (min-width: 640px) {
-    .home-ks {
-      grid-template-columns: 200px 1fr;
-    }
-
-    .home-ks-img {
-      max-width: 200px;
-    }
-  }
-
-  .home-ks-img {
-    width: 100%;
-    max-width: 140px;
-    height: auto;
-    border-radius: 6px;
-  }
-
-  .home-ks-label {
-    display: inline-block;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 0.5rem;
   }
 
   .home-ks-btn {
@@ -150,10 +131,9 @@ body.home {
     padding: 0.7rem 1.25rem;
     border-radius: 8px;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     font-weight: 500;
   }
-
 
   /* Daily card container */
   .daily-container {
@@ -179,7 +159,7 @@ body.home {
   .daily-streak {
     font-family: var(--font-ui);
     font-size: 0.75rem;
-    color: var(--accent);
+    color: var(--accent-text);
     background: rgba(59, 130, 246, 0.1);
     padding: 0.2rem 0.625rem;
     border-radius: 100px;
@@ -217,6 +197,7 @@ body.home {
   }
 
   .daily-card-content {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
     position: relative;
     z-index: 1;
     text-align: center;
@@ -234,8 +215,8 @@ body.home {
     font-weight: 500;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
-    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(0, 0, 0, 0.35);
     padding: 0.2rem 0.625rem;
     border-radius: 100px;
   }
@@ -252,21 +233,26 @@ body.home {
   .daily-ship {
     font-family: var(--font-ui);
     font-size: 0.8125rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 500;
   }
 
   .daily-tap {
     font-family: var(--font-ui);
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.3);
+    color: #fff;
     margin-top: 0.5rem;
     animation: daily-pulse 2s ease-in-out infinite;
   }
 
+  /* Pulses between two readable levels (both over 4.5:1 on the card). */
   @keyframes daily-pulse {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 0.6; }
+    0%, 100% { opacity: 0.85; }
+    50% { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .daily-tap { animation: none; }
   }
 
   /* Revealed state */
@@ -302,15 +288,16 @@ body.home {
     transition: opacity 0.2s;
   }
 
-  .daily-btn:hover { opacity: 0.85; }
+  .daily-btn:hover { text-decoration: underline; }
 
+  /* The Daily card is always dark, so this button has fixed colours in both themes (6.7:1). */
   .daily-btn--primary {
     color: #fff;
-    background: var(--accent);
+    background: #1d4ed8;
   }
 
   .daily-btn--share {
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.9);
     background: none;
     border: 1px solid rgba(255, 255, 255, 0.15);
   }
@@ -353,6 +340,9 @@ body.home {
   }
 
   .daily-archive-card {
+    display: block;
+    color: inherit;
+    text-decoration: none;
     background: var(--bg-card);
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -392,7 +382,7 @@ body.home {
     text-align: center;
     font-family: var(--font-ui);
     font-size: 0.8125rem;
-    color: var(--accent);
+    color: var(--accent-text);
     margin-top: 1.25rem;
     text-decoration: none;
   }

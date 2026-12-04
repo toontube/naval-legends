@@ -9,6 +9,10 @@ import DailyCard from '../components/DailyCard';
 import StoryCard from '../components/StoryCard.astro';
 import Footer from '../components/Footer.astro';
 import { getCollection } from 'astro:content';
+import { CAMPAIGN, liveCampaign, campaignLink } from '../data/campaign';
+
+// Campaign card: only while src/data/campaign.ts has a live campaign.
+const campaign = liveCampaign(CAMPAIGN, new Date());
 
 const dailyCards = await getCollection('daily');
 const sorted = dailyCards
@@ -51,11 +55,11 @@ const ships = [...new Map(
     "publisher": ORG
   })} />
 
-  <Navigation active="daily" />
+  <Navigation active="daily" showThemeToggle />
 
   <main id="main" class="home-main">
     <h1 class="sr-only">Bravo Zulu: one true naval history story every day</h1>
-    <DailyCard client:idle cards={sorted} />
+    <DailyCard client:idle cards={sorted} builtAt={new Date().toISOString()} />
 
     <div class="home-sections">
       <section class="home-section" aria-labelledby="start-here">
@@ -99,15 +103,19 @@ const ships = [...new Map(
         </ul>
       </section>
 
-      <section class="home-section home-ks" aria-labelledby="texas">
-        <img src="/images/come-on-texas-book.png" alt="Come On, Texas graphic novel cover" class="home-ks-img" loading="lazy" width="500" height="499" />
-        <div>
-          <span class="home-ks-label">On Kickstarter Oct 27</span>
-          <h2 id="texas" class="home-h2">Come On, Texas</h2>
-          <p class="home-lede">The battleship that fought in both World Wars, from Veracruz to Normandy to Okinawa. A graphic novel about USS Texas and her crew.</p>
-          <a href="https://www.kickstarter.com/projects/mozuma/come-on-texas?ref=bz-home" target="_blank" rel="noopener" class="home-ks-btn">Get notified at launch</a>
-        </div>
-      </section>
+      {campaign && (
+        <section class="home-section home-ks" aria-label="Campaign" data-ends-at={campaign.endsAt}>
+          <a href={campaignLink(campaign.url, 'bz-home')} target="_blank" rel="noopener" class="home-ks-btn">{campaign.message}</a>
+        </section>
+      )}
+      {campaign && (
+        <script is:inline>
+          // Ended after this page was built: drop the card instead of showing stale copy.
+          document.querySelectorAll('.home-ks[data-ends-at]').forEach(function (el) {
+            if (Date.now() >= Date.parse(el.dataset.endsAt)) el.remove();
+          });
+        </script>
+      )}
     </div>
   </main>
   <div id="subscribe"><Footer /></div>
