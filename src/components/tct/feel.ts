@@ -5,10 +5,13 @@
 // skipped. The idle sway and the foil drift are CSS animations (compositor, no JS per frame); the frame loop here
 // only runs while something glides, tilts or is dragged, and stops when the board is off-screen or the tab is hidden. Reduced motion: no sway, tilt, shake or
 // travel; results show at once with short crossfades.
-import type { Band, GameEvent } from '../../lib/tct/engine';
+import type { Band, GameEvent, Side } from '../../lib/tct/engine';
 import { dieTumble, fxBeats, leanFromVelocity, settled, shakeAmp, stepSpring, BIG_HIT, type Beat, type Drag, type Spring } from '../../lib/tct/feel';
 
 type Rect = { x: number; y: number; w: number; h: number };
+/** A moment the Dispatch strip and the turn banner hang off: a combat beat, or a change of turn. */
+export type Cue = Beat | { kind: 'turn'; side: Side };
+export const TURN_BANNER_MS = 900;
 type Item = {
   key: string; slot: HTMLElement; vis: HTMLElement; rect: Rect; ox: Spring; oy: Spring;
   rx: number; ry: number; tx: number; ty: number; base: { rot: number; y: number };
@@ -46,6 +49,20 @@ export class Feel {
   private running = new Set<Animation>();
   private syncWaiters: (() => void)[] = [];
   fast = false;
+  /** Called as each cue starts and at its impact (a turn's impact is when its banner has gone). */
+  onBeat: ((cue: Cue, phase: 'start' | 'impact') => void) | null = null;
+  onSkip: (() => void) | null = null;
+  private fireImpact: (() => void) | null = null;
+  private holds = new Set<() => void>();
+  /** A pause in the queue that skip() ends at once. */
+  private hold(ms: number) {
+    if (this.ff) return Promise.resolve();
+    return new Promise<void>((res) => {
+      const done = () => { clearTimeout(t); this.holds.delete(done); res(); };
+      const t = setTimeout(done, ms);
+      this.holds.add(done);
+    });
+  }
 
   constructor(readonly root: HTMLElement, private layer: HTMLElement, private hooks: FeelHooks) {
     const on = <K extends keyof HTMLElementEventMap>(t: K, f: (e: HTMLElementEventMap[K]) => void, o?: AddEventListenerOptions) => {
@@ -306,7 +323,8 @@ export class Feel {
       if (it && to) this.hints.set(to, this.visual(it));
     }
     const beats = fxBeats(events);
-    if (!beats.length) return;
+    const turns = events.flatMap((e) => (e.e === 'turn' ? [{ kind: 'turn' as const, side: e.side }] : []));
+    if (!beats.length && !turns.length) return;
     const snap = new Map<string, Rect>();
     const ghosts = new Map<string, HTMLElement>();
     for (const [k, it] of this.items) snap.set(k, this.visual(it));
@@ -314,7 +332,20 @@ export class Feel {
     this.queued++;
     this.queue = this.queue
       .then(() => this.nextSync())
-      .then(async () => { for (const b of beats) await this.beat(b, snap, ghosts); })
+      .then(async () => {
+        for (const b of beats) {
+          let fired = false;
+          const fire = () => { if (!fired) { fired = true; this.onBeat?.(b, 'impact'); } };
+          this.fireImpact = fire;
+          this.onBeat?.(b, 'start');
+          try { await this.beat(b, snap, ghosts); } finally { this.fireImpact = null; fire(); }
+        }
+        // The turn banner holds the queue (so the bot waits for it) and a click skips it like any beat.
+        for (const t of turns) {
+          this.onBeat?.(t, 'start');
+          try { await this.hold(this.ms(TURN_BANNER_MS)); } finally { this.onBeat?.(t, 'impact'); }
+        }
+      })
       .catch((err) => console.error('[tct fx]', err))
       .finally(() => { if (--this.queued === 0) this.ff = false; });
   }
@@ -322,6 +353,8 @@ export class Feel {
   idle() { return this.queue; }
   skip() {
     this.ff = true;
+    this.holds.forEach((h) => h());
+    this.onSkip?.();
     this.running.forEach((a) => { try { a.finish(); } catch { /* infinite or detached */ } });
   }
   private ms(base: number) { return this.ff ? 1 : base * (this.fast ? 0.5 : 1); }
@@ -401,6 +434,7 @@ export class Feel {
   private async impact(b: Exclude<Beat, { kind: 'sink' }>, B: { x: number; y: number }, to: Rect, big: boolean, text: string) {
     const calm = this.reduced;
     const kind = b.hit ? 'hit' : 'miss';
+    this.fireImpact?.();
     if (!calm) {
       if (b.hit) {
         const cls = b.kind === 'torp' ? 'tct-column' : 'tct-boom';
@@ -436,6 +470,7 @@ export class Feel {
   }
   private async sink(uid: string, snap: Map<string, Rect>, ghost?: HTMLElement) {
     const r = snap.get(`ship:${uid}`);
+    this.fireImpact?.();
     if (!r || !ghost) return;
     const sea = this.el('tct-sink', r.x, r.y);
     sea.style.width = `${r.w}px`; sea.style.height = `${r.h}px`;
