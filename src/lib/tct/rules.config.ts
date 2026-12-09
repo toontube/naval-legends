@@ -1,4 +1,5 @@
 // Every rules number the Basic rules leave open lives here, and only here.
+import type { Armour } from './tables.ts';
 // Each value is PROVISIONAL: confirm with Drach. The question numbers (Q1..Q9) point at
 // "Open rules questions" in docs/tct-play-vs-drach-plan.md. An answer is a one-line change here plus a test update.
 export const RULES = {
@@ -43,5 +44,19 @@ export const RULES = {
   // Q24 flooding: +1 damage per Flooding instance on each turn after the first; each turn a 6+ roll repairs one.
   // Q25 criticals: only on hits that do damage. Q26 accuracy: at accuracy range or less, one re-roll of a missed shot.
   // Q8 specials in Basic: only the damage bonus applies. Q20 Basic: one deck plays both modes.
+  // Drach's faction sheets (NavCardUSN.xlsx, NavCardIJN.xlsx). Everything below is PROVISIONAL: ask Drach.
+  // IJN rates armour 1..6 where USN uses letters. Matched class by class against USN: Yamato 6 ~ Iowa VH,
+  // Nagato/Ise/Fuso 5 ~ Colorado/Tennessee H, Kongo 4 ~ Alaska M, Tone/Takao 3 ~ Baltimore L,
+  // Mogami/Myoko 2 ~ Northampton/Pensacola VL, destroyers 1 ~ US destroyers NONE.
+  ARMOUR_FROM_NUMBER: { 6: 'VH', 5: 'H', 4: 'M', 3: 'L', 2: 'VL', 1: 'NONE' } as Record<number, Armour>,
+  // Range letter next to each battery (U/L/M/S), as the number of bands a battery reaches (4 bands, 3 is anywhere).
+  // Printed Basic: main reaches any band unless (S) = adjacent; secondary reaches the adjacent band only. The sheets
+  // add M on a few secondaries (Yamato, Musashi, Kongo): read as 2 bands. U and L are both read as anywhere.
+  RANGE_REACH: { main: { U: 3, L: 3, M: 3, S: 1 }, sec: { U: 3, L: 3, M: 2, S: 1 } } as Record<'main' | 'sec', Record<string, number>>,
+  // "Can Reload Torps": each launcher fires one more time per game, with the same tubes unless the card says
+  // how many (Takao: "Can Reload 4 Torps PER SIDE"). Never twice in one turn.
+  RELOADS: 1,
+  // Yudachi "If a friendly ship was sunk last turn": read as during the previous round (the last 2 game turns).
+  LUCK_VAMPIRE_TURNS: 2,
 } as const;
 export type Rules = typeof RULES;

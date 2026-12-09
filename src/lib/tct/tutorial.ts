@@ -21,7 +21,7 @@ function atSea(s: State, id: string, side: Side, band: Band, hp?: number) {
   s.hand[side].splice(s.hand[side].indexOf(id), 1);
   const d = s.defs[id];
   s.units.push({ uid: `u${s.nextId++}`, id, side, band, hp: hp ?? d.hp, playedTurn: 0, active: false, moved: false,
-    fired: [], torpedoed: false, mountsUsed: d.mounts.map(() => false) });
+    fired: [], torpedoed: false, shots: d.mounts.map(() => 0), turnMounts: [] });
 }
 const end: Action = { t: 'end' };
 // Missions open in round 3 (3 resources) so the 3-cost destroyers can act. Free play starts at round 1 per the rules.

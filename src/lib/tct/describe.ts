@@ -15,8 +15,8 @@ export function actionLabel(s: State, a: Action): string {
     case 'fire': return `Fire ${a.weapon === 'main' ? 'main battery' : 'secondary'} at ${nm(s, a.target)}`;
     case 'torp': {
       const u = s.units.find((x) => x.uid === a.uid);
-      const split = u && s.defs[u.id].mounts.length > 1;
-      return `Launch torpedoes${split ? (a.mount ? ' (starboard)' : ' (port)') : ''}`;
+      const ms = u ? s.defs[u.id].mounts : [];
+      return `Launch torpedoes${ms.length > 1 ? ` (${({ P: 'port', S: 'starboard', C: 'centreline' })[ms[a.mount].side]})` : ''}`;
     }
     case 'end': return 'End turn';
   }

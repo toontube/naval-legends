@@ -10,7 +10,7 @@ const STEPS = MISSIONS[0].steps;
 import { parseSave, SAVE_KEY } from '../src/lib/tct/save.ts';
 
 const defs = JSON.parse(fs.readFileSync('src/data/cards/ships.json', 'utf8')).map(toShipDef);
-const good = () => ({ v: 4, mode: 'free', game: tutorialStart(defs), step: 0, dice: 0, level: 'admiral', started: 1, log: ['x'] });
+const good = () => ({ v: 5, mode: 'free', game: tutorialStart(defs), step: 0, dice: 0, level: 'admiral', started: 1, log: ['x'] });
 
 test('a valid save of the current version restores', () => {
   const s = parseSave(JSON.stringify(good()), defs);

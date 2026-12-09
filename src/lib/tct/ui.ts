@@ -27,6 +27,6 @@ export function reachOf(acts: Action[], uid: string | null): { bands: Band[]; ta
 
 /** The real-text stat strip on a board card: [label, value] pairs. The printed numbers are too small at table size. */
 export function unitStats(d: ShipDef): [string, string][] {
-  const tubes = d.mounts.reduce((a, b) => a + b, 0);
+  const tubes = d.mounts.reduce((a, b) => a + b.tubes, 0);
   return [['SPD', String(d.spd)], ['ARM', d.arm], ['GUN', d.main ? `${d.main.guns}x${d.main.calibre}` : '-'], ['TRP', tubes ? String(tubes) : '-']];
 }

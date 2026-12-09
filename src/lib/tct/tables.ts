@@ -5,6 +5,11 @@ export type Weight = (typeof WEIGHTS)[number];
 export const PEN_VS_ARM: Record<Weight, Record<Weight, number>> = Object.fromEntries(
   WEIGHTS.map((pen, p) => [pen, Object.fromEntries(WEIGHTS.map((arm, a) => [arm, a - p - 1]))]),
 ) as Record<Weight, Record<Weight, number>>;
+// Drach's faction sheets add armour NONE (USN destroyers), one step below VL. The printed table has no NONE column;
+// PROVISIONAL (ask Drach): extend it by the same rule, so NONE takes one more point than VL from every gun.
+export const ARMOURS = [...WEIGHTS, 'NONE'] as const;
+export type Armour = (typeof ARMOURS)[number];
+export const penVsArm = (pen: Weight, arm: Armour) => ARMOURS.indexOf(arm) - WEIGHTS.indexOf(pen) - 1;
 
 // Calibre (inches) -> base damage. Drach 2026-12-04 (Q7): the Basic rules have a calibre-to-damage table.
 // Imported by scripts/tct-import-rules.ts from Basic rules 2026-12-04 (CARD-GAME/rules/basic-rules-v5.docx).

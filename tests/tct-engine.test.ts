@@ -27,10 +27,10 @@ test('PEN vs ARM table matches every cell of the published Basic rules table', (
 });
 
 test('card parser reads batteries, weights and split torpedo mounts', () => {
-  assert.deepEqual(byId('uss-iowa').main, { guns: 9, calibre: 16, short: false, pen: 'VH' });
+  assert.deepEqual(byId('uss-iowa').main, { guns: 9, calibre: 16, short: false, pen: 'VH', reach: 3 });
   assert.equal(byId('uss-iowa').sec!.short, true);
-  assert.deepEqual(byId('hms-belfast').mounts, [3, 3]);
-  assert.deepEqual(byId('uss-fletcher').mounts, [10]);
+  assert.deepEqual(byId('hms-belfast').mounts, [{ side: 'P', tubes: 3, reload: 0 }, { side: 'S', tubes: 3, reload: 0 }]);
+  assert.deepEqual(byId('uss-fletcher').mounts, [{ side: 'C', tubes: 10, reload: 0 }]);
   assert.equal(byId('uss-fletcher').sec, null);
 });
 

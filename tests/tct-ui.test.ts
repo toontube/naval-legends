@@ -45,7 +45,8 @@ test('reachOf lists the bands the selected ship can move to and the ships it can
 import { unitStats } from '../src/lib/tct/ui.ts';
 test('unitStats: the stat strip shows speed, armour, main guns and torpedo tubes as real text', () => {
   const d = { id: 'x', name: 'X', fac: 'Allied', kind: 'DD', cost: 3, hp: 4, spd: 36, arm: 'L',
-    main: { guns: 5, calibre: 5, pen: 'L', short: true }, sec: null, mounts: [5, 5] } as const;
+    main: { guns: 5, calibre: 5, pen: 'L', short: true, reach: 1 }, sec: null,
+    mounts: [{ side: 'P', tubes: 5, reload: 0 }, { side: 'S', tubes: 5, reload: 0 }], abilities: [], art: true } as const;
   assert.deepEqual(unitStats(d), [['SPD', '36'], ['ARM', 'L'], ['GUN', '5x5'], ['TRP', '10']]);
   assert.deepEqual(unitStats({ ...d, main: null, mounts: [] }).slice(2), [['GUN', '-'], ['TRP', '-']]);
 });
