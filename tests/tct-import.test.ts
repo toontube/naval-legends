@@ -42,3 +42,18 @@ test('rules docx: the calibre-to-damage table becomes CALIBRE_DAMAGE rows, other
   assert.throws(() => parseCalibreTable([[['Target Speed', 'Roll']]]), /found 0/);
   assert.throws(() => parseCalibreTable([[['Calibre', 'Damage'], ['8"', '2'], ['6"', '1']]]), /not ascending/);
 });
+
+test('faction sheet: NavCardUSN layout (blank name header, section row, NONE armour, two-column batteries)', () => {
+  const rows = sheet(
+    ['', 'Cost', 'Speed', 'Health', 'Armour', 'Firepower', 'AC', 'Main Battery', '', 'Torpedo Battery', 'Number in Deck', 'Special Abilities'],
+    ['US', '', '', '', '', '', '', '', '', '', '60'],
+    ['Iowa', '9', '5', '13', 'VH', 'VH', 'U', 'U', '9 * 16" (UH)', '', '2'],
+    ['Fletcher', '4', '6', '2', 'NONE', 'VL', 'S', 'S', '5 * 5" (VL)', '10C', '4'],
+  );
+  rows[3][0].italic = true;
+  const ships = parseFactionSheet(rows, 'usn');
+  assert.deepEqual(ships.map((s) => [s.name, s.special, s.cost, s.hp, s.spd, s.arm, s.copies]),
+    [['Iowa', false, 9, 13, 5, 'VH', 2], ['Fletcher', true, 4, 2, 6, 'NONE', 4]]);
+  assert.deepEqual(ships[0].extra, { Firepower: 'VH', AC: 'U', 'Main Battery': 'U', 'Main Battery #2': '9 * 16" (UH)' });
+  assert.equal(ships[1].extra['Torpedo Battery'], '10C');
+});

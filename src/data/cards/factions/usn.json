@@ -1,0 +1,631 @@
+{
+ "source": "navcard-usn.xlsx",
+ "navy": "usn",
+ "ships": [
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Iowa",
+   "special": false,
+   "cost": 9,
+   "hp": 13,
+   "spd": 5,
+   "arm": "VH",
+   "copies": 2,
+   "extra": {
+    "Firepower": "VH",
+    "AA": "3",
+    "TDS": "H",
+    "AC": "U",
+    "Main Battery": "U",
+    "Main Battery #2": "9 * 16\" (UH)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "20 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "South Dakota",
+   "special": false,
+   "cost": 7,
+   "hp": 10,
+   "spd": 4,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "VH",
+    "AA": "3",
+    "TDS": "H",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "9 * 16\" (VH)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "20 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "North Carolina",
+   "special": false,
+   "cost": 7,
+   "hp": 10,
+   "spd": 4,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "VH",
+    "AA": "3",
+    "TDS": "H",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "9 * 16\" (VH)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "20 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Colorado",
+   "special": false,
+   "cost": 6,
+   "hp": 9,
+   "spd": 3,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "VH",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "8 * 16 (VH)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "16 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Tennessee",
+   "special": false,
+   "cost": 6,
+   "hp": 9,
+   "spd": 3,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "H",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "12 * 14\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "16 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "New Mexico",
+   "special": false,
+   "cost": 6,
+   "hp": 9,
+   "spd": 3,
+   "arm": "H",
+   "copies": 0,
+   "extra": {
+    "Firepower": "H",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "12 * 14\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "16 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Pennsylvania",
+   "special": false,
+   "cost": 6,
+   "hp": 9,
+   "spd": 3,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "H",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "12 * 14\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "16 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "New York",
+   "special": false,
+   "cost": 5.5,
+   "hp": 8,
+   "spd": 3,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "H",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "10 * 14\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "10 * 3\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Texas",
+   "special": true,
+   "cost": 5.5,
+   "hp": 8,
+   "spd": 3,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "H",
+    "AA": "3",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "10 * 14\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "10 * 3\" (VL)",
+    "Special Abilities": "Flood the tanks - As long as you don't move this turn, at 1 to range and accuracy of the main guns"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Arkansas",
+   "special": false,
+   "cost": 5.5,
+   "hp": 8,
+   "spd": 3,
+   "arm": "H",
+   "copies": 0,
+   "extra": {
+    "Firepower": "H",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "12 * 12\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "10 * 3\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Alaska",
+   "special": false,
+   "cost": 7,
+   "hp": 9,
+   "spd": 5,
+   "arm": "M",
+   "copies": 1,
+   "extra": {
+    "Firepower": "H",
+    "AA": "3",
+    "TDS": "M",
+    "AC": "L",
+    "Main Battery": "L",
+    "Main Battery #2": "9 * 12\" (H)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "12 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Baltimore",
+   "special": false,
+   "cost": 5.5,
+   "hp": 6,
+   "spd": 5,
+   "arm": "L",
+   "copies": 2,
+   "extra": {
+    "Firepower": "M",
+    "AA": "3",
+    "TDS": "M",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "9 * 8\" (M)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "12 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Wichita",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "M",
+   "copies": 1,
+   "extra": {
+    "Firepower": "M",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "9 * 8\" (M)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "8 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "New Orleans",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "L",
+   "copies": 4,
+   "extra": {
+    "Firepower": "M",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "9 * 8\" (M)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "8 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Portland",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "L",
+   "copies": 2,
+   "extra": {
+    "Firepower": "M",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "9 * 8\" (M)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "8 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Northampton",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "VL",
+   "copies": 2,
+   "extra": {
+    "Firepower": "M",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "9 * 8\" (M)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "4 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Pensacola",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "VL",
+   "copies": 2,
+   "extra": {
+    "Firepower": "M",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "10 * 8\" (M)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "4 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Cleveland",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "L",
+   "copies": 4,
+   "extra": {
+    "Firepower": "L",
+    "AA": "2",
+    "TDS": "M",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "12 * 6\" (L)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "12 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Brooklyn",
+   "special": false,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "L",
+   "copies": 4,
+   "extra": {
+    "Firepower": "L",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "15 * 6\" (L)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "8 * 5\" (VL)"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Omaha",
+   "special": false,
+   "cost": 5,
+   "hp": 4,
+   "spd": 6,
+   "arm": "VL",
+   "copies": 4,
+   "extra": {
+    "Firepower": "L",
+    "AA": "1",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "12 * 6\" (L)",
+    "Torpedo Battery": "3P, 3S"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Atlanta",
+   "special": false,
+   "cost": 3.5,
+   "hp": 4,
+   "spd": 3,
+   "arm": "VL",
+   "copies": 2,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "3",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "16 * 5\" (VL)",
+    "Torpedo Battery": "4P, 4S"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Gearing",
+   "special": false,
+   "cost": 4.5,
+   "hp": 3,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 2,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "6 * 5\" (VL)",
+    "Torpedo Battery": "10C"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Fletcher",
+   "special": false,
+   "cost": 4,
+   "hp": 2,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 4,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "5 * 5\" (VL)",
+    "Torpedo Battery": "10C"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Sims",
+   "special": false,
+   "cost": 2,
+   "hp": 2,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 4,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "5 * 5\" (VL)",
+    "Torpedo Battery": "4P, 4C, 4S"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Somers",
+   "special": false,
+   "cost": 4,
+   "hp": 2,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 2,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "8 * 5\" (VL)",
+    "Torpedo Battery": "12C"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Farragut",
+   "special": false,
+   "cost": 2,
+   "hp": 2,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 4,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "4 * 5\" (VL)",
+    "Torpedo Battery": "8C"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Clemson",
+   "special": false,
+   "cost": 1,
+   "hp": 2,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 4,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "4 * 4\" (VL)",
+    "Torpedo Battery": "6P, 6S"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Helena",
+   "special": true,
+   "cost": 5,
+   "hp": 5,
+   "spd": 5,
+   "arm": "L",
+   "copies": 1,
+   "extra": {
+    "Firepower": "L",
+    "AA": "2",
+    "TDS": "L",
+    "AC": "M",
+    "Main Battery": "M",
+    "Main Battery #2": "15 * 6\" (L)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "8 * 5\" (VL)",
+    "Special Abilities": "Fire Everything - Once per game, even main battery shot automatically hits"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Kidd",
+   "special": true,
+   "cost": 4,
+   "hp": 2,
+   "spd": 6,
+   "arm": "NONE",
+   "copies": 1,
+   "extra": {
+    "Firepower": "VL",
+    "AA": "3",
+    "TDS": "L",
+    "AC": "S",
+    "Main Battery": "S",
+    "Main Battery #2": "5 * 5\" (VL)",
+    "Torpedo Battery": "8C",
+    "Special Abilities": "Dance like a Pirate - Once per game, any torpedo attack made on Kidd misses"
+   }
+  },
+  {
+   "navy": "usn",
+   "deck": "us",
+   "name": "Washington",
+   "special": true,
+   "cost": 8,
+   "hp": 10,
+   "spd": 4,
+   "arm": "H",
+   "copies": 1,
+   "extra": {
+    "Firepower": "VH",
+    "AA": "3",
+    "TDS": "H",
+    "AC": "U",
+    "Main Battery": "U",
+    "Main Battery #2": "9 * 16\" (VH)",
+    "Secondary Battery": "S",
+    "Secondary Battery #2": "20 * 5\" (VL)",
+    "Special Abilities": "Admiral Lee - Any time the main battery is fired, automatically cause 2 points of additional damage"
+   }
+  }
+ ]
+}

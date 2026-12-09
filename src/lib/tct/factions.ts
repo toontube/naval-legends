@@ -29,8 +29,11 @@ export type FactionShip = {
 // Header text (lower case, spaces and punctuation removed) -> field. Add a line here when a new sheet uses a new header.
 const ALIASES: Record<string, keyof Omit<FactionShip, 'navy' | 'deck' | 'special' | 'extra'>> = {
   name: 'name', ship: 'name', shipname: 'name', cost: 'cost', pts: 'cost', points: 'cost', hp: 'hp', hull: 'hp',
-  hullpoints: 'hp', spd: 'spd', speed: 'spd', arm: 'arm', armour: 'arm', armor: 'arm', copies: 'copies', qty: 'copies',
+  hullpoints: 'hp', health: 'hp', spd: 'spd', speed: 'spd', arm: 'arm', armour: 'arm', armor: 'arm', copies: 'copies', qty: 'copies',
+  numberindeck: 'copies',
 };
+// NavCardUSN.xlsx: destroyers carry armour "NONE", below VL. The engine has no NONE row yet (see PR notes).
+const ARMOURS: readonly string[] = [...WEIGHTS, 'NONE'];
 const REQUIRED = ['name', 'cost', 'hp', 'spd', 'arm'] as const;
 const key = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -38,9 +41,13 @@ const key = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '');
 export function parseFactionSheet(rows: Cell[][], navy: string): FactionShip[] {
   const deck = NAVY_DECK[navy];
   if (!deck) throw new Error(`unknown navy "${navy}", expected one of ${Object.keys(NAVY_DECK).join(', ')}`);
-  const headerAt = rows.findIndex((r) => r.some((c) => ALIASES[key(c.v)] === 'name'));
-  if (headerAt < 0) throw new Error('no header row with a ship name column (Name / Ship) found');
-  const header = rows[headerAt].map((c) => c.v.trim());
+  // NavCardUSN.xlsx leaves the name header blank, so the header row is the one naming the cost column,
+  // and a blank first header means the names. A blank header after a named one is that column's second half
+  // (e.g. 'Main Battery' range letter, then the guns), kept as '<name> #2' so no data is dropped.
+  const headerAt = rows.findIndex((r) => r.some((c) => ALIASES[key(c?.v ?? '')] === 'cost'));
+  if (headerAt < 0) throw new Error('no header row with a cost column (Cost / Pts) found');
+  const raw = [...rows[headerAt]].map((c) => c?.v.trim() ?? '');
+  const header = raw.map((h, i) => h || (i === 0 ? 'Name' : raw[i - 1] ? `${raw[i - 1]} #2` : ''));
   const field = header.map((h) => ALIASES[key(h)]);
   const missing = REQUIRED.filter((f) => !field.includes(f));
   if (missing.length) {
@@ -48,19 +55,23 @@ export function parseFactionSheet(rows: Cell[][], navy: string): FactionShip[] {
       'Add the header to ALIASES in src/lib/tct/factions.ts.');
   }
   const errors: string[] = [];
-  const ships = rows.slice(headerAt + 1).filter((r) => r.some((c) => c.v.trim())).map((r, i) => {
+  // A row with a name but no cost, hp, speed or armour is a section label ('US' with the deck total), not a ship.
+  const isSection = (r: Cell[]) => ['cost', 'hp', 'spd', 'arm'].every((f) => !(r[field.indexOf(f as never)]?.v.trim()));
+  const body = rows.slice(headerAt + 1).map((r, i) => ({ r, line: headerAt + i + 2 }))
+    .filter(({ r }) => r.some((c) => c?.v.trim()) && !isSection(r));
+  const ships = body.map(({ r, line }) => {
     const at = (f: string) => r[field.indexOf(f as never)];
     const num = (f: string, fallback?: number) => {
       const raw = at(f)?.v.trim() ?? '';
       if (raw === '' && fallback !== undefined) return fallback;
       const n = Number(raw);
-      if (!Number.isFinite(n) || n < 0) errors.push(`row ${headerAt + i + 2}: ${f} "${raw}" is not a number`);
+      if (!Number.isFinite(n) || n < 0) errors.push(`row ${line}: ${f} "${raw}" is not a number`);
       return n;
     };
     const name = at('name')?.v.trim() ?? '';
     const arm = (at('arm')?.v.trim() ?? '').toUpperCase();
-    if (!name) errors.push(`row ${headerAt + i + 2}: empty name`);
-    if (!(WEIGHTS as readonly string[]).includes(arm)) errors.push(`row ${headerAt + i + 2}: armour "${arm}" is not one of ${WEIGHTS.join('/')}`);
+    if (!name) errors.push(`row ${line}: empty name`);
+    if (!ARMOURS.includes(arm)) errors.push(`row ${line}: armour "${arm}" is not one of ${ARMOURS.join('/')}`);
     const extra = Object.fromEntries(header.map((h, c) => [h, r[c]?.v.trim() ?? '']).filter(([h, v], c) => h && v && !field[c]));
     return { navy, deck, name, special: !!at('name')?.italic, cost: num('cost'), hp: num('hp'), spd: num('spd'), arm,
       copies: num('copies', 1), extra };
