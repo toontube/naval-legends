@@ -16,3 +16,25 @@ export const calibreDamage = (cal: number) => {
   if (!row) throw new Error(`no damage row for calibre ${cal}`);
   return row[1];
 };
+
+// Boundary: the tables of Drach's Basic rules .docx -> CALIBRE_DAMAGE rows. Used by scripts/tct-import-rules.ts.
+// Finds the table whose header names calibre and damage. Calibre cells like '6"', '6-8"', 'up to 8"', '16"+'
+// become an upper bound (largest number; "+" or "over" on the last row = no upper bound). Throws on anything unclear.
+export function parseCalibreTable(tables: string[][][]): [number, number][] {
+  const hits = tables.flatMap((t) => {
+    const head = (t[0] ?? []).map((h) => h.toLowerCase());
+    const c = head.findIndex((h) => h.includes('calib')), d = head.findIndex((h) => h.includes('dam'));
+    return c >= 0 && d >= 0 ? [{ t, c, d }] : [];
+  });
+  if (hits.length !== 1) throw new Error(`expected 1 calibre/damage table in the rules, found ${hits.length}`);
+  const { t, c, d } = hits[0];
+  const rows = t.slice(1).filter((r) => r[c] || r[d]).map((r, i, all): [number, number] => {
+    const nums = (r[c].match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+    const dmg = Number(r[d].match(/-?\d+/)?.[0]);
+    if (!nums.length || !Number.isFinite(dmg)) throw new Error(`calibre table row ${i + 2} unreadable: ${r.join(' | ')}`);
+    const open = i === all.length - 1 && /\+|over|above/i.test(r[c]);
+    return [open ? 99 : Math.max(...nums), dmg];
+  });
+  rows.forEach(([max], i) => { if (i && max <= rows[i - 1][0]) throw new Error(`calibre rows not ascending at row ${i + 2}`); });
+  return rows;
+}

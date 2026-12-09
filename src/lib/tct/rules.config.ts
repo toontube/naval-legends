@@ -39,6 +39,9 @@ export const RULES = {
   // Evade roll by target SPD (printed table, not provisional).
   EVADE: (spd: number): number => (spd <= 3 ? 6 : spd <= 6 ? 5 : 4),
   // Drach Q15: you lose with no ships in play and none in hand after your final draw (see checkAnnihilation).
-  // Flooding and critical hits (Q24, Q25) are not modelled in Basic play; add them here when they are.
+  // Not modelled (play is Basic only). Drach's answers, for when an Advanced mode is built:
+  // Q24 flooding: +1 damage per Flooding instance on each turn after the first; each turn a 6+ roll repairs one.
+  // Q25 criticals: only on hits that do damage. Q26 accuracy: at accuracy range or less, one re-roll of a missed shot.
+  // Q8 specials in Basic: only the damage bonus applies. Q20 Basic: one deck plays both modes.
 } as const;
 export type Rules = typeof RULES;

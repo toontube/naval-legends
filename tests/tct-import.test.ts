@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readSheet, readDocxTables } from '../scripts/lib/ooxml.ts';
+import { parseFactionSheet, checkDeck, NAVY_DECK, DECKS, FACTION_DECK, type Cell } from '../src/lib/tct/factions.ts';
+import { parseCalibreTable } from '../src/lib/tct/tables.ts';
+
+const c = (v: string, italic = false): Cell => ({ v, italic });
+const sheet = (...rows: string[][]) => rows.map((r) => r.map((v) => c(v)));
+
+test('xlsx reader: cell text, inline strings, and italics from the style or from rich text', () => {
+  const rows = readSheet('tests/fixtures/navcard-mini.xlsx');
+  assert.equal(rows[0][0].v, 'USN');
+  assert.deepEqual(rows[2].map((x) => x.v), ['USS Fletcher', '3', '4', '7', 'vl', '5 x 5" (L)']);
+  assert.deepEqual([rows[2][0].italic, rows[3][0].italic, rows[4][0].italic], [false, true, true]);
+});
+
+test('faction sheet: drop in, find the header, flag italic names as special cards, keep other columns', () => {
+  const ships = parseFactionSheet(readSheet('tests/fixtures/navcard-mini.xlsx'), 'usn');
+  assert.deepEqual(ships.map((s) => [s.name, s.special, s.cost, s.hp, s.spd, s.arm, s.copies]), [
+    ['USS Fletcher', false, 3, 4, 7, 'VL', 1], ["USS O'Bannon", true, 3, 4, 7, 'VL', 1], ['USS Fletcher', true, 2, 3, 7, 'VL', 1]]);
+  assert.deepEqual(ships[0].extra, { Main: '5 x 5" (L)' });
+  assert.equal(ships[0].deck, 'us');
+});
+
+test('faction sheet: rejects the whole sheet and says what to fix', () => {
+  assert.throws(() => parseFactionSheet(sheet(['Ship', 'Cost', 'HP']), 'usn'), /no column for: spd, arm\. Headers found: Ship \| Cost \| HP/);
+  assert.throws(() => parseFactionSheet(sheet(['Ship', 'Cost', 'HP', 'SPD', 'ARM'], ['X', 'two', '4', '7', 'VL'], ['Y', '2', '4', '7', 'Q']), 'usn'),
+    /row 2: cost "two" is not a number\nrow 3: armour "Q"/);
+  assert.throws(() => parseFactionSheet(sheet(['Ship', 'Cost', 'HP', 'SPD', 'ARM']), 'kriegsmarine'), /unknown navy/);
+});
+
+test('factions: Italy plays in the German deck, sides per Drach, 60 ships per base deck', () => {
+  assert.equal(NAVY_DECK.rm, NAVY_DECK.km);
+  assert.deepEqual([DECKS.us.side, DECKS.uk.side, DECKS.de.side, DECKS.jp.side], ['Allied', 'Allied', 'Axis', 'Axis']);
+  const ship = { navy: 'usn', deck: 'us' as const, name: 'X', special: false, cost: 1, hp: 1, spd: 1, arm: 'VL', extra: {} };
+  assert.deepEqual(checkDeck([{ ...ship, copies: FACTION_DECK.SHIPS }]), []);
+  assert.match(checkDeck([{ ...ship, copies: 59 }])[0], /59 ship cards/);
+});
+
+test('rules docx: the calibre-to-damage table becomes CALIBRE_DAMAGE rows, other tables ignored', () => {
+  assert.deepEqual(parseCalibreTable(readDocxTables('tests/fixtures/rules-mini.docx')), [[5.9, 1], [8, 2], [14, 3], [99, 5]]);
+  assert.throws(() => parseCalibreTable([[['Target Speed', 'Roll']]]), /found 0/);
+  assert.throws(() => parseCalibreTable([[['Calibre', 'Damage'], ['8"', '2'], ['6"', '1']]]), /not ascending/);
+});
