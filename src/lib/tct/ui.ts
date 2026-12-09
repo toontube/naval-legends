@@ -30,3 +30,10 @@ export function unitStats(d: ShipDef): [string, string][] {
   const tubes = d.mounts.reduce((a, b) => a + b.tubes, 0);
   return [['SPD', String(d.spd)], ['ARM', d.arm], ['GUN', d.main ? `${d.main.guns}x${d.main.calibre}` : '-'], ['TRP', tubes ? String(tubes) : '-']];
 }
+
+// React key per card in a hand: the id plus which copy it is ("uss-fletcher#2"). Decks hold several copies of one
+// ship, and `key={id}` made React duplicate and drop hand cards (Drach, free play).
+export function handKeys(ids: string[]): string[] {
+  const seen: Record<string, number> = {};
+  return ids.map((id) => `${id}#${(seen[id] = (seen[id] ?? 0) + 1)}`);
+}

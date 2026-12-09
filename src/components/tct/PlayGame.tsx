@@ -14,7 +14,7 @@ import { Dispatch, TurnBanner, type DispatchBus } from './Dispatch';
 import { track } from '../../lib/tct/track';
 import { reachOf } from '../../lib/tct/ui';
 import { dropBands, dropPlan, flagships, handCurve, swayDelay, type Drag } from '../../lib/tct/feel';
-import { unitStats } from '../../lib/tct/ui';
+import { handKeys, unitStats } from '../../lib/tct/ui';
 import { fitRow, hoverInspects, inspectSide, tableLayout, tableVars, type Table } from '../../lib/tct/layout';
 import { Feel, type Cue } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
@@ -399,6 +399,7 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
   const shown = idleBubble ?? bubble;
   const total = resourcesFor(game.turn, game.round);
   const hand = fitRow(Math.max(200, (table.compact ? window.innerWidth - 170 : Math.min(window.innerWidth - 520, 1100))), game.hand.A.length, table.handW, 8);
+  const handKey = handKeys(game.hand.A);
   const cardPlay = (id: string) => playActs.find((p) => p.t === 'play' && p.id === id);
   const modal = !!inspect && !inspect.hover; // the background is inert while the inspect dialog is open
   // A kind with one action runs it; with several it filters the orders rail to that kind and focuses the first.
@@ -512,7 +513,7 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
             const c = handCurve(i, game.hand.A.length);
             const d = game.defs[id];
             return (
-              <button key={id} className={`tct-card ${cue === `card:${id}` ? 'cue' : ''}`} aria-disabled={!ok}
+              <button key={handKey[i]} className={`tct-card ${cue === `card:${id}` ? 'cue' : ''}`} aria-disabled={!ok}
                 ref={cue === `card:${id}` ? revealInHand : undefined}
                 onClick={() => { if (coarse()) { setInspect({ id, play: ok ? a : undefined }); return; } if (ok && a) onPlayer(a); }}
                 onPointerEnter={hoverIn(id)} onPointerLeave={hoverOut}
