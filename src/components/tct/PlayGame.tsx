@@ -398,7 +398,7 @@ export default function PlayGame({ defs, specials = [], fleets, lines, who, ksUr
   };
   const idleBubble: Bubble = idle && yourTurn ? { text: hint.text, mine: false, pending: false } : null;
   const shown = idleBubble ?? bubble;
-  const total = resourcesFor(game.turn, game.round);
+  const total = Math.max(resourcesFor(game.turn, game.round), game.resources); // a resource card can lift this turn above the round value
   const hand = fitRow(Math.max(200, (table.compact ? window.innerWidth - 170 : Math.min(window.innerWidth - 520, 1100))), game.hand.A.length, table.handW, 8);
   const handKey = handKeys(game.hand.A);
   const cardPlay = (id: string) => playActs.find((p) => p.t === 'play' && p.id === id);
