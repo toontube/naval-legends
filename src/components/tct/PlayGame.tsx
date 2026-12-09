@@ -6,7 +6,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { apply, legal, newGame, resourcesFor, type Action, type GameEvent, type Rng, type State, type Unit } from '../../lib/tct/engine';
 import { botAction, type Level } from '../../lib/tct/bot';
 import { MISSIONS, mission, sameAction, IDLE_HINT_MS, type MissionId } from '../../lib/tct/tutorial';
-import { STARTER, type Faction, type ShipDef } from '../../lib/tct/units';
+import type { ShipDef } from '../../lib/tct/units';
+import type { Fleet, FleetId } from '../../lib/tct/fleets';
 import { actionLabel, dispatchLine, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
 import type { DispatchLine } from '../../lib/tct/dispatch';
 import { Dispatch, TurnBanner, type DispatchBus } from './Dispatch';
@@ -25,7 +26,7 @@ import { GooMenu, type GooKind } from './GooMenu';
 const TUT_DONE_KEY = 'tct-tutorial-done';
 
 type Mode = 'menu' | 'setup' | 'mission' | 'free';
-type Props = { defs: ShipDef[]; lines: Record<string, Line>; who: Who; ksUrl?: string | null };
+type Props = { defs: ShipDef[]; fleets: Fleet[]; lines: Record<string, Line>; who: Who; ksUrl?: string | null };
 type Inspect = { id: string; uid?: string; play?: Action; hover?: boolean; side?: 'left' | 'right' } | null;
 type Bubble = { text: string; mine: boolean; pending: boolean } | null; // mine: spoken by the opponent (tail to portrait)
 const live: Rng = () => Math.random();
@@ -53,7 +54,7 @@ function useTable(on: boolean): Table {
   return t;
 }
 
-export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
+export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Props) {
   const [mode, setMode] = useState<Mode>('menu');
   const [game, setGame] = useState<State | null>(null);
   const [mid, setMid] = useState<MissionId | null>(null); // the onboarding mission being played, if any
@@ -246,12 +247,12 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
     setStep(n);
     track('tct_tutorial_step', { step: m.id * 10 + n + 1 });
   }
-  function startFree(fac: Faction, first: 'A' | 'B' | 'random') {
-    const enemy: Faction = fac === 'Allied' ? 'Axis' : 'Allied';
+  function startFree(id: FleetId, first: 'A' | 'B' | 'random') {
+    const mine = fleets.find((x) => x.id === id)!, enemy = fleets.find((x) => x.id === mine.vs)!;
     const f = first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : first;
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
-    setGame(newGame(defs, { A: STARTER[fac], B: STARTER[enemy] }, { first: f, rng: live }));
+    setGame(newGame(defs, { A: mine.cards, B: enemy.cards }, { first: f, rng: live }));
     setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); resetDispatch();
     navigated.current = true; wantFocus.current = true;
   }
@@ -363,7 +364,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
 
   if (!playing || !game) {
     return <Menu who={who} mode={mode === 'setup' ? 'setup' : 'menu'} focus={navigated.current} level={level} setLevel={setLevel}
-      onTutorial={() => startMission(1)} onSetup={() => toMenu('setup')} onBack={() => toMenu('menu')} onFree={startFree} />;
+      onTutorial={() => startMission(1)} onSetup={() => toMenu('setup')} onBack={() => toMenu('menu')} onFree={startFree} fleets={fleets} />;
   }
 
   const you = game.units.filter((u) => u.side === 'A');
@@ -520,7 +521,7 @@ export default function PlayGame({ defs, lines, who, ksUrl = null }: Props) {
                 aria-label={`${ok ? 'Play' : 'Card'} ${d.name}, cost ${d.cost}, health ${d.hp}, speed ${d.spd}${ok ? '' : ', not playable now'}`}>
                 <span className="tct-vis"><span className="tct-face">
                   <span className="tct-foil" aria-hidden="true" />
-                  <img src={img(id)} alt="" width={63} height={88} draggable={false} />
+                  <Art d={d} />
                   <span className="tct-cost" aria-hidden="true">{d.cost}</span>
                   {/* Phone hand tile (play.css shows it only on [data-compact]): the name and stats in real text. */}
                   <span className="tct-tile" aria-hidden="true"><b>{d.name}</b><small><span>HP {d.hp}</span><span>SPD {d.spd}</span></small></span>
@@ -586,7 +587,7 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
         aria-label={`${d.name}, ${own ? 'yours' : 'enemy'}, health ${u.hp} of ${d.hp}${flag ? ', flagship' : ''}${u.active ? ', active' : ''}${ready ? ', ready to act' : ''}${kills ? `, sank ${kills}` : ''}${target ? ', in range, press to fire' : ''}${canMenu ? ', press for orders' : ''}`}>
         <span className="tct-vis"><span className="tct-face">
           <span className="tct-foil" aria-hidden="true" />
-          <img src={img(u.id)} alt="" width={63} height={88} draggable={false} />
+          <Art d={d} />
           <span className="tct-name" aria-hidden="true">{d.name}</span>
           {status && <span className={`tct-status-chip ${status}`} aria-hidden="true">{status}</span>}
           <span className="tct-hpgem" aria-hidden="true">{u.hp}</span>
@@ -613,7 +614,7 @@ function InspectView({ s, who, i, onPlay, onClose }: { s: State; who: Who; i: No
   const owner = u ? (u.side === 'A' ? 'Yours' : who.Name) : 'In your hand';
   const body = (
     <div className="tct-inspect-card">
-      <img src={bigImg(i.id)} alt={`${d.name} card`} width={480} height={670} />
+      {d.art ? <img src={bigImg(i.id)} alt={`${d.name} card`} width={480} height={670} /> : <SheetCard d={d} />}
       <p className="tct-inspect-stats">{owner}{u ? ` · health ${u.hp}/${d.hp}` : ` · cost ${d.cost} · health ${d.hp}`} · speed {d.spd}</p>
     </div>
   );
@@ -629,10 +630,11 @@ function InspectView({ s, who, i, onPlay, onClose }: { s: State; who: Who; i: No
   );
 }
 
-function Menu({ who, mode, focus, level, setLevel, onTutorial, onSetup, onBack, onFree }: {
-  who: Who; mode: 'menu' | 'setup'; focus: boolean; level: Level; setLevel: (l: Level) => void; onTutorial: () => void; onSetup: () => void; onBack: () => void; onFree: (f: Faction, first: 'A' | 'B' | 'random') => void;
+function Menu({ who, mode, focus, level, setLevel, onTutorial, onSetup, onBack, onFree, fleets }: {
+  who: Who; mode: 'menu' | 'setup'; focus: boolean; level: Level; setLevel: (l: Level) => void; onTutorial: () => void; onSetup: () => void; onBack: () => void; onFree: (f: FleetId, first: 'A' | 'B' | 'random') => void;
+  fleets: Fleet[];
 }) {
-  const [fac, setFac] = useState<Faction>('Allied');
+  const [fac, setFac] = useState<FleetId>('starter-allied');
   const [first, setFirst] = useState<'A' | 'B' | 'random'>('random');
   const box = useRef<HTMLDivElement & HTMLFormElement>(null);
   useEffect(() => {
@@ -647,14 +649,14 @@ function Menu({ who, mode, focus, level, setLevel, onTutorial, onSetup, onBack, 
           <button className="tct-btn primary big" onClick={onTutorial}>Learn to play <small>3 short missions</small></button>
           <button className="tct-btn big" onClick={onSetup}>Free battle {who.vs}</button>
         </div>
-        <p className="tct-hint">Free battle decks: Allied 16 cards (2 Iowa, 2 Warspite, 5 Belfast, 7 Fletcher) against Axis 17 cards (1 Bismarck, 2 Yamato, 5 Prinz Eugen, 9 Yukikaze), shuffled. Ability cards are not in this version.</p>
+        <p className="tct-hint">Free battle decks: Allied 16 cards (2 Iowa, 2 Warspite, 5 Belfast, 7 Fletcher) against Axis 17 cards (1 Bismarck, 2 Yamato, 5 Prinz Eugen, 9 Yukikaze), shuffled. Or play the designer's full US Navy against the Imperial Japanese Navy (60 ship cards each, provisional rules for the new sheets). Ability cards are not in this version.</p>
       </div>
     );
   }
   return (
     <form className="tct tct-menu" ref={box} onSubmit={(e) => { e.preventDefault(); onFree(fac, first); }} onKeyDown={(e) => { if (e.key === 'Escape') onBack(); }}>
       <fieldset><legend>Your fleet</legend>
-        {(['Allied', 'Axis'] as Faction[]).map((f) => <label key={f}><input type="radio" name="fac" checked={fac === f} onChange={() => setFac(f)} /> {f} <small>({STARTER[f].length} cards)</small></label>)}
+        {fleets.map((f) => <label key={f.id}><input type="radio" name="fac" checked={fac === f.id} onChange={() => setFac(f.id)} /> {f.label} <small>({f.cards.length} cards, vs {fleets.find((x) => x.id === f.vs)!.label})</small></label>)}
       </fieldset>
       <fieldset><legend>Who moves first</legend>
         {([['random', 'Toss a coin'], ['A', 'You'], ['B', who.Name]] as const).map(([v, t]) => <label key={v}><input type="radio" name="first" checked={first === v} onChange={() => setFirst(v)} /> {t}</label>)}
@@ -715,5 +717,24 @@ function TorpedoToken({ side, count }: { side: 'own' | 'enemy'; count: number })
       ))}
       {count > 3 && <b className="tct-torp-n" aria-hidden="true">x{count}</b>}
     </span>
+  );
+}
+
+// Ships from Drach's sheets have no printed card yet: a text face stands in for the render.
+const KIND = { BB: 'Battleship', CA: 'Cruiser', DD: 'Destroyer' } as const;
+function Art({ d }: { d: ShipDef }) {
+  if (d.art) return <img src={img(d.id)} alt="" width={63} height={88} draggable={false} />;
+  return <span className={`tct-noart ${d.fac === 'Allied' ? 'al' : 'ax'}`} aria-hidden="true"><b>{d.name}</b><small>{KIND[d.kind]}</small></span>;
+}
+const gun = (b: ShipDef['main']) => (b ? `${b.guns} x ${b.calibre}" (${b.pen}), reach ${b.reach}` : '-');
+function SheetCard({ d }: { d: ShipDef }) {
+  const torps = d.mounts.map((m) => `${m.tubes}${m.side}${m.reload ? ` (reload ${m.reload})` : ''}`).join(', ');
+  return (
+    <dl className="tct-sheetcard" aria-label={`${d.name} card`}>
+      <dt className="tct-sheetcard-name">{d.name}</dt><dd>{KIND[d.kind]}, {d.fac}</dd>
+      <dt>Cost</dt><dd>{d.cost}</dd><dt>Health</dt><dd>{d.hp}</dd><dt>Speed</dt><dd>{d.spd}</dd><dt>Armour</dt><dd>{d.arm}</dd>
+      <dt>Main</dt><dd>{gun(d.main)}</dd><dt>Secondary</dt><dd>{gun(d.sec)}</dd><dt>Torpedoes</dt><dd>{torps || '-'}</dd>
+      {d.abilities.length > 0 && <><dt>Special</dt><dd>{d.abilities.map((a) => a.kind.replace(/-/g, ' ')).join(', ')}</dd></>}
+    </dl>
   );
 }
