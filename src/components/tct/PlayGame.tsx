@@ -19,7 +19,7 @@ import { fitRow, hoverInspects, inspectSide, tableLayout, tableVars, type Table 
 import { Feel, type Cue } from './feel';
 import type { Line, Who } from '../../lib/tct/persona';
 import { Portrait, PlayerBadge } from './PersonaBadge';
-import { parseSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
+import { parseSave, serializeSave, SAVE_KEY as KEY, type Saved } from '../../lib/tct/save';
 import { EMPTY_TALLY, summary, tally, unitsBefore, type Tally } from '../../lib/tct/endgame';
 import { EndPanel } from './EndPanel';
 import { GooMenu, type GooKind } from './GooMenu';
@@ -163,7 +163,7 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
   }, []);
   useEffect(() => {
     try {
-      if (mode === 'free' && game) localStorage.setItem(KEY, JSON.stringify({ v: 3, mode, game, step: 0, dice: 0, level, started: started.current, log, tally: kills } satisfies Saved));
+      if (mode === 'free' && game) localStorage.setItem(KEY, serializeSave({ game, level, started: started.current, log, tally: kills }));
     } catch { /* storage full or blocked */ }
   }, [mode, game, level, log, kills]);
 

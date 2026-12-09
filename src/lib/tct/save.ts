@@ -7,7 +7,8 @@ import type { ShipDef } from './units.ts';
 import { EMPTY_TALLY, type Tally } from './endgame.ts';
 
 export const SAVE_KEY = 'tct-play-v5';
-export type Saved = { v: 5; mode: 'free'; game: State; step: number; dice: number; level: Level; started: number; log: string[]; tally: Tally };
+const V = 5;
+export type Saved = { v: typeof V; mode: 'free'; game: State; step: number; dice: number; level: Level; started: number; log: string[]; tally: Tally };
 
 const isObj = (x: unknown): x is Record<string, any> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const strs = (x: unknown): x is string[] => Array.isArray(x) && x.every((v) => typeof v === 'string');
@@ -16,7 +17,7 @@ export function parseSave(raw: string | null, defs: ShipDef[]): Saved | null {
   try {
     const s: unknown = JSON.parse(raw ?? 'null');
     // Only free battles are resumed. The tutorial is scripted (dice, steps, Admiral turns) and always starts clean.
-    if (!isObj(s) || s.v !== 5 || s.mode !== 'free') return null;
+    if (!isObj(s) || s.v !== V || s.mode !== 'free') return null;
     if (s.level !== 'cadet' && s.level !== 'admiral') return null;
     if (!strs(s.log) || typeof s.started !== 'number') return null;
     const g = s.game;
@@ -27,8 +28,13 @@ export function parseSave(raw: string | null, defs: ShipDef[]): Saved | null {
     if (!ids.every((id) => typeof id === 'string' && current[id])) return null;
     const game = { ...g, defs: current } as State; // a stat change on a card applies to a resumed game too
     legal(game); // throws on a state the engine cannot read
-    return { v: 5, mode: 'free', game, step: 0, dice: 0, level: s.level, started: s.started, log: s.log, tally: parseTally(s.tally) };
+    return { v: V, mode: 'free', game, step: 0, dice: 0, level: s.level, started: s.started, log: s.log, tally: parseTally(s.tally) };
   } catch { return null; }
+}
+
+// The one writer. The version lives here next to the reader, so the page cannot write a version the loader rejects.
+export function serializeSave(x: { game: State; level: Level; started: number; log: string[]; tally: Tally }): string {
+  return JSON.stringify({ v: V, mode: 'free', step: 0, dice: 0, ...x } satisfies Saved);
 }
 
 // Kill marks are cosmetic: a missing or odd tally (older save) resumes the battle with no marks rather than failing.
