@@ -76,7 +76,8 @@ test('guns always hit with no die (Basic); once a ship fires it may not move', (
   let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, { t: 'play', id: 'yukikaze' }, end]);
   const f = uidOf(s, 'uss-fletcher'), y = uidOf(s, 'yukikaze');
   s = run(s, [{ t: 'activate', uid: f }, { t: 'fire', uid: f, weapon: 'main', target: y }]); // noDice: a roll would throw
-  assert.equal(s.units.find((u) => u.uid === y)!.hp, 3 - damage(byId('uss-fletcher').main!, byId('yukikaze')).dmg);
+  // Printed calibre table (2026-12-04): a 5" gun deals 3+, so Yukikaze (3 HP) may sink; a sunk ship leaves the board.
+  assert.equal(s.units.find((u) => u.uid === y)?.hp ?? 0, Math.max(0, 3 - damage(byId('uss-fletcher').main!, byId('yukikaze')).dmg));
   assert.ok(!legal(s).some((a) => a.t === 'move'));
 });
 

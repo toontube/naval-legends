@@ -7,10 +7,9 @@ export const PEN_VS_ARM: Record<Weight, Record<Weight, number>> = Object.fromEnt
 ) as Record<Weight, Record<Weight, number>>;
 
 // Calibre (inches) -> base damage. Drach 2026-12-04 (Q7): the Basic rules have a calibre-to-damage table.
-// TODO(drach-calibre-table): the new Basic rules .docx with that table is still a Gmail attachment and not in the repo.
-// These rows are PLACEHOLDERS that reproduce the old calibre/3 values so play is unchanged; replace them with the
-// printed table, row for row. Each row: [up to and including this calibre, base damage].
-export const CALIBRE_DAMAGE: [number, number][] = [[5.9, 1], [8.9, 2], [11.9, 3], [14.9, 4], [17.9, 5], [99, 6]];
+// Imported by scripts/tct-import-rules.ts from Basic rules 2026-12-04 (CARD-GAME/rules/basic-rules-v5.docx).
+// Each row: [up to and including this calibre, base damage]. 16.2+ is stored as 99.
+export const CALIBRE_DAMAGE: [number, number][] = [[5.5, 3], [7.9, 4], [11, 5], [14, 6], [16.1, 7], [99, 8]];
 export const calibreDamage = (cal: number) => {
   const row = CALIBRE_DAMAGE.find(([max]) => cal <= max);
   if (!row) throw new Error(`no damage row for calibre ${cal}`);

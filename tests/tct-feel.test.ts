@@ -140,5 +140,7 @@ test('a gun hit rolls no die (Drach Q8: Basic guns always hit)', () => {
   const f = s.units.find((u) => u.side === 'A')!.uid;
   const y = s.units.find((u) => u.side === 'B')!.uid;
   const r = apply(run(s, [{ t: 'activate', uid: f }]), { t: 'fire', uid: f, weapon: 'main', target: y }, scriptedDice([]));
-  assert.deepEqual(r.events.map((e) => e.e), ['hit']);
+  // scriptedDice([]) throws on any roll. A 5" hit now deals 3+ (printed calibre table), so Yukikaze may also sink.
+  assert.equal(r.events[0].e, 'hit');
+  assert.ok(r.events.every((e) => e.e === 'hit' || e.e === 'sunk'));
 });
