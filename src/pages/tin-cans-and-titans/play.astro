@@ -7,8 +7,7 @@ import PlayGame from '../../components/tct/PlayGame.tsx';
 import { SHIPS } from '../../lib/cards';
 import { toShipDef } from '../../lib/tct/units';
 import { buildFleets } from '../../lib/tct/fleets';
-import usn from '../../data/cards/factions/usn.json';
-import ijn from '../../data/cards/factions/ijn.json';
+import type { FactionSheet } from '../../lib/tct/sheet';
 import { Portrait } from '../../components/tct/PersonaBadge.tsx';
 import { linesFor, resolvePersona, WHO } from '../../lib/tct/persona';
 import rows from '../../data/cards/play-lines.json';
@@ -18,7 +17,9 @@ import '../../components/tct/play.css';
 const persona = resolvePersona(import.meta.env.DRACH_PERSONA ?? process.env.DRACH_PERSONA, process.env.VERCEL_ENV ?? (import.meta.env.PROD ? 'production' : 'development'));
 const lines = linesFor(persona, rows);
 const who = WHO[persona];
-const sheets = buildFleets(usn, ijn);
+// Every imported faction sheet (scripts/tct-import-faction.ts writes them); a new navy needs no edit here.
+const sheetFiles = import.meta.glob<{ default: FactionSheet }>('../../data/cards/factions/*.json', { eager: true });
+const sheets = buildFleets(Object.values(sheetFiles).map((m) => m.default));
 const defs = [...SHIPS.map(toShipDef), ...sheets.defs];
 // The Kickstarter button stays hidden until the prelaunch URL exists (plan, Phase 3).
 const KS_URL: string | null = null;
