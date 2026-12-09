@@ -106,7 +106,9 @@ export const canFire = (s: State, u: Unit, w: Weapon, t: Unit) => {
     (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 };
 export const canTorp = (s: State, u: Unit, mount: number) =>
-  s.activeUid === u.uid && Number.isInteger(mount) && mount >= 0 && mount < def(s, u).mounts.length && !u.mountsUsed[mount] &&
+  s.activeUid === u.uid && Number.isInteger(mount) && mount >= 0 && mount < def(s, u).mounts.length &&
+  // Drach Q21 + printed "torpedoes are single use": each launcher fires once per game, and one side per turn.
+  !u.torpedoed && !u.mountsUsed[mount] &&
   (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 
 // Every legal action right now. The UI and the bot both use this; the reducer enforces the same checks.

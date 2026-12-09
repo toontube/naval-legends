@@ -14,7 +14,7 @@
  { "id": "m2-activate", "admiral": "Fletcher is already at sea. You have 3 resources. Activate her." },
  { "id": "m2-move", "admiral": "Speed 7 moves two bands. Drag Fletcher up to my Short." },
  { "id": "m2-torp", "admiral": "Launch torpedoes into my Long. Fast ships dodge on 4 or more." },
- { "id": "m2-done", "admiral": "Torpedoes hit hard, but each mount fires only once." },
+ { "id": "m2-done", "admiral": "Torpedoes hit hard, but each launcher fires once, one side a turn." },
  { "id": "m3-intro", "admiral": "Full fleets now. Sink all my ships, or hold my Long." },
  { "id": "m3-done", "admiral": "That is every rule. You are ready for a real battle." },
  {

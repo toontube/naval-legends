@@ -101,12 +101,19 @@ test('torpedoes: dodge roll by speed, each hit deals 1D6, a salvo travels on', (
   assert.equal(RULES.EVADE(2), 6); assert.equal(RULES.EVADE(5), 5); assert.equal(RULES.EVADE(7), 4);
 });
 
-test('split port/starboard mounts: each side fires one salvo per turn, each used once', () => {
+test('split port/starboard mounts: one side per turn, each side once, the other side next turn', () => {
   let s = run(toTurn(5), [{ t: 'play', id: 'hms-belfast' }, end, end]);
   const b = uidOf(s, 'hms-belfast');
   s = run(s, [{ t: 'activate', uid: b }, { t: 'torp', uid: b, mount: 0 }]);
+  assert.ok(!legal(s).some((a) => a.t === 'torp'), 'the other side may not fire in the same turn');
+  s = run(s, [end, end, { t: 'activate', uid: b }]);
   assert.deepEqual(legal(s).filter((a) => a.t === 'torp'), [{ t: 'torp', uid: b, mount: 1 }]);
-  s = run(s, [{ t: 'torp', uid: b, mount: 1 }]);
+});
+
+test('central launcher: all tubes in one shot, once per game', () => {
+  let s = run(toTurn(3), [{ t: 'play', id: 'uss-fletcher' }, end, end]);
+  const f = uidOf(s, 'uss-fletcher');
+  s = run(s, [{ t: 'activate', uid: f }, { t: 'torp', uid: f, mount: 0 }, end, end, { t: 'activate', uid: f }]);
   assert.ok(!legal(s).some((a) => a.t === 'torp'));
 });
 

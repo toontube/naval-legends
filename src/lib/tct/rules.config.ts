@@ -27,8 +27,9 @@ export const RULES = {
   // TODO(drach-us-stats): no current ship costs 2 or less, so rounds 1 and 2 have nothing to play. New US stats with
   // 1-2 cost cards arrive in a spreadsheet; do not invent stats or patch the curve here until then.
   MAX_RESOURCES: 12,
-  // Drach Q21: P and S launchers each fire one salvo per turn (single use); a central launcher fires all tubes as one
-  // shot. Q7 PROVISIONAL: confirm with Drach. Tubes are grouped: one torpedo per TUBES_PER_TORPEDO tubes, rounded up
+  // Drach Q21 + printed Basic "torpedoes are single use": a ship fires ONE side (P or S) per turn, each side once per
+  // game, so a 3P/3S ship needs two turns to empty both; a central launcher fires all tubes as one shot (optional
+  // split fire: not modelled). Q7 PROVISIONAL: confirm with Drach. Tubes are grouped: one torpedo per TUBES_PER_TORPEDO tubes, rounded up
   // (Fletcher 10 tubes = 3 torpedoes). One die per tube would sink anything with one salvo.
   TUBES_PER_TORPEDO: 4,
   // Q7 PROVISIONAL: confirm with Drach. On launch the salvo enters the next band toward the enemy at once,
