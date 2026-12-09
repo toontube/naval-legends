@@ -74,7 +74,7 @@ export function toFactionDef(s: FactionShip): ShipDef {
     main: parseBattery(x['Main Battery #2'] ?? '', x['Main Battery'] ?? '', 'main'),
     sec: parseBattery(x['Secondary Battery #2'] ?? '', x['Secondary Battery'] ?? 'S', 'sec'),
     mounts: parseTorpedoes(x['Torpedo Battery'] ?? '', reload ? (reload as { tubes: number | null }).tubes : false),
-    abilities, art: false,
+    abilities, art: true, // render: public/images/cards/render/<id>.webp (scripts/tct-render-sheet-cards.py; a test checks it exists)
   };
 }
 export const factionDefs = (sheet: FactionSheet) => sheet.ships.map(toFactionDef);
