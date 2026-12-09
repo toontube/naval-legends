@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { existsSync as require_exists } from 'node:fs';
 import assert from 'node:assert/strict';
 import { readSheet, readDocxTables } from '../scripts/lib/ooxml.ts';
 import { parseFactionSheet, checkDeck, NAVY_DECK, DECKS, FACTION_DECK, type Cell } from '../src/lib/tct/factions.ts';
@@ -57,3 +58,25 @@ test('faction sheet: NavCardUSN layout (blank name header, section row, NONE arm
   assert.deepEqual(ships[0].extra, { Firepower: 'VH', AC: 'U', 'Main Battery': 'U', 'Main Battery #2': '9 * 16" (UH)' });
   assert.equal(ships[1].extra['Torpedo Battery'], '10C');
 });
+
+test('faction sheet: NavCardIJN layout (numeric armour, "US" total row then an untotalled "IJN" row, 0-copy ship)', () => {
+  const rows = sheet(
+    ['', 'Cost', 'Speed', 'Health', 'Armour', 'Firepower', 'AA', 'TDS', 'AC', 'Main Battery', '', 'Secondary Battery', '', 'Torpedo Battery', 'Number in Deck', 'Special Abilities'],
+    ['US', '', '', '', '', '', '', '', '', '', '', '', '', '', '60'],
+    ['IJN'],
+    ['Yamato', '9.5', '4', '16', '6', '12', '2', 'H', 'U', 'U', '9 * 18.1" (UH)', 'M', '6 * 6.1" (L)', '', '1'],
+    ['Katori', '2.25', '2', '4', '2', '1', '1', 'L', 'S', 'S', '4 * 5.5" (VL)', 'S', '2 * 5" (VL)', '2P, 2S', '0'],
+  );
+  const ships = parseFactionSheet(rows, 'ijn');
+  assert.deepEqual(ships.map((s) => [s.name, s.cost, s.hp, s.spd, s.arm, s.copies, s.deck]),
+    [['Yamato', 9.5, 16, 4, '6', 1, 'jp'], ['Katori', 2.25, 4, 2, '2', 0, 'jp']]);
+  assert.equal(ships[0].extra.Firepower, '12');
+  assert.throws(() => parseFactionSheet(sheet(rows[0].map((x) => x.v), ['X', '1', '1', '1', '-1']), 'ijn'), /armour "-1"/);
+});
+
+test('real sheets: USN 30 ships / 4 specials / 60 copies, IJN imports', () => {
+  const usn = parseFactionSheet(readSheet('/Users/max/MOZUMA/CARD-GAME/rules/navcard-usn.xlsx'), 'usn');
+  assert.deepEqual([usn.length, usn.filter((s) => s.special).length, usn.reduce((n, s) => n + s.copies, 0)], [30, 4, 60]);
+  const ijn = parseFactionSheet(readSheet('/Users/max/MOZUMA/CARD-GAME/rules/navcard-ijn.xlsx'), 'ijn');
+  assert.ok(ijn.every((s) => s.deck === 'jp'));
+}, { skip: !require_exists('/Users/max/MOZUMA/CARD-GAME/rules/navcard-usn.xlsx') });

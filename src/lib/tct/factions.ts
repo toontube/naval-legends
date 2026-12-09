@@ -34,6 +34,9 @@ const ALIASES: Record<string, keyof Omit<FactionShip, 'navy' | 'deck' | 'special
 };
 // NavCardUSN.xlsx: destroyers carry armour "NONE", below VL. The engine has no NONE row yet (see PR notes).
 const ARMOURS: readonly string[] = [...WEIGHTS, 'NONE'];
+// NavCardIJN.xlsx rates armour as a whole number (Yamato 6, destroyers 1) where USN uses letters. Kept verbatim:
+// the number-to-letter mapping is Drach's call (see PR notes), the engine does not read these files yet.
+const isArmour = (a: string) => ARMOURS.includes(a) || /^\d+$/.test(a);
 const REQUIRED = ['name', 'cost', 'hp', 'spd', 'arm'] as const;
 const key = (h: string) => h.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -71,7 +74,7 @@ export function parseFactionSheet(rows: Cell[][], navy: string): FactionShip[] {
     const name = at('name')?.v.trim() ?? '';
     const arm = (at('arm')?.v.trim() ?? '').toUpperCase();
     if (!name) errors.push(`row ${line}: empty name`);
-    if (!ARMOURS.includes(arm)) errors.push(`row ${line}: armour "${arm}" is not one of ${ARMOURS.join('/')}`);
+    if (!isArmour(arm)) errors.push(`row ${line}: armour "${arm}" is not one of ${ARMOURS.join('/')} or a whole number`);
     const extra = Object.fromEntries(header.map((h, c) => [h, r[c]?.v.trim() ?? '']).filter(([h, v], c) => h && v && !field[c]));
     return { navy, deck, name, special: !!at('name')?.italic, cost: num('cost'), hp: num('hp'), spd: num('spd'), arm,
       copies: num('copies', 1), extra };
