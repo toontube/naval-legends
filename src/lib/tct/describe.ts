@@ -9,7 +9,7 @@ const nm = (s: State, uid: string) => {
 };
 export function actionLabel(s: State, a: Action): string {
   switch (a.t) {
-    case 'play': return `Play ${s.defs[a.id].name} (cost ${s.defs[a.id].cost})`;
+    case 'play': return s.specials?.[a.id] ? `Play ${s.specials[a.id].name}` : `Play ${s.defs[a.id].name} (cost ${s.defs[a.id].cost})`;
     case 'activate': return `Activate ${nm(s, a.uid)} (cost 1)`;
     case 'move': return `Move to ${BAND_NAME[a.to]}`;
     case 'fire': return `Fire ${a.weapon === 'main' ? 'main battery' : 'secondary'} at ${nm(s, a.target)}`;
@@ -23,11 +23,13 @@ export function actionLabel(s: State, a: Action): string {
 }
 // `before` is the state the event happened in (names of sunk ships are still there), `you` the human side,
 // `opp` the opponent's name at sentence start (WHO[persona].Name).
+const cardName = (s: State, id: string) => s.specials?.[id]?.name ?? s.defs[id].name;
 export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 'B', opp: string): string | null {
   const n = (uid: string) => nm(before, uid) !== 'the ship' ? nm(before, uid) : nm(after, uid);
   switch (e.e) {
     case 'turn': return e.side === you ? `Your turn. ${e.resources} resources.` : `${opp}'s turn. ${e.resources} resources.`;
-    case 'drew': return e.side === you ? `You draw ${after.defs[e.id].name}.` : `${opp} draws a card.`;
+    case 'drew': return e.side === you ? `You draw ${cardName(after, e.id)}.` : `${opp} draws a card.`;
+    case 'special': { const sp = after.specials?.[e.id]; return `${e.side === you ? 'You play' : `${opp} plays`} ${sp?.name ?? 'a special card'}${sp?.effect ? `: +${sp.effect.n} resources this turn` : ''}.`; }
     case 'played': return `${e.side === you ? 'You play' : `${opp} plays`} ${after.defs[e.id].name}.`;
     case 'moved': return `${n(e.uid)} moves to ${BAND_NAME[you === 'A' ? e.to : 3 - e.to]}.`;
     case 'hit': return `${n(e.uid)} hits ${n(e.target)} for ${e.dmg} (${e.base} ${e.mod >= 0 ? '+' : '-'} ${Math.abs(e.mod)} PEN vs ARM${e.base + e.mod < e.dmg ? ', minimum 1' : ''}).`;
@@ -46,7 +48,7 @@ export function eventText(before: State, after: State, e: GameEvent, you: 'A' | 
 export function turnHint(s: State): { text: string; endTurn: boolean } {
   const acts = legal(s);
   if (acts.some((a) => a.t === 'activate')) return { text: 'Select one of your ships to act with it.', endTurn: false };
-  if (acts.some((a) => a.t === 'play')) return { text: 'Play a ship from your hand.', endTurn: false };
+  if (acts.some((a) => a.t === 'play')) return { text: 'Play a card from your hand.', endTurn: false };
   return { text: 'Not enough resources. End your turn to gain more.', endTurn: true };
 }
 
@@ -70,6 +72,7 @@ export function dispatchLine(before: State, after: State, e: GameEvent, you: 'A'
       ? { ...L('turn', 'own', [`Your watch. ${e.resources} resources`], 'small', 'turn'), assertive: `Your turn, ${e.resources} resources.` }
       : L('turn', 'enemy', [`${opp}'s watch. ${e.resources} resources`], 'small', 'turn');
     case 'played': return L('played', rel(e.side), [n(e.uid), ' joins the line']);
+    case 'special': return L('played', rel(e.side), [`${e.side === you ? 'You play' : `${opp} plays`} ${after.specials?.[e.id]?.name ?? 'a special card'}`, after.specials?.[e.id]?.effect ? `  +${after.specials[e.id].effect!.n} resources` : '']);
     case 'moved': return L('move', rel(sideOf(e.uid)), [n(e.uid), ` moves to ${BAND_NAME[you === 'A' ? e.to : 3 - e.to]}`]);
     case 'holding': return L('hold', rel(e.side), [`${e.side === you ? 'You hold' : `${opp} holds`} the enemy Long (${e.count} of 2)`]);
     case 'win': return L('win', rel(e.side), [e.side === you ? 'You win the battle' : `${opp} wins the battle`], 'big');

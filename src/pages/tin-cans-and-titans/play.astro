@@ -8,6 +8,8 @@ import { SHIPS } from '../../lib/cards';
 import { toShipDef } from '../../lib/tct/units';
 import { buildFleets } from '../../lib/tct/fleets';
 import type { FactionSheet } from '../../lib/tct/sheet';
+import { parseSpecials } from '../../lib/tct/specials';
+import specialRows from '../../data/cards/special-cards.json';
 import { Portrait } from '../../components/tct/PersonaBadge.tsx';
 import { linesFor, resolvePersona, WHO } from '../../lib/tct/persona';
 import rows from '../../data/cards/play-lines.json';
@@ -19,7 +21,7 @@ const lines = linesFor(persona, rows);
 const who = WHO[persona];
 // Every imported faction sheet (scripts/tct-import-faction.ts writes them); a new navy needs no edit here.
 const sheetFiles = import.meta.glob<{ default: FactionSheet }>('../../data/cards/factions/*.json', { eager: true });
-const sheets = buildFleets(Object.values(sheetFiles).map((m) => m.default));
+const sheets = buildFleets(Object.values(sheetFiles).map((m) => m.default), parseSpecials(specialRows));
 const defs = [...SHIPS.map(toShipDef), ...sheets.defs];
 // The Kickstarter button stays hidden until the prelaunch URL exists (plan, Phase 3).
 const KS_URL: string | null = null;
@@ -28,7 +30,7 @@ const KS_URL: string | null = null;
   <h1 class="tct-h1"><Portrait who={who} size={48} className="tct-h1-portrait" /> {who.title}</h1>
   <p class="lead">Learn the game in three short missions, no printing needed. Then fight a free battle with full shuffled decks against {who.name}.</p>
   <div id="tct-game" tabindex="-1">
-  <PlayGame client:load defs={defs} fleets={sheets.fleets} lines={lines} who={who} ksUrl={KS_URL} />
+  <PlayGame client:load defs={defs} specials={sheets.specials} fleets={sheets.fleets} lines={lines} who={who} ksUrl={KS_URL} />
   </div>
   <p class="tct-note">Prototype rules. Guns always hit and resources rise once per round, as the designer confirmed. The damage table and torpedo salvo sizes are still provisional.</p>
 </CardsLayout>

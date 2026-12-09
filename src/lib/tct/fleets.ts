@@ -6,13 +6,15 @@
 import { STARTER, type Faction, type ShipDef } from './units.ts';
 import { factionDefs, factionFleet, type FactionSheet } from './sheet.ts';
 import { DECKS, NAVY_DECK, type DeckId } from './factions.ts';
+import { specialCards, type SpecialDef } from './specials.ts';
 
 export type FleetId = 'starter-allied' | 'starter-axis' | DeckId;
 export type Fleet = { id: FleetId; label: string; fac: Faction; cards: string[]; vs: FleetId };
 // Historical opponents. PROVISIONAL: Drach has not said which decks face which; this is the WW2 theatre pairing.
 export const RIVAL: Record<DeckId, DeckId> = { us: 'jp', jp: 'us', uk: 'de', de: 'uk' };
 
-export function buildFleets(sheets: FactionSheet[]): { fleets: Fleet[]; defs: ShipDef[] } {
+// specials: Drach's special cards (specials.ts). Each faction deck gets the copies of its wired ones shuffled in.
+export function buildFleets(sheets: FactionSheet[], specials: SpecialDef[] = []): { fleets: Fleet[]; defs: ShipDef[]; specials: SpecialDef[] } {
   const byDeck = new Map<DeckId, string[]>();
   for (const sh of sheets) {
     const deck = NAVY_DECK[sh.navy];
@@ -22,11 +24,11 @@ export function buildFleets(sheets: FactionSheet[]): { fleets: Fleet[]; defs: Sh
   const order = Object.keys(DECKS) as DeckId[];
   const decks = order.filter((d) => byDeck.has(d) && byDeck.has(RIVAL[d])).sort((a, b) => pairRank(a) - pairRank(b));
   return {
-    defs: sheets.flatMap(factionDefs),
+    defs: sheets.flatMap(factionDefs), specials,
     fleets: [
       { id: 'starter-allied', label: 'Starter Allied', fac: 'Allied', cards: STARTER.Allied, vs: 'starter-axis' },
       { id: 'starter-axis', label: 'Starter Axis', fac: 'Axis', cards: STARTER.Axis, vs: 'starter-allied' },
-      ...decks.map((d) => ({ id: d, label: DECKS[d].name, fac: DECKS[d].side as Faction, cards: byDeck.get(d)!, vs: RIVAL[d] })),
+      ...decks.map((d) => ({ id: d, label: DECKS[d].name, fac: DECKS[d].side as Faction, cards: [...byDeck.get(d)!, ...specialCards(specials, d)], vs: RIVAL[d] })),
     ],
   };
 }

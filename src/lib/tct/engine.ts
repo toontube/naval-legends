@@ -3,6 +3,8 @@
 import { RULES } from './rules.config.ts';
 import { penVsArm, calibreDamage } from './tables.ts';
 import { has, type Ability, type Battery, type Faction, type ShipDef } from './units.ts';
+import type { SpecialDef } from './specials.ts';
+import { DECKS, type DeckId } from './factions.ts';
 
 export type Side = 'A' | 'B';
 export type Band = 0 | 1 | 2 | 3; // 0 = A Long, 1 = A Short, 2 = B Short, 3 = B Long
@@ -13,6 +15,7 @@ export type Unit = { uid: string; id: string; side: Side; band: Band; hp: number
 export type Salvo = { id: string; side: Side; band: number; count: number; travelLeft: number; speed?: number }; // speed: bands per turn (Kitakami 2)
 export type State = {
   defs: Record<string, ShipDef>; fac: Record<Side, Faction>;
+  specials?: Record<string, SpecialDef>; // non-ship cards in the decks (specials.ts); absent in tutorials and older saves
   turn: number; round: number; first: Side; active: Side; resources: number;
   deck: Record<Side, string[]>; hand: Record<Side, string[]>; units: Unit[]; salvos: Salvo[];
   hold: Record<Side, number>; nextId: number; activeUid?: string;
@@ -24,7 +27,7 @@ export type Action =
   | { t: 'fire'; uid: string; weapon: Weapon; target: string } | { t: 'torp'; uid: string; mount: number } | { t: 'end' };
 export type GameEvent =
   | { e: 'turn'; side: Side; round: number; resources: number } | { e: 'drew'; side: Side; id: string } | { e: 'played'; side: Side; uid: string; id: string }
-  | { e: 'activated'; uid: string } | { e: 'moved'; uid: string; from: Band; to: Band }
+  | { e: 'special'; side: Side; id: string } | { e: 'activated'; uid: string } | { e: 'moved'; uid: string; from: Band; to: Band }
   | { e: 'hit'; uid: string; target: string; weapon: Weapon; dmg: number; base: number; mod: number }
   | { e: 'miss'; uid: string; target: string; weapon: Weapon; roll: number; need: number } | { e: 'sunk'; uid: string } | { e: 'launched'; uid: string; count: number; salvo: string }
   | { e: 'evaded'; target: string; roll: number; need: number } | { e: 'torpHit'; target: string; dmg: number; roll?: number; need?: number; salvo?: string }
@@ -55,14 +58,18 @@ function draw(s: State, side: Side, ev?: GameEvent[]) {
 
 // `fleets` are the two decks. With opts.rng each deck is shuffled; without it the listed order is the draw order
 // (tutorials and tests). Each player then draws OPENING_HAND cards (Drach Q18).
-export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number; rng?: Rng } = {}): State {
+export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: { first?: Side; turn?: number; rng?: Rng; specials?: SpecialDef[] } = {}): State {
   const map = Object.fromEntries(defs.map((d) => [d.id, d]));
-  for (const id of [...fleets.A, ...fleets.B]) if (!map[id]) throw new Error(`unknown ship ${id}`);
+  const sp = Object.fromEntries((opts.specials ?? []).map((d) => [d.id, d]));
+  for (const id of [...fleets.A, ...fleets.B]) if (!map[id] && !sp[id]) throw new Error(`unknown card ${id}`);
+  // A deck's side: its first ship's, else (a deck of specials only, tests) its specials' nation.
+  const facOf = (xs: string[]): Faction => map[xs.find((id) => map[id]) ?? '']?.fac ??
+    DECKS[(xs.map((id) => sp[id]?.deck).find((d) => d && d !== 'any') ?? 'us') as DeckId].side;
   const first = opts.first ?? 'A';
   const turn = opts.turn ?? 1; // tests may start later; first player always opens
   const round = Math.ceil(turn / 2);
   const deck = (xs: string[]) => (opts.rng ? shuffle(xs, opts.rng) : [...xs]);
-  const s: State = { defs: map, fac: { A: map[fleets.A[0]].fac, B: map[fleets.B[0]].fac }, turn, round, first, active: first,
+  const s: State = { defs: map, ...(opts.specials ? { specials: sp } : {}), fac: { A: facOf(fleets.A), B: facOf(fleets.B) }, turn, round, first, active: first,
     resources: resourcesFor(turn, round), deck: { A: deck(fleets.A), B: deck(fleets.B) }, hand: { A: [], B: [] },
     units: [], salvos: [], hold: { A: 0, B: 0 }, nextId: 1 };
   for (const side of ['A', 'B'] as Side[]) for (let i = 0; i < RULES.OPENING_HAND; i++) draw(s, side);
@@ -99,8 +106,13 @@ export function moveTargets(s: State, u: Unit): Band[] {
 }
 export const canActivate = (s: State, u: Unit) =>
   u.side === s.active && !u.active && u.playedTurn !== s.turn && s.resources >= 1 && !s.winner;
-export const canPlay = (s: State, id: string) =>
-  !s.winner && !!s.defs[id] && s.hand[s.active].includes(id) && s.defs[id].cost <= s.resources &&
+// A card in a hand is a ship (s.defs) or a special card (s.specials). Specials are not ships: no board, no Long rule.
+export const specialOf = (s: State, id: string) => s.specials?.[id];
+export const costOf = (s: State, id: string) => specialOf(s, id)?.cost ?? s.defs[id].cost;
+export const isShip = (s: State, id: string) => !!s.defs[id];
+export const canPlay = (s: State, id: string) => specialOf(s, id)
+  ? !s.winner && s.hand[s.active].includes(id) && specialOf(s, id)!.cost <= s.resources
+  : !s.winner && !!s.defs[id] && s.hand[s.active].includes(id) && s.defs[id].cost <= s.resources &&
   (RULES.DEPLOY_INTO_OCCUPIED_LONG || !enemyIn(s, s.active, ownLong(s.active)));
 const hasFired = (u: Unit) => u.fired.length > 0 || u.torpedoed;
 export const canMove = (s: State, u: Unit) => s.activeUid === u.uid && !u.moved && !hasFired(u);
@@ -159,7 +171,7 @@ function hurt(s: State, target: Unit, dmg: number, ev: GameEvent[]) {
 function checkAnnihilation(s: State, ev: GameEvent[]) {
   for (const side of ['A', 'B'] as Side[]) {
     // Drach Q15: lose when you have no ships in play and none in hand after your final draw (deck empty).
-    if (!s.winner && s.hand[side].length === 0 && s.deck[side].length === 0 && !s.units.some((u) => u.side === side)) {
+    if (!s.winner && !s.hand[side].some((id) => isShip(s, id)) && !s.deck[side].some((id) => isShip(s, id)) && !s.units.some((u) => u.side === side)) {
       s.winner = { side: other(side), how: 'annihilation' };
       ev.push({ e: 'win', side: other(side), how: 'annihilation' });
     }
@@ -202,6 +214,12 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
     case 'play': {
       if (!canPlay(s, a.id)) throw new Error(`cannot play ${a.id}`);
       s.hand[side].splice(s.hand[side].indexOf(a.id), 1);
+      const sp = specialOf(s, a.id);
+      if (sp) { // played and discarded; the only wired effect today is resources this turn
+        s.resources += (sp.effect?.n ?? 0) - sp.cost;
+        ev.push({ e: 'special', side, id: a.id });
+        break;
+      }
       s.resources -= s.defs[a.id].cost;
       const uid = `u${s.nextId++}`;
       s.units.push({ uid, id: a.id, side, band: ownLong(side), hp: s.defs[a.id].hp, playedTurn: s.turn, active: false, moved: false,

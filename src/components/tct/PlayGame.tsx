@@ -8,6 +8,7 @@ import { botAction, type Level } from '../../lib/tct/bot';
 import { MISSIONS, mission, sameAction, IDLE_HINT_MS, type MissionId } from '../../lib/tct/tutorial';
 import type { ShipDef } from '../../lib/tct/units';
 import type { Fleet, FleetId } from '../../lib/tct/fleets';
+import type { SpecialDef } from '../../lib/tct/specials';
 import { actionLabel, dispatchLine, eventText, BAND_NAME, turnHint } from '../../lib/tct/describe';
 import type { DispatchLine } from '../../lib/tct/dispatch';
 import { Dispatch, TurnBanner, type DispatchBus } from './Dispatch';
@@ -26,7 +27,7 @@ import { GooMenu, type GooKind } from './GooMenu';
 const TUT_DONE_KEY = 'tct-tutorial-done';
 
 type Mode = 'menu' | 'setup' | 'mission' | 'free';
-type Props = { defs: ShipDef[]; fleets: Fleet[]; lines: Record<string, Line>; who: Who; ksUrl?: string | null };
+type Props = { defs: ShipDef[]; specials?: SpecialDef[]; fleets: Fleet[]; lines: Record<string, Line>; who: Who; ksUrl?: string | null };
 type Inspect = { id: string; uid?: string; play?: Action; hover?: boolean; side?: 'left' | 'right' } | null;
 type Bubble = { text: string; mine: boolean; pending: boolean } | null; // mine: spoken by the opponent (tail to portrait)
 const live: Rng = () => Math.random();
@@ -54,7 +55,7 @@ function useTable(on: boolean): Table {
   return t;
 }
 
-export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Props) {
+export default function PlayGame({ defs, specials = [], fleets, lines, who, ksUrl = null }: Props) {
   const [mode, setMode] = useState<Mode>('menu');
   const [game, setGame] = useState<State | null>(null);
   const [mid, setMid] = useState<MissionId | null>(null); // the onboarding mission being played, if any
@@ -157,7 +158,7 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
   // Restore a saved free battle once, after hydration. Missions 1 and 2 are scripted and never saved or resumed.
   useEffect(() => {
     let s: Saved | null = null;
-    try { s = parseSave(localStorage.getItem(KEY), defs); } catch { /* storage blocked */ }
+    try { s = parseSave(localStorage.getItem(KEY), defs, specials); } catch { /* storage blocked */ }
     if (!s) { try { localStorage.removeItem(KEY); localStorage.removeItem('tct-play-v2'); } catch { /* ignore */ } return; }
     setMode(s.mode); setGame(s.game); setLevel(s.level); setLog(s.log); setKills(s.tally); started.current = s.started;
   }, []);
@@ -252,7 +253,7 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
     const f = first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : first;
     gen.current++; lock.current = false; setBusy(false); setError(null); setMid(null); setCelebrate(null); setBubble(null);
     ended.current = false; started.current = Date.now();
-    setGame(newGame(defs, { A: mine.cards, B: enemy.cards }, { first: f, rng: live }));
+    setGame(newGame(defs, { A: mine.cards, B: enemy.cards }, { first: f, rng: live, specials }));
     setLog([f === 'A' ? 'You move first.' : `${who.Name} moves first.`]); setSel(null); setKills(EMPTY_TALLY); setGoo(null); setKind(null); setLeaving(false); setMode('free'); resetDispatch();
     navigated.current = true; wantFocus.current = true;
   }
@@ -511,7 +512,7 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
             const a = cardPlay(id);
             const ok = !!a && allowed(a) && yourTurn;
             const c = handCurve(i, game.hand.A.length);
-            const d = game.defs[id];
+            const d = game.defs[id], sp = game.specials?.[id];
             return (
               <button key={handKey[i]} className={`tct-card ${cue === `card:${id}` ? 'cue' : ''}`} aria-disabled={!ok}
                 ref={cue === `card:${id}` ? revealInHand : undefined}
@@ -519,13 +520,13 @@ export default function PlayGame({ defs, fleets, lines, who, ksUrl = null }: Pro
                 onPointerEnter={hoverIn(id)} onPointerLeave={hoverOut}
                 data-feel={`card:${id}`} data-drag={ok ? '' : undefined} data-rot={c.rot} data-y={c.y} data-playable={ok ? '' : undefined}
                 data-primary={primary === `card:${id}` ? '' : undefined}
-                aria-label={`${ok ? 'Play' : 'Card'} ${d.name}, cost ${d.cost}, health ${d.hp}, speed ${d.spd}${ok ? '' : ', not playable now'}`}>
+                aria-label={`${ok ? 'Play' : 'Card'} ${sp ? `${sp.name}, special card, cost ${sp.cost}: ${sp.text}` : `${d.name}, cost ${d.cost}, health ${d.hp}, speed ${d.spd}`}${ok ? '' : ', not playable now'}`}>
                 <span className="tct-vis"><span className="tct-face">
                   <span className="tct-foil" aria-hidden="true" />
-                  <Art d={d} />
-                  <span className="tct-cost" aria-hidden="true">{d.cost}</span>
+                  {sp ? <img src={img(id)} alt="" width={63} height={88} draggable={false} /> : <Art d={d} />}
+                  <span className="tct-cost" aria-hidden="true">{sp ? sp.cost : d.cost}</span>
                   {/* Phone hand tile (play.css shows it only on [data-compact]): the name and stats in real text. */}
-                  <span className="tct-tile" aria-hidden="true"><b>{d.name}</b><small><span>HP {d.hp}</span><span>SPD {d.spd}</span></small></span>
+                  <span className="tct-tile" aria-hidden="true">{sp ? <><b>{sp.name}</b><small><span>Special</span></small></> : <><b>{d.name}</b><small><span>HP {d.hp}</span><span>SPD {d.spd}</span></small></>}</span>
                 </span></span>
               </button>
             );
@@ -608,7 +609,8 @@ function UnitToken({ s, u, selected, ready, primary, flag, cue, onSelect, onHove
 
 // Full-size card: on hover (desktop, no buttons, does not take focus) or on tap / long-press (phone, with Play).
 function InspectView({ s, who, i, onPlay, onClose }: { s: State; who: Who; i: NonNullable<Inspect>; onPlay?: () => void; onClose: () => void }) {
-  const d = s.defs[i.id];
+  const sp = s.specials?.[i.id];
+  const d = sp ? { name: sp.name, cost: sp.cost, art: true } as const : s.defs[i.id];
   const u = i.uid ? s.units.find((x) => x.uid === i.uid) : undefined;
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (!i.hover) ref.current?.focus({ preventScroll: true }); }, [i.hover]);
@@ -616,7 +618,8 @@ function InspectView({ s, who, i, onPlay, onClose }: { s: State; who: Who; i: No
   const body = (
     <div className="tct-inspect-card">
       {d.art ? <img src={bigImg(i.id)} alt={`${d.name} card`} width={480} height={670} /> : <SheetCard d={d} />}
-      <p className="tct-inspect-stats">{owner}{u ? ` · health ${u.hp}/${d.hp}` : ` · cost ${d.cost} · health ${d.hp}`} · speed {d.spd}</p>
+      {sp ? <p className="tct-inspect-stats">{owner} · special card · cost {sp.cost} · {sp.text}</p>
+        : <p className="tct-inspect-stats">{owner}{u ? ` · health ${u.hp}/${d.hp}` : ` · cost ${d.cost} · health ${d.hp}`} · speed {d.spd}</p>}
     </div>
   );
   if (i.hover) return <div className={`tct-inspect hover ${i.side ?? 'right'}`} aria-hidden="true">{body}</div>;
@@ -650,7 +653,7 @@ function Menu({ who, mode, focus, level, setLevel, onTutorial, onSetup, onBack, 
           <button className="tct-btn primary big" onClick={onTutorial}>Learn to play <small>3 short missions</small></button>
           <button className="tct-btn big" onClick={onSetup}>Free battle {who.vs}</button>
         </div>
-        <p className="tct-hint">Free battle decks: Allied 16 cards (2 Iowa, 2 Warspite, 5 Belfast, 7 Fletcher) against Axis 17 cards (1 Bismarck, 2 Yamato, 5 Prinz Eugen, 9 Yukikaze), shuffled. Or play the designer's full US Navy against the Imperial Japanese Navy (60 ship cards each, provisional rules for the new sheets). Ability cards are not in this version.</p>
+        <p className="tct-hint">Free battle decks: Allied 16 cards (2 Iowa, 2 Warspite, 5 Belfast, 7 Fletcher) against Axis 17 cards (1 Bismarck, 2 Yamato, 5 Prinz Eugen, 9 Yukikaze), shuffled. Or play the designer's full United States deck against Japan: 60 ship cards each plus the special cards whose rules are settled (Liberty Ship, Victory Ship, Blockade Runner: extra resources this turn). Provisional rules for the new sheets.</p>
       </div>
     );
   }
@@ -721,7 +724,7 @@ function TorpedoToken({ side, count }: { side: 'own' | 'enemy'; count: number })
   );
 }
 
-// Ships from Drach's sheets have no printed card yet: a text face stands in for the render.
+// Fallback face for a card with no render yet (every printed and sheet ship has one; a test checks the sheet ships).
 const KIND = { BB: 'Battleship', CA: 'Cruiser', DD: 'Destroyer' } as const;
 function Art({ d }: { d: ShipDef }) {
   if (d.art) return <img src={img(d.id)} alt="" width={63} height={88} draggable={false} />;
