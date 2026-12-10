@@ -11,7 +11,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "node --test 'tests/*.test.ts'",
-    "check-cards": "node scripts/check-cards.mjs"
+    "check-cards": "node scripts/check-cards.mjs",
+    "tct:import": "sh scripts/tct-import.sh"
   },
   "dependencies": {
     "@astrojs/react": "^5.0.3",

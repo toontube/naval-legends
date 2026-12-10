@@ -150,3 +150,14 @@ test('Kitakami: Type 93 torpedoes cover 2 bands a turn', () => {
   const r = apply(s, { t: 'torp', uid: u, mount: 0 }, scriptedDice(Array(20).fill(6)));
   assert.ok(r.events.some((e) => e.e === 'evaded'), 'reached the Iowa in band 3 on launch');
 });
+
+// Card renders for the sheet ships (scripts/tct-render-sheet-cards.py), so the game shows a card, not the text stand-in.
+test('every ship on an imported faction sheet has a card render the game can load', () => {
+  const dir = 'src/data/cards/factions';
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+    for (const d of factionDefs(JSON.parse(fs.readFileSync(`${dir}/${f}`, 'utf8')))) {
+      assert.equal(d.art, true, `${d.id} should use its render`);
+      for (const p of [`public/images/cards/render/${d.id}.webp`, `public/images/cards/render/sm/${d.id}.webp`]) assert.ok(fs.existsSync(p), `missing ${p}`);
+    }
+  }
+});

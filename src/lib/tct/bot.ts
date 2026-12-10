@@ -1,6 +1,6 @@
 // The Admiral: a rules-based bot. Plain if/then rules, top to bottom, no search, no LLM.
 // botAction(state, level) returns the next action for the active side. Deterministic for a given state.
-import { def, enemyLong, legal, moveTargets, damage, ownLong, type Action, type State, type Unit, type Weapon } from './engine.ts';
+import { def, isShip, specialOf, enemyLong, legal, moveTargets, damage, ownLong, type Action, type State, type Unit, type Weapon } from './engine.ts';
 
 export type Level = 'cadet' | 'admiral';
 const ORDER = { BB: 0, CA: 1, DD: 2 } as const;
@@ -58,14 +58,18 @@ export function botAction(s: State, level: Level = 'admiral'): Action {
   }
   // Rule 3: play the most expensive ship it can afford while keeping 1 resource per ship that can still activate.
   const ready = mine.filter((u) => !u.active && u.playedTurn !== s.turn);
-  const plays = acts.filter((a): a is Extract<Action, { t: 'play' }> => a.t === 'play').sort((a, b) => s.defs[b.id].cost - s.defs[a.id].cost);
-  const play = plays.find((p) => s.defs[p.id].cost <= s.resources - ready.length) ?? (ready.length ? undefined : plays[0]);
+  // Rule 2b: a resource card first, so the ship choice below sees the extra resources.
+  const plays = acts.filter((a): a is Extract<Action, { t: 'play' }> => a.t === 'play');
+  const boost = plays.find((p) => specialOf(s, p.id)?.effect?.t === 'resources');
+  if (boost) return boost;
+  const ships = plays.filter((p) => isShip(s, p.id)).sort((a, b) => s.defs[b.id].cost - s.defs[a.id].cost);
+  const play = ships.find((p) => s.defs[p.id].cost <= s.resources - ready.length) ?? (ready.length ? undefined : ships[0]);
   if (play) return play;
   // Rule 4: activate battleships, then cruisers, then destroyers. Ships in our Long that face a threat go first.
   const activ = acts.filter((a): a is Extract<Action, { t: 'activate' }> => a.t === 'activate')
     .map((a) => s.units.find((u) => u.uid === a.uid)!)
     .sort((a, b) => ORDER[def(s, a).kind] - ORDER[def(s, b).kind]);
   if (activ.length) return { t: 'activate', uid: activ[0].uid };
-  if (plays.length) return plays[0];
+  if (ships.length) return ships[0];
   return { t: 'end' };
 }

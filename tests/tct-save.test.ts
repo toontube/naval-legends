@@ -52,3 +52,26 @@ test('kill marks survive a reload; a save without them (or a broken one) resumes
   assert.deepEqual(parseSave(JSON.stringify(good()), defs)?.tally.kills, {});
   assert.deepEqual(parseSave(JSON.stringify({ ...good(), tally: { kills: { u1: 'x' }, by: {}, launcher: {} } }), defs)?.tally.kills, {});
 });
+
+// Bug (Dec 2026): the page wrote saves as v3 while the loader only reads v5, so no free battle ever resumed.
+// The page now writes through serializeSave, so writer and reader share one version.
+test('a free battle written by the page reads back on reload', async () => {
+  const { serializeSave } = await import('../src/lib/tct/save.ts');
+  const game = tutorialStart(defs);
+  const raw = serializeSave({ game, level: 'cadet', started: 7, log: ['opening'], tally: { kills: {}, by: {}, launcher: {} } });
+  const s = parseSave(raw, defs);
+  assert.ok(s, 'saved battle must load');
+  assert.equal(s.level, 'cadet');
+  assert.equal(s.started, 7);
+  assert.deepEqual(s.game.hand, game.hand);
+});
+
+test('a saved battle with special cards in hand reads back with their current rules', async () => {
+  const { serializeSave } = await import('../src/lib/tct/save.ts');
+  const { parseSpecials } = await import('../src/lib/tct/specials.ts');
+  const specials = parseSpecials(JSON.parse(fs.readFileSync('src/data/cards/special-cards.json', 'utf8')));
+  const game = newGame(defs, { A: ['sp-us-liberty-ship', 'uss-iowa'], B: ['yamato'] }, { specials });
+  const raw = serializeSave({ game, level: 'admiral', started: 1, log: [], tally: { kills: {}, by: {}, launcher: {} } });
+  assert.equal(parseSave(raw, defs, specials)?.game.specials?.['sp-us-liberty-ship']?.effect?.n, 1);
+  assert.equal(parseSave(raw, defs), null, 'without the special cards loaded the save is not readable');
+});
