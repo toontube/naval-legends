@@ -9,11 +9,11 @@ import html, json, time, traceback, os, re, shutil, subprocess, sys, tempfile, u
 from PIL import Image, ImageCms
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config as C
-from tctprint import cost_parts, split_name, torpedo, has_reload, rules_text, set_codes, drach_issues
+from tctprint import cost_parts, split_name, torpedo, has_reload, rules_text, set_codes, drach_issues, lab_delta_e, ship_class, hp_class, print_set
 
 REPO = os.path.abspath(os.path.join(C.HERE, '..', '..'))
 RANGE_N = {'U': 6, 'VL': 5, 'L': 4, 'M': 3, 'S': 2}
-KIND = {'BB': 'Battleship', 'CA': 'Cruiser', 'DD': 'Destroyer'}
+ART_KIND = {'Battleship': 'BB', 'Cruiser': 'CA', 'Destroyer': 'DD'}   # placeholder silhouette per class
 NAVY = {'usn': 'US Navy', 'rn': 'Royal Navy', 'km': 'Kriegsmarine', 'rm': 'Regia Marina', 'ijn': 'Imperial Japanese Navy'}
 FACCOL = {'Allied': '#5b8db8', 'Axis': '#9c5a32'}
 FLAG = {'us': 'us', 'uk': 'uk', 'de': 'de', 'jp': 'jp', 'it': 'it'}
@@ -73,13 +73,14 @@ def card_html(d, ship, code, opt):
         name, body = rt
         rules = '<div class="rules">' + (f'<b>{html.escape(name)}.</b> ' if name else '') + html.escape(body) + '</div>'
     tds = d['sheet']['tds'] if d['sheet']['tds'] not in ('', '-') else 'None'
+    cls = ship_class(ship['name'], ship['hp'])[0]
     panels = (gun('MAIN', 'main-battery', d['main'], d['sheet']['mainRange']) +
               gun('SECONDARY', 'secondary-battery', d['sec'], d['sheet']['secRange']) + torp_cell(d['sheet']['torp'], ab))
     return fill(TPL, dict(
-        fontcss=font_css(opt), faccol=FACCOL[d['fac']], art=f"../art/crop/sheet-{d['deck']}-{d['kind']}.png",
+        fontcss=font_css(opt), faccol=FACCOL[d['fac']], art=f"../art/crop/sheet-{d['deck']}-{ART_KIND[cls]}.png",
         cost=whole, frac=f'<span class="fr">{frac}</span>' if frac else '',
         name=html.escape(base.upper()) + (f'<span class="sfx">{html.escape(sfx.upper())}</span>' if sfx else ''),
-        flag=f"../icons/flag-{FLAG[d['deck']]}.svg", hp=d['hp'], cls=KIND[d['kind']], fit=NAVY.get(d['navy'], d['navy'].upper()),
+        flag=f"../icons/flag-{FLAG[d['deck']]}.svg", hp=d['hp'], cls=cls, fit=NAVY.get(d['navy'], d['navy'].upper()),
         fac=d['fac'], panels=panels, rules=rules, spd=d['spd'], arm=d['arm'], aa=d['sheet']['aa'] or '-', tds=tds,
         tdscls='none' if tds == 'None' else '', ac=RANGE_N.get(d['sheet']['ac'].strip().upper(), '-'),
         code=code, copies=f"x{ship['copies']}")).replace('</body>', SAFE + '</body>')
@@ -141,13 +142,7 @@ def delta_e(img, tf):
     fwd, back, lab = tf
     rt = ImageCms.applyTransform(ImageCms.applyTransform(img, fwd), back)
     a, b = ImageCms.applyTransform(img, lab), ImageCms.applyTransform(rt, lab)
-    out = []
-    for p, q in zip(a.getdata(), b.getdata()):
-        # PIL LAB: L 0..255 (scaled), a/b signed bytes stored unsigned
-        L1, A1, B1 = p[0] * 100 / 255, (p[1] + 128) % 256 - 128, (p[2] + 128) % 256 - 128
-        L2, A2, B2 = q[0] * 100 / 255, (q[1] + 128) % 256 - 128, (q[2] + 128) % 256 - 128
-        out.append(((L1 - L2) ** 2 + (A1 - A2) ** 2 + (B1 - B2) ** 2) ** .5)
-    return out
+    return [lab_delta_e(p, q) for p, q in zip(a.getdata(), b.getdata())]
 
 
 def swatch_report(tf):
@@ -235,17 +230,30 @@ def main():
     navies = sys.argv[1:] or ['usn', 'ijn']
     ensure_icc()
     tf = transforms()
-    cards, ships = load(navies)
-    codes = set_codes(ships)
+    all_cards, all_ships = load(navies)
+    keep, held = print_set(all_ships)
+    held_ids = {id(s) for s in held}
+    cards = [d for d, s in zip(all_cards, all_ships) if id(s) not in held_ids]
+    ships = keep
+    codes = set_codes(ships)   # numbered over the printed cards only
     code_of = {id(s): c for s, c in zip(ships, codes)}
     issues = [(code_of[id(s)], n, i) for s in ships for n, i in drach_issues([s])]
     for n, i in drach_issues(ships):   # cross-card issues (duplicate names)
         if 'appears' in i:
             issues += [(code_of[id(s)], n, i) for s in ships if s['name'] == n]
+    issues += [('-', s['name'], f"{s['copies']} copies on the sheet: not printed and no set number; awaiting Drach (in the deck, with how many copies, or out)") for s in held]
+    class_changes = []
+    for s in ships:
+        cls, note = ship_class(s['name'], s['hp'])
+        if note:
+            issues.append((code_of[id(s)], s['name'], note))
+        if cls != hp_class(s['hp']):
+            class_changes.append(dict(code=code_of[id(s)], name=s['name'], hp=s['hp'], was=hp_class(s['hp']), now=cls))
     issues = sorted(set(issues))
     swatches = swatch_report(tf)
     bad, errors, timing, t_all = 0, [], {}, time.time()
-    report = {'icc': C.ICC['name'], 'swatches': swatches, 'issues': issues, 'fonts': {}}
+    report = {'icc': C.ICC['name'], 'swatches': swatches, 'issues': issues, 'held_back': [s['name'] for s in held],
+              'class_changes': class_changes, 'fonts': {}}
     for opt in C.FONT_OPTIONS:
         out = f'{C.OUT}/{opt}'
         for sub in ('pdf', 'webp', 'png'):

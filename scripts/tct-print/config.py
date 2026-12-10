@@ -5,7 +5,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SET01 = '/Users/max/MOZUMA/CARD-GAME/set-01'
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-OUT = os.environ.get('TCT_PRINT_OUT', '/Users/max/MOZUMA/CARD-GAME/print/2026-12-10')   # per run: OUT/<font option>/{pdf,webp,png}, contact sheets in OUT
+OUT = os.environ.get('TCT_PRINT_OUT', '/Users/max/MOZUMA/CARD-GAME/print/2026-12-10b')   # per run: OUT/<font option>/{pdf,webp,png}, contact sheets in OUT
 
 # Display face = every word on the ship card. Weights used by the template: 500, 700, 800 (italic for cost and name).
 FONT_OPTIONS = {
@@ -16,11 +16,12 @@ FONT_OPTIONS = {
                   (700, 'normal', f'{SET01}/template/fonts/FuturaPTCond-Bold.ttf'),
                   (500, 'normal', f'{SET01}/template/fonts/FuturaPTCond-Medium.ttf')],
     },
-    'jost': {
-        'label': 'Jost (OFL, free geometric sans in the Futura family style)',
+    # Free condensed comparison (Jo 2026-12-10: Jost dropped, a wide geometric face breaks this condensed template).
+    'barlow': {
+        'label': 'Barlow Condensed (OFL, free condensed sans)',
         'licence': 'SIL Open Font License: free for print, fonts may be embedded',
-        'faces': [('500 800', 'normal', f'{HERE}/fonts/Jost[wght].ttf'),
-                  ('500 800', 'italic', f'{HERE}/fonts/Jost-Italic[wght].ttf')],
+        'faces': [(w, st, f'{HERE}/fonts/BarlowCondensed-{n}{"Italic" if st == "italic" else ""}.ttf')
+                  for w, n in ((800, 'ExtraBold'), (700, 'Bold'), (500, 'Medium')) for st in ('normal', 'italic')],
     },
 }
 # Small label face (set number, copies mark). Replaces the macOS DIN Condensed, whose Apple licence does not cover print.

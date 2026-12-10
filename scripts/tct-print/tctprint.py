@@ -84,3 +84,40 @@ def drach_issues(ships):
             if col == 'Secondary Battery' and m and float(m.group(1)) <= 3:
                 out.append((n, f'secondary "{spec}": 3" guns were AA; confirm secondary battery and fit year'))
     return out
+
+
+def lab_delta_e(p, q):
+    """CIE76 dE between two PIL 'LAB' pixels. PIL stores L as 0..255 (= 0..100) and a, b with a +128 offset
+    (128 = 0), not as signed bytes: reading them as signed turned a one-step change across neutral into dE 255."""
+    (l1, a1, b1), (l2, a2, b2) = p, q
+    return (((l1 - l2) * 100 / 255) ** 2 + (a1 - a2) ** 2 + (b1 - b2) ** 2) ** .5
+
+
+# Ship type as built/fitted, by sheet name (suffix like "(H)" ignored). The sheets carry no class column, and the game
+# guesses one from HP (src/lib/tct/sheet.ts kindOf: 8+ battleship, 3 or less destroyer), which mislabels Kitakami
+# (Kuma-class light cruiser, torpedo cruiser 1941) and Alaska (large cruiser). Add new ships here when a sheet adds them.
+CLASS = {name: 'Battleship' for name in (
+    'Iowa', 'South Dakota', 'North Carolina', 'Colorado', 'Tennessee', 'New Mexico', 'Pennsylvania', 'New York', 'Texas',
+    'Arkansas', 'Washington', 'Yamato', 'Musashi', 'Nagato', 'Kongo', 'Ise', 'Fuso')}
+CLASS.update({name: 'Cruiser' for name in (
+    'Alaska', 'Baltimore', 'Wichita', 'New Orleans', 'Portland', 'Northampton', 'Pensacola', 'Cleveland', 'Brooklyn',
+    'Omaha', 'Atlanta', 'Helena', 'Tone', 'Mogami', 'Takao', 'Myoko', 'Aoba', 'Agano', 'Oyodo', 'Tenryu', 'Katori', 'Kitakami')})
+CLASS.update({name: 'Destroyer' for name in (
+    'Gearing', 'Fletcher', 'Sims', 'Somers', 'Farragut', 'Clemson', 'Kidd', 'Shimakaze', 'Akizuki', 'Yugumo', 'Fubuki',
+    'Minekaze', 'Kagero', 'Hatsuharu', 'Hatsuhara', 'Yudachi')})
+
+
+def hp_class(hp):
+    return 'Battleship' if hp >= 8 else 'Destroyer' if hp <= 3 else 'Cruiser'
+
+
+def ship_class(name, hp):
+    """-> (label, None) from the known-class table, or (HP guess, note) for a ship not in it yet."""
+    known = CLASS.get(split_name(name)[0])
+    return (known, None) if known else (hp_class(hp), 'class guessed from HP: add the ship to tctprint.CLASS')
+
+
+def print_set(ships):
+    """-> (ships to print, ships held back). A ship with 0 copies is not in the deck, so it gets no card or set
+    number until Drach says whether it is in (and how many copies) or out."""
+    return [s for s in ships if s['copies'] > 0], [s for s in ships if s['copies'] <= 0]
