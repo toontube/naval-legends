@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8">
+<base href="file:///Users/max/MOZUMA/CARD-GAME/set-01/template/">
+<!-- Print version of set-01 variant C (card6). Same look; Jo's 2026-12-09 template changes on top. -->
+<link rel="stylesheet" href="card.css"><link rel="stylesheet" href="card5.css"><link rel="stylesheet" href="card6.css"><link rel="stylesheet" href="steel.css">
+<style>:root{--steel:url("../textures/steel-dark-s300.png")}</style>
+<style>{{fontcss}}</style>
+<style>
+.card,.card *{font-family:Cond,sans-serif}
+html,body{margin:0;background:#0e141c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+/* cost box 20% wider; integer large, quarter fraction small and raised */
+.C .hdr .cst{flex:0 0 125px}
+.C .hdr .cst .cn .fr{font-size:.52em;vertical-align:.62em;margin-left:2px}
+/* name suffix smaller on the same baseline */
+.hdr .nm .sfx{font-size:.68em;margin-left:.18em}
+/* torpedo cell: reload icon after the tube count */
+.wv .l1 svg{height:26px;width:26px;margin-left:8px;vertical-align:-2px;fill:#aebbc6}
+/* rules box, only on ships with a special ability: max 3 lines */
+.rules{position:absolute;left:72px;right:72px;padding:8px 16px;box-sizing:border-box;background:#141c25;border-left:6px solid var(--fac);
+ font-weight:500;font-size:28px;line-height:32px;color:#d3dae0}
+.rules b{font-weight:800;color:#fff;text-transform:uppercase;letter-spacing:.5px}
+/* stats move up 25 px to make room for the footer line */
+.C .stats{top:918px;height:78px}
+.C .s .v{font-size:46px}
+.s .l{color:#f2857a}   /* was var(--red): lowest-contrast text on the card (Jo #11) */
+.foot{position:absolute;left:76px;right:76px;top:1004px;height:30px;display:flex;justify-content:space-between;align-items:center;
+ font-family:Label,sans-serif !important;font-weight:600;font-size:26px;letter-spacing:2px;color:#8e9ba7;line-height:1}
+.foot *{font-family:Label,sans-serif !important}
+@page{size:69mm 94mm;margin:0}
+@media print{html,body{width:69mm;height:94mm;overflow:hidden}.card{zoom:.3195919;break-inside:avoid}}
+</style></head><body>
+<div class="card fac v5 C" style="--fac:{{faccol}}">
+ <div class="photo"><img src="{{art}}"><div class="ring"></div><div class="topfade"></div><div class="fade"></div></div>
+ <div class="hdr"><div class="cst"><span class="cn"><span class="ci">{{cost}}</span>{{frac}}<i class="bl"></i></span></div><div class="nm">{{name}}</div><img class="fl" src="{{flag}}"><div class="hp"><img src="../icons/health.png">{{hp}}</div></div>
+ <div class="cls">{{cls}} · {{fit}}</div><div class="ftag">{{fac}}</div>
+ <div class="wm">{{panels}}</div>
+ {{rules}}
+ <div class="stats">
+  <div class="s"><span class="l">SPD</span><span class="v">{{spd}}</span></div>
+  <div class="s"><span class="l">ARM</span><span class="v">{{arm}}</span></div>
+  <div class="s"><span class="l">AA</span><span class="v">{{aa}}</span></div>
+  <div class="s"><span class="l">TDS</span><span class="v {{tdscls}}">{{tds}}</span></div>
+  <div class="s"><span class="l">AC</span><span class="v">{{ac}}</span></div>
+ </div>
+ <div class="foot"><span>{{code}}</span><span>{{copies}}</span></div>
+ <div class="strip"></div><div class="grain"></div>
+</div>
+<script>document.fonts.ready.then(()=>{
+const card=document.querySelector('.card'),fails=[];
+const z=s=>document.querySelector(s).getBoundingClientRect();
+/* name: shrink at most 15% (Jo), then report */
+const nm=document.querySelector('.nm');let fs=parseFloat(getComputedStyle(nm).fontSize);const fmin=Math.ceil(fs*.85);
+while(nm.scrollWidth>nm.clientWidth+1&&fs>fmin){fs-=1;nm.style.fontSize=fs+'px';}
+if(nm.scrollWidth>nm.clientWidth+1)fails.push('name');
+/* bottom-up: stats fixed; rules box (if any) sits on the stats; weapons on top; photo fills the rest */
+const rb=document.querySelector('.rules'),wm=document.querySelector('.wm');let top=910;
+if(rb){const h=rb.getBoundingClientRect().height;top=910-h;rb.style.top=top+'px';
+ const lines=Math.round((h-16)/32);if(lines>3)fails.push('rules-'+lines+'-lines');}
+const ph=top-14-wm.getBoundingClientRect().height-6;card.style.setProperty('--ph',ph+'px');
+/* cost: centre the integer's ink box plus the fraction in the box */
+const cst=document.querySelector('.cst'),cn=document.querySelector('.cn'),ci=document.querySelector('.ci'),fr=document.querySelector('.fr');
+let cfs=parseFloat(getComputedStyle(cn).fontSize);const fam=getComputedStyle(cn).fontFamily;
+const ink=f=>{const c=document.createElement('canvas');c.width=400;c.height=300;const x=c.getContext('2d');x.font=`italic 800 ${f}px ${fam}`;x.fillText(ci.textContent,100,200);
+ const d=x.getImageData(0,0,400,300).data;let l=400,r=0,t=300,b=0;for(let y=0;y<300;y++)for(let i=0;i<400;i++)if(d[(y*400+i)*4+3]>60){l=Math.min(l,i);r=Math.max(r,i);t=Math.min(t,y);b=Math.max(b,y);}
+ return {l:l-100,r:r-100,t:t-200,b:b-200};};
+const frw=()=>fr?fr.getBoundingClientRect().width+2:0;
+let k=ink(cfs);while((k.r-k.l+frw()>cst.clientWidth-14)&&cfs>50){cfs-=2;cn.style.fontSize=cfs+'px';k=ink(cfs);}
+const base=document.querySelector('.bl').getBoundingClientRect().bottom-cn.getBoundingClientRect().top;
+const w=k.r-k.l+frw();
+cn.style.left=((cst.clientWidth-w)/2-k.l)+'px';cn.style.top=((cst.clientHeight-(k.b-k.t))/2-k.t-base)+'px';
+const ov=e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1;
+document.querySelectorAll('.wc').forEach((e,i)=>{if(ov(e))fails.push('weapon'+i)});
+if(cn.getBoundingClientRect().right>cst.getBoundingClientRect().right+1)fails.push('cost');
+if(z('.photo').height<420)fails.push('photo-too-small');
+if(z('.wm').bottom>(rb?z('.rules').top:z('.stats').top)+0.5)fails.push('weapons-overlap');
+if(z('.cls').bottom>z('.wm').top)fails.push('cls>wm');
+if(z('.cls').right>z('.ftag').left-12)fails.push('cls-too-long');
+document.body.dataset.v6=JSON.stringify({fails,nameFont:fs,ph:Math.round(ph),costFont:cfs});});</script>
+</body></html>
