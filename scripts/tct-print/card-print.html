@@ -82,6 +82,8 @@ if(cn.getBoundingClientRect().right>cst.getBoundingClientRect().right+1)fails.pu
 if(z('.photo').height<420)fails.push('photo-too-small');
 if(z('.wm').bottom>(rb?z('.rules').top:z('.stats').top)+0.5)fails.push('weapons-overlap');
 if(z('.cls').bottom>z('.wm').top)fails.push('cls>wm');
+{const cl=document.querySelector('.cls');let cf=parseFloat(getComputedStyle(cl).fontSize);const cmin=Math.ceil(cf*.85);
+ while(z('.cls').right>z('.ftag').left-12&&cf>cmin){cf-=1;cl.style.fontSize=cf+'px';}}
 if(z('.cls').right>z('.ftag').left-12)fails.push('cls-too-long');
 document.body.dataset.v6=JSON.stringify({fails,nameFont:fs,ph:Math.round(ph),costFont:cfs});});</script>
 </body></html>
