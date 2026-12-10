@@ -9,7 +9,7 @@ function bestTarget(s: State, u: Unit, w: Weapon, cands: Unit[], level: Level, s
   if (level === 'cadet') return cands[salt % cands.length];
   const me = u.side;
   const score = (t: Unit) => {
-    const { dmg } = damage(def(s, u)[w]!, def(s, t));
+    const { dmg } = damage(def(s, u)[w]!, def(s, t), def(s, u), w);
     const sinks = dmg >= t.hp ? 1000 : 0;
     const threat = t.band === ownLong(me) ? 500 : 0; // rule 2: stop a hold of our Long first
     return sinks + threat + dmg * 10 + def(s, t).cost;

@@ -1,20 +1,22 @@
 // TIN CANS & TITANS Basic rules engine. Pure: no DOM, no Math.random. Dice come from the injected rng.
 // One reducer, apply(state, action, rng) -> { state, events }. Illegal actions throw; use legal() to ask first.
 import { RULES } from './rules.config.ts';
-import { PEN_VS_ARM, calibreDamage } from './tables.ts';
-import type { Battery, Faction, ShipDef } from './units.ts';
+import { penVsArm, calibreDamage } from './tables.ts';
+import { has, type Ability, type Battery, type Faction, type ShipDef } from './units.ts';
 
 export type Side = 'A' | 'B';
 export type Band = 0 | 1 | 2 | 3; // 0 = A Long, 1 = A Short, 2 = B Short, 3 = B Long
 export type Weapon = 'main' | 'sec';
 export type Unit = { uid: string; id: string; side: Side; band: Band; hp: number; playedTurn: number;
-  active: boolean; moved: boolean; fired: Weapon[]; torpedoed: boolean; mountsUsed: boolean[] };
-export type Salvo = { id: string; side: Side; band: number; count: number; travelLeft: number };
+  active: boolean; moved: boolean; fired: Weapon[]; torpedoed: boolean;
+  shots: number[]; turnMounts: number[]; spent?: Ability['kind'][] }; // shots per launcher this game, launchers fired this turn, once-per-game abilities used
+export type Salvo = { id: string; side: Side; band: number; count: number; travelLeft: number; speed?: number }; // speed: bands per turn (Kitakami 2)
 export type State = {
   defs: Record<string, ShipDef>; fac: Record<Side, Faction>;
   turn: number; round: number; first: Side; active: Side; resources: number;
   deck: Record<Side, string[]>; hand: Record<Side, string[]>; units: Unit[]; salvos: Salvo[];
   hold: Record<Side, number>; nextId: number; activeUid?: string;
+  lostOn?: Record<Side, number>; // game turn each side last lost a ship (Yudachi)
   winner?: { side: Side; how: 'annihilation' | 'hold-long' };
 };
 export type Action =
@@ -68,17 +70,19 @@ export function newGame(defs: ShipDef[], fleets: Record<Side, string[]>, opts: {
 }
 
 // Damage of one battery on one target: calibre-to-damage table + PEN vs ARM, at least MIN_DAMAGE. Guns always hit (Basic).
-export function damage(b: Battery, target: ShipDef) {
+// Washington's main battery adds its bonus to every hit.
+export function damage(b: Battery, target: ShipDef, shooter?: ShipDef, weapon: Weapon = 'main') {
   const base = calibreDamage(b.calibre);
-  const mod = PEN_VS_ARM[b.pen][target.arm];
-  return { base, mod, dmg: Math.max(RULES.MIN_DAMAGE, base + mod) };
+  const mod = penVsArm(b.pen, target.arm);
+  const bonus = (weapon === 'main' && shooter && has(shooter, 'main-bonus')?.dmg) || 0;
+  return { base, mod, dmg: Math.max(RULES.MIN_DAMAGE, base + mod) + bonus };
 }
-// Can this battery reach that band? Main reaches anything unless Short; secondary only the adjacent band.
-export function reaches(b: Battery | null, weapon: Weapon, from: number, to: number) {
-  if (!b) return false;
-  const d = Math.abs(from - to);
-  return weapon === 'main' && !b.short ? true : d === 1;
+// Can this battery reach that band? b.reach comes from the card (printed) or the sheet's range letter (RANGE_REACH).
+export function reaches(b: Battery | null, _weapon: Weapon, from: number, to: number, bonus = 0) {
+  return !!b && Math.abs(from - to) <= b.reach + bonus;
 }
+// Texas "Flood the tanks": +1 main range while she has not moved this turn.
+const reachBonus = (s: State, u: Unit, w: Weapon) => (w === 'main' && !u.moved && has(def(s, u), 'flood-tanks') ? 1 : 0);
 const enemyIn = (s: State, side: Side, band: number) => s.units.some((u) => u.side !== side && u.band === band);
 // Bands a unit may move to now (path may not enter or cross an enemy band).
 export function moveTargets(s: State, u: Unit): Band[] {
@@ -102,12 +106,18 @@ const hasFired = (u: Unit) => u.fired.length > 0 || u.torpedoed;
 export const canMove = (s: State, u: Unit) => s.activeUid === u.uid && !u.moved && !hasFired(u);
 export const canFire = (s: State, u: Unit, w: Weapon, t: Unit) => {
   const b = def(s, u)[w];
-  return s.activeUid === u.uid && !!b && !u.fired.includes(w) && t.side !== u.side && reaches(b, w, u.band, t.band) &&
+  return s.activeUid === u.uid && !!b && !u.fired.includes(w) && t.side !== u.side && reaches(b, w, u.band, t.band, reachBonus(s, u, w)) &&
     (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
 };
-export const canTorp = (s: State, u: Unit, mount: number) =>
-  s.activeUid === u.uid && Number.isInteger(mount) && mount >= 0 && mount < def(s, u).mounts.length && !u.mountsUsed[mount] &&
-  (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
+// Printed Basic: torpedoes are single use; P and S: only one of the two per turn; C (centreline): any time.
+// A launcher with a reload (IJN "Can Reload Torps") fires RULES.RELOADS more times, never twice in one turn.
+export const canTorp = (s: State, u: Unit, mount: number) => {
+  const ms = def(s, u).mounts, m = ms[mount];
+  if (s.activeUid !== u.uid || !Number.isInteger(mount) || !m) return false;
+  const sideUsed = u.turnMounts.some((i) => ms[i].side !== 'C');
+  return !u.turnMounts.includes(mount) && u.shots[mount] < 1 + (m.reload ? RULES.RELOADS : 0) &&
+    (m.side === 'C' || !sideUsed) && (RULES.ALL_WEAPONS_PER_ACTIVATION || !hasFired(u));
+};
 
 // Every legal action right now. The UI and the bot both use this; the reducer enforces the same checks.
 export function legal(s: State): Action[] {
@@ -130,9 +140,17 @@ const unit = (s: State, uid: string) => {
   if (!u) throw new Error(`no unit ${uid}`);
   return u;
 };
+const spend = (u: Unit, k: Ability['kind']) => { u.spent = [...(u.spent ?? []), k]; };
+const spent = (u: Unit, k: Ability['kind']) => !!u.spent?.includes(k);
 function hurt(s: State, target: Unit, dmg: number, ev: GameEvent[]) {
   target.hp -= dmg;
+  const d = def(s, target), lost = s.lostOn?.[target.side];
+  // Yudachi: a friendly ship sank in the last RULES.LUCK_VAMPIRE_TURNS game turns -> she cannot drop below 1.
+  if (target.hp <= 0 && has(d, 'luck-vampire') && lost !== undefined && s.turn - lost >= 1 && s.turn - lost <= RULES.LUCK_VAMPIRE_TURNS) target.hp = 1;
+  // Takao: the first time she would sink she stays afloat on 1 health.
+  if (target.hp <= 0 && has(d, 'born-survivor') && !spent(target, 'born-survivor')) { target.hp = 1; spend(target, 'born-survivor'); }
   if (target.hp <= 0) {
+    s.lostOn = { A: -99, B: -99, ...s.lostOn, [target.side]: s.turn };
     s.units = s.units.filter((x) => x !== target);
     ev.push({ e: 'sunk', uid: target.uid });
     checkAnnihilation(s, ev);
@@ -149,8 +167,12 @@ function checkAnnihilation(s: State, ev: GameEvent[]) {
 }
 // A salvo moves one band; if it enters a band with enemy ships, each torpedo attacks the most valuable one there.
 function advanceSalvo(s: State, sv: Salvo, rng: Rng, ev: GameEvent[]) {
-  sv.band += dir(sv.side);
   sv.travelLeft -= 1;
+  for (let k = 0; k < (sv.speed ?? 1) && sv.count > 0 && sv.band >= 0 && sv.band <= 3; k++) stepSalvo(s, sv, rng, ev);
+  if (sv.travelLeft <= 0 || sv.count <= 0 || sv.band < 0 || sv.band > 3) s.salvos = s.salvos.filter((x) => x !== sv);
+}
+function stepSalvo(s: State, sv: Salvo, rng: Rng, ev: GameEvent[]) {
+  sv.band += dir(sv.side);
   let left = sv.count;
   while (left > 0 && sv.band >= 0 && sv.band <= 3 && !s.winner) {
     const targets = s.units.filter((u) => u.side !== sv.side && u.band === sv.band).sort((a, b) => def(s, b).cost - def(s, a).cost);
@@ -160,13 +182,15 @@ function advanceSalvo(s: State, sv: Salvo, rng: Rng, ev: GameEvent[]) {
     const roll = d6(rng);
     left -= 1;
     if (roll >= need) { ev.push({ e: 'evaded', target: t.uid, roll, need }); continue; }
+    // Kidd: once per game a torpedo that would hit her misses.
+    if (has(def(s, t), 'torpedo-dodge') && !spent(t, 'torpedo-dodge')) { spend(t, 'torpedo-dodge'); ev.push({ e: 'evaded', target: t.uid, roll, need }); continue; }
     sv.count -= 1;
-    // Drach Q23: a ship with no torpedo defence system (TDS) takes +1 damage from a torpedo hit.
-    const dmg = 1 + Math.floor(rng() * RULES.TORPEDO_DAMAGE_DIE) + (def(s, t).tds ? 0 : RULES.NO_TDS_TORPEDO_BONUS);
+    // Drach Q23: a ship with no torpedo defence system (TDS) takes +1 damage from a torpedo hit. Musashi: -1.
+    const dmg = Math.max(0, 1 + Math.floor(rng() * RULES.TORPEDO_DAMAGE_DIE) + (def(s, t).tds ? 0 : RULES.NO_TDS_TORPEDO_BONUS) -
+      (has(def(s, t), 'torpedo-armour')?.less ?? 0));
     ev.push({ e: 'torpHit', target: t.uid, dmg, roll, need, salvo: sv.id });
     hurt(s, t, dmg, ev);
   }
-  if (sv.travelLeft <= 0 || sv.count <= 0 || sv.band < 0 || sv.band > 3) s.salvos = s.salvos.filter((x) => x !== sv);
 }
 
 export function apply(prev: State, a: Action, rng: Rng): { state: State; events: GameEvent[] } {
@@ -181,7 +205,7 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       s.resources -= s.defs[a.id].cost;
       const uid = `u${s.nextId++}`;
       s.units.push({ uid, id: a.id, side, band: ownLong(side), hp: s.defs[a.id].hp, playedTurn: s.turn, active: false, moved: false,
-        fired: [], torpedoed: false, mountsUsed: s.defs[a.id].mounts.map(() => false) });
+        fired: [], torpedoed: false, shots: s.defs[a.id].mounts.map(() => 0), turnMounts: [] });
       ev.push({ e: 'played', side, uid, id: a.id });
       break;
     }
@@ -208,7 +232,7 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       if (!canFire(s, u, a.weapon, t)) throw new Error(`cannot fire ${a.weapon} at ${a.target}`);
       u.fired.push(a.weapon);
       // Drach Q8: Basic rules have no roll to hit. Guns always hit.
-      const { dmg, base, mod } = damage(def(s, u)[a.weapon]!, def(s, t));
+      const { dmg, base, mod } = damage(def(s, u)[a.weapon]!, def(s, t), def(s, u), a.weapon);
       ev.push({ e: 'hit', uid: u.uid, target: t.uid, weapon: a.weapon, dmg, base, mod });
       hurt(s, t, dmg, ev);
       break;
@@ -217,10 +241,14 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       const u = unit(s, a.uid);
       if (!canTorp(s, u, a.mount)) throw new Error(`cannot launch mount ${a.mount}`);
       // Drach Q21: each launcher (port, starboard or one central mount) fires its whole salvo once.
-      u.mountsUsed[a.mount] = true;
+      const m = def(s, u).mounts[a.mount];
+      const tubes = u.shots[a.mount] ? m.reload : m.tubes; // a reload may carry fewer tubes (Takao 4 a side)
+      u.shots[a.mount] += 1;
+      u.turnMounts.push(a.mount);
       u.torpedoed = true;
-      const count = Math.ceil(def(s, u).mounts[a.mount] / RULES.TUBES_PER_TORPEDO);
-      const sv: Salvo = { id: `t${s.turn}-${u.uid}`, side, band: u.band, count, travelLeft: RULES.TORPEDO_TRAVEL };
+      const count = Math.ceil(tubes / RULES.TUBES_PER_TORPEDO);
+      const sv: Salvo = { id: `t${s.turn}-${u.uid}-${a.mount}`, side, band: u.band, count, travelLeft: RULES.TORPEDO_TRAVEL,
+        speed: has(def(s, u), 'fast-torpedoes')?.bands ?? 1 };
       s.salvos.push(sv);
       ev.push({ e: 'launched', uid: u.uid, count, salvo: sv.id });
       advanceSalvo(s, sv, rng, ev);
@@ -242,7 +270,7 @@ export function apply(prev: State, a: Action, rng: Rng): { state: State; events:
       if (s.active === s.first) s.round += 1;
       s.resources = resourcesFor(s.turn, s.round); // unspent resources are discarded
       s.activeUid = undefined;
-      for (const u of s.units) Object.assign(u, { active: false, moved: false, fired: [], torpedoed: false });
+      for (const u of s.units) Object.assign(u, { active: false, moved: false, fired: [], torpedoed: false, turnMounts: [] });
       ev.push({ e: 'turn', side: s.active, round: s.round, resources: s.resources });
       draw(s, s.active, ev); // Drach Q18: draw 1 at the start of each turn
       checkAnnihilation(s, ev);

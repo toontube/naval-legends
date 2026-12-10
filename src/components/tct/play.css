@@ -487,3 +487,12 @@ svg.tct-avatar{background:none;border-radius:50%}
 @keyframes tct-dl-out-calm{from{opacity:1}to{opacity:0}}
 @keyframes tct-banner-calm{0%{opacity:0}13%{opacity:1}87%{opacity:1}100%{opacity:0}}
 .tct-dl-text{display:block;white-space:nowrap}.tct-dl .ship{display:inline}
+/* Ships from the designer's sheets have no card render yet: a text face (PlayGame Art / SheetCard). */
+.tct-noart{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;width:100%;height:100%;min-height:88px;padding:4px;box-sizing:border-box;border-radius:inherit;text-align:center;color:#e8e2d0;background:linear-gradient(#18304f,#0f1d33)}
+.tct-noart.ax{background:linear-gradient(#4a1d1d,#2a0f0f)}
+.tct-noart b{font-size:.72rem;line-height:1.1;overflow-wrap:anywhere}
+.tct-noart small{font-size:.58rem;opacity:.75}
+.tct-sheetcard{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0;padding:14px;width:100%;box-sizing:border-box;border:2px solid var(--tct-brass);border-radius:12px;background:#0f1d33;color:#e8e2d0;font-size:.9rem}
+.tct-sheetcard dt{opacity:.7}.tct-sheetcard dd{margin:0}
+.tct-sheetcard .tct-sheetcard-name,.tct-sheetcard .tct-sheetcard-name+dd{grid-column:1/-1;opacity:1}
+.tct-sheetcard .tct-sheetcard-name{font-weight:700;font-size:1.1rem}
