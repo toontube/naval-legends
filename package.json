@@ -15,7 +15,7 @@
     "tct:import": "sh scripts/tct-import.sh"
   },
   "dependencies": {
-    "@astrojs/react": "^5.0.3",
+    "@astrojs/react": "^7.1.9",
     "@astrojs/sitemap": "^3.7.2",
     "@chenglou/pretext": "^0.0.5",
     "@fontsource/inter": "^5.2.8",
