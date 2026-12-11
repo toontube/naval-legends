@@ -11,6 +11,7 @@ console.error = () => {}; // the handler logs failures by design
 let ipSeq = 0;
 beforeEach(() => {
   process.env.SUBSCRIBE_SHEET_URL = 'https://sheet.test/exec';
+  process.env.SUBSCRIBE_SHEET_SECRET = 'test-secret';
   sheetCalls = [];
   sheetReply = () => new Response('{"ok":true}', { status: 200 });
   resetRateLimit();
@@ -112,4 +113,26 @@ test('game feedback with no email and a human timer is stored with its details',
 test('game end-screen that sends a fast timer is still dropped', async () => {
   await call({ email: 'a@b.co', source: 'tct-play', elapsed: 500 });
   assert.equal(sheetCalls.length, 0);
+});
+
+test('the shared secret is sent to the sheet', async () => {
+  await call({ email: 'a@b.co', source: 'footer', ...human });
+  assert.equal((sheetCalls[0] as any).secret, 'test-secret');
+});
+test('secret unset is 503, nothing stored (fails closed)', async () => {
+  delete process.env.SUBSCRIBE_SHEET_SECRET;
+  assert.equal((await call({ email: 'a@b.co', source: 'footer', ...human })).status, 503);
+  assert.equal(sheetCalls.length, 0);
+});
+test('formula-looking email is stored as text', async () => {
+  await call({ email: '=cmd@b.co', source: 'footer', ...human });
+  assert.equal((sheetCalls[0] as any).email, "'=cmd@b.co");
+});
+test('formula-looking details keys and values are stored as text', async () => {
+  await call({ source: 'tct-feedback', details: { '+k': '=HYPERLINK("http://x")', note: '-1+2', ok: 'fine', at: '@SUM(A1)' }, ...human });
+  assert.deepEqual((sheetCalls[0] as any).details, { "'+k": "'=HYPERLINK(\"http://x\")", note: "'-1+2", ok: 'fine', at: "'@SUM(A1)" });
+});
+test('leading tab or carriage return is neutralised too', async () => {
+  await call({ source: 'tct-feedback', details: { a: '\t=1', b: '\r=1' }, ...human });
+  assert.deepEqual((sheetCalls[0] as any).details, { a: "'\t=1", b: "'\r=1" });
 });

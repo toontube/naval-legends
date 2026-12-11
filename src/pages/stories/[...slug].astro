@@ -213,8 +213,8 @@ const campaign = liveCampaign(CAMPAIGN, new Date());
     </div>
   </main>
 
+  <!-- Sticky mobile CTA: inert (out of the tab order and the a11y tree) until shown -->
   {campaign && (
-    <!-- Sticky mobile CTA: inert (out of the tab order and the a11y tree) until shown -->
     <aside class="sticky-cta" id="sticky-cta" aria-label="Campaign reminder" data-ends-at={campaign.endsAt} inert>
       <a href={campaignLink(campaign.url, 'bz-sticky')} target="_blank" rel="noopener" class="sticky-cta-btn" id="sticky-cta-btn">
         {campaign.message}

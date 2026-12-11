@@ -37,6 +37,10 @@ function allowedOrigin(origin: string | undefined): string | null {
   return null;
 }
 
+// Google Sheets runs a cell that starts with = + - @ (or a tab/CR before one) as a formula.
+// A leading apostrophe makes Sheets store it as plain text.
+export const asSheetText = (s: string) => (/^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
+
 type Parsed = { ok: true; email: string; source: Source; details?: Record<string, string> } | { ok: false; error: string };
 
 export function parseBody(body: unknown): Parsed {
@@ -59,11 +63,11 @@ export function parseBody(body: unknown): Parsed {
     details = Object.fromEntries(
       entries
         .filter(([, v]) => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean')
-        .map(([k, v]) => [k.slice(0, 40), String(v).slice(0, 300)]),
+        .map(([k, v]) => [asSheetText(k.slice(0, 40)), asSheetText(String(v).slice(0, 300))]),
     );
   }
   if (!email && !details) return { ok: false, error: 'Empty feedback' };
-  return { ok: true, email, source, details };
+  return { ok: true, email: email && asSheetText(email), source, details };
 }
 
 // Apps Script answers 200 even when the script throws (an HTML error page), so read the body too.
@@ -108,14 +112,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { email, source, details } = parsed;
 
   // Never say "thanks" when there is nowhere to put the address.
+  // The Apps Script URL is public, so the script only accepts rows that carry this secret.
   const sheetUrl = process.env.SUBSCRIBE_SHEET_URL || '';
-  if (!sheetUrl) {
-    console.error('[subscribe] SUBSCRIBE_SHEET_URL not set', { source });
+  const secret = process.env.SUBSCRIBE_SHEET_SECRET || '';
+  if (!sheetUrl || !secret) {
+    console.error('[subscribe] SUBSCRIBE_SHEET_URL or SUBSCRIBE_SHEET_SECRET not set', { source });
     return res.status(503).json({ error: 'Not configured' });
   }
 
   try {
-    const payload = JSON.stringify({ email, source, ...(details ? { details } : {}), date: new Date().toISOString() });
+    const payload = JSON.stringify({ secret, email, source, ...(details ? { details } : {}), date: new Date().toISOString() });
     let r = await fetch(sheetUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, redirect: 'follow' });
     // Apps Script redirects 302; if the runtime did not follow it, follow it by hand.
     const location = r.status >= 300 && r.status < 400 ? r.headers.get('location') : null;
